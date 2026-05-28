@@ -22,8 +22,8 @@ knitr::opts_chunk$set(
 )
 ```
 
-`trackvizir` plots genomic track data — ChIP-seq, methylation, RNA-seq,
-gene annotations — as stacked, aligned ggplot2 panels. Tracks are composed
+`trackvizir` plots genomic track data (ChIP-seq, methylation, RNA-seq,
+gene annotations) as stacked, aligned ggplot2 panels. Tracks are composed
 with the `+` operator in the same style as ggplot2 layers.
 
 This vignette walks through every implemented track type against small
@@ -58,7 +58,7 @@ gr2 <- GRanges("chr1", IRanges(starts, starts + 9),
   score  = cos(starts / 500) + rnorm(length(starts), sd = 0.2))
 GenomeInfoDb::seqlengths(gr2) <- c(chr1 = 10000)
 
-# Per-bp signal (clearly bipolar — both positive and negative) + random
+# Per-bp signal (clearly bipolar, both positive and negative) + random
 # chr1 sequence used later for track_dynseq.
 bp <- seq_len(10000)
 bp_scores <- GRanges("chr1", IRanges(bp, bp),
@@ -68,7 +68,7 @@ genome <- c(chr1 = paste(sample(c("A","C","G","T"), 10000, TRUE), collapse=""))
 
 # A small ICM (information-content) matrix for track_logo. Each column
 # sums to its IC in bits (DNA max = 2). trackvizir renders these heights
-# verbatim — convert your own PPM/PCM/PWM upstream as needed.
+# verbatim; convert your own PPM/PCM/PWM upstream as needed.
 ppm <- rbind(
   A = c(0.85, 0.05, 0.05, 0.40, 0.05, 0.05, 0.85, 0.10),
   C = c(0.05, 0.85, 0.05, 0.10, 0.05, 0.85, 0.05, 0.10),
@@ -163,7 +163,7 @@ work you'd compare e.g. two ChIP-seq samples) in the same panel; the
 blue and red `track_area` are drawn with `alpha = 0.4` so both stay
 visible where they intersect.
 
-`track_logo()` and `track_dynseq()` aren't shown here — at 10 kb the
+`track_logo()` and `track_dynseq()` aren't shown here: at 10 kb the
 nucleotide letters would be ≤ 1 pixel wide, so they're better demonstrated
 at a smaller zoom.
 
@@ -196,7 +196,7 @@ scores render flipped underneath the zero line (`view_motifs()`
 
 A motif logo's columns sit at exactly 1 bp each, so the plot window must
 be wide enough to contain all `ncol(motif)` columns plus context. The 40
-bp window below shows the 8-column motif placed at `chr1:1810-1817` —
+bp window below shows the 8-column motif placed at `chr1:1810-1817`;
 each letter aligns to a real base in the underlying sequence:
 
 ```{r zoom-logo, fig.height = 3.5}
@@ -215,8 +215,8 @@ tg3 <- trackvizir(zoom3,
 plot_tracks(tg3, track.name.rel.width = 0.16)
 ```
 
-The matrix passed in is already in information-content units — trackvizir
-draws the heights as given. `sort.positions = TRUE` (the default) stacks
+The matrix passed in is already in information-content units;
+trackvizir draws the heights as given. `sort.positions = TRUE` (the default) stacks
 the tallest letter on top of each column. `track_seq()` underneath shows
 the actual nucleotides in the reference: notice that the motif's first
 column (`A`) sits directly above whatever base happens to occur at
@@ -250,12 +250,12 @@ Panel widths default to proportional to genomic width. Override with
 
 Y limits are uniform by default but each panel can be sized
 independently by passing `ylims` as a list of length-2 pairs (one per
-panel) — `ylims = list(c(-2, 2), c(-5, 5))`.
+panel): `ylims = list(c(-2, 2), c(-5, 5))`.
 
 A track may also pass its own `ranges = ...` to render itself across
-windows independent of the global ranges — useful for zooming one row
-to a different region. Column boundaries only align across rows whose
-ranges match.
+windows independent of the global ranges, which is useful for zooming
+one row to a different region. Column boundaries only align across rows
+whose ranges match.
 
 # Saving to a file
 
@@ -345,7 +345,7 @@ trackvizir(window) +
 
 # Parameter reference
 
-Every option `trackvizir()` accepts can also be overridden per track —
+Every option `trackvizir()` accepts can also be overridden per track:
 `track_bar(gr, "bar", ylims = c(0, 1))` is equivalent to setting `ylims`
 globally but only for that one panel. Run `?trackvizir` for the full list,
 or `trackvizir_defaults()` to print the current defaults.
