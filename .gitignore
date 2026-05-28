@@ -14,14 +14,8 @@ Rplots.pdf
 vignettes/*.html
 vignettes/*.R
 
-# Large data files we don't want to ship in git
-misc/*.bw
-misc/*.bg
-misc/*.bedGraph
-misc/*.gff
-misc/*.gff3
-misc/test*.pdf
-misc/test*.png
+# misc/ holds local smoketest scripts + bulk data — not for the repo
+misc/
 
 # Editor / agent noise
 .claude/
