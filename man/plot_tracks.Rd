@@ -35,7 +35,7 @@ as a stacked, aligned ggplot.
 When the underlying \code{\link[=trackvizir]{trackvizir()}} was built with a length-N \code{ranges},
 each track row is composed as N panels side by side. Panel widths
 default to proportional to genomic width; the global \code{panel.rel.widths}
-/ \code{equal.sized.chrs} / \code{inter.chr.rel.size} parameters override the
+/ \code{equal.panel.widths} / \code{panel.gap} parameters override the
 default. A track that supplies its own per-track \code{ranges} is rendered
 independently — column boundaries only align across rows whose ranges
 match.

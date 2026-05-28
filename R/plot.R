@@ -31,7 +31,7 @@ get_textGrob_width <- function(x) {
 #' When the underlying [trackvizir()] was built with a length-N `ranges`,
 #' each track row is composed as N panels side by side. Panel widths
 #' default to proportional to genomic width; the global `panel.rel.widths`
-#' / `equal.sized.chrs` / `inter.chr.rel.size` parameters override the
+#' / `equal.panel.widths` / `panel.gap` parameters override the
 #' default. A track that supplies its own per-track `ranges` is rendered
 #' independently — column boundaries only align across rows whose ranges
 #' match.
@@ -102,9 +102,8 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
   n <- length(panels)
   if (n <= 1L) return(if (n == 1L) panels[[1]] else patchwork::plot_spacer())
   widths <- .compute_panel_widths(ranges, params, n)
-  gap <- if (is.null(params$inter.chr.rel.size)) 0.05
-    else params$inter.chr.rel.size
-  if (gap > 0) {
+  gap <- if (is.null(params$panel.gap)) 0.05 else params$panel.gap
+  row <- if (gap > 0) {
     # interleave panels with spacers: p1, gap, p2, gap, ..., pN
     parts <- vector("list", 2L * n - 1L)
     w_parts <- numeric(2L * n - 1L)
@@ -121,11 +120,17 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
   } else {
     patchwork::wrap_plots(panels, nrow = 1, widths = widths)
   }
+  # When compact = TRUE, force every sub-plot of this row to a zero
+  # plot.margin so adjacent rows stack flush vertically — the wrap_plots
+  # wrapper otherwise inherits ggplot2's default 5.5pt margin on each
+  # contained panel even if the panels' own theme already set margin = 0.
+  if (isTRUE(params$compact)) row <- row & theme(plot.margin = margin())
+  row
 }
 
 # Compute per-panel widths for an N-panel row. Priority:
 #   1. panel.rel.widths (global) when length matches the panel count
-#   2. equal.sized.chrs = TRUE
+#   2. equal.panel.widths = TRUE
 #   3. proportional to range width (default)
 .compute_panel_widths <- function(ranges, params, n) {
   prw <- params$panel.rel.widths
@@ -135,7 +140,7 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
         " does not match this row's panel count ", n, call. = FALSE)
     return(as.numeric(prw))
   }
-  if (isTRUE(params$equal.sized.chrs) || is.null(ranges) ||
+  if (isTRUE(params$equal.panel.widths) || is.null(ranges) ||
       !length(ranges))
     return(rep(1, n))
   w <- as.numeric(width(ranges))

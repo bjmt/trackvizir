@@ -92,10 +92,21 @@ build_plot <- function(x) {
     # so get_ranges() inside build_track resolves to that single window.
     track_for_panel <- track
     track_for_panel$Ranges <- NULL
+    # Per-panel ylims: when the effective ylims (global or per-track) is
+    # a list, slice element j for panel j. Length must match n.
+    per_panel_global <- .per_panel_ylims(x$Params, n)
+    per_panel_local  <- .per_panel_ylims(track$Params, n)
     for (j in seq_len(n)) {
       one <- if (length(track_ranges))
         track_ranges[j] else track_ranges  # NULL passthrough
-      res <- build_track(track_for_panel, x$Params, one,
+      # Construct per-panel params override for ylims when applicable.
+      panel_global_params <- x$Params
+      panel_track <- track_for_panel
+      if (!is.null(per_panel_global))
+        panel_global_params$ylims <- per_panel_global[[j]]
+      if (!is.null(per_panel_local))
+        panel_track$Params$ylims <- per_panel_local[[j]]
+      res <- build_track(panel_track, panel_global_params, one,
         track_num = i, column_index = j)
       # `panels[[j]] <- NULL` would *delete* the slot (R list semantics).
       # Use single-bracket assignment with list(NULL) to preserve it.
@@ -132,6 +143,19 @@ resolve_track_ranges <- function(track, global.ranges) {
 
 .first_or_null <- function(r) {
   if (is.null(r) || !length(r)) r else r[1]
+}
+
+# Resolve list-form ylims for a given panel count. Returns NULL when the
+# stored ylims is not a list (uniform across panels); otherwise validates
+# the list length matches n and returns it.
+.per_panel_ylims <- function(params, n) {
+  y <- params$ylims
+  if (is.null(y) || !is.list(y)) return(NULL)
+  if (length(y) != n)
+    stop("[trackvizir] list-form `ylims` has length ", length(y),
+      " but this track has ", n, " panel", if (n != 1) "s" else "",
+      call. = FALSE)
+  y
 }
 
 build_trackname_grob <- function(track.name, angle = 0, size = 10,

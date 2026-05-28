@@ -33,7 +33,7 @@ gr <- GRanges("chr1", IRanges(starts, starts + 9), score = scores)
 GenomeInfoDb::seqlengths(gr) <- c(chr1 = 10000)
 
 tg <- trackvizir(window, y.axis.hide = TRUE,
-    y.ticks.labels.inside.hide = FALSE, compact = TRUE) +
+    y.ticks.labels.inside.hide = FALSE) +
   track_area   (gr, "area",     ylims = c(-2, 2), nbins = 400, bin.smooth.k = 5) +
   track_line   (gr, "line",     ylims = c(-2, 2), nbins = 400) +
   track_point  (gr, "points",   ylims = c(-2, 2), nbins = 200, point.size = 0.6) +
@@ -59,14 +59,24 @@ trackvizir("chr1:1,000-10,000") + track_bar(gr)
 Pass a length-N GRanges or character vector and every track expands to N
 horizontal panels side by side. Panel widths default to proportional to
 genomic width; override with `panel.rel.widths`, force equal sizing with
-`equal.sized.chrs = TRUE`, or tune the gap between panels with
-`inter.chr.rel.size`.
+`equal.panel.widths = TRUE`, or tune the spacer between panels with
+`panel.gap` (`0` for flush).
 
 ```r
 trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000")) +
   track_bar(gr, "bar") +
   track_anno(txdb) +
   track_coords()
+```
+
+Each panel auto-scales its y-axis to its own slice of the data by
+default. Pass `ylims` as a list of length-2 pairs (one per panel) for
+explicit per-panel limits:
+
+```r
+trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000"),
+    ylims = list(c(-2, 2), c(-5, 5))) +
+  track_bar(gr)
 ```
 
 A track that supplies its own `ranges = ...` is rendered independently

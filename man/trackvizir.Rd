@@ -22,12 +22,12 @@ trackvizir(
   colour.lut = NULL,
   colour.neg = "red3",
   colour.pos = "blue3",
-  compact = FALSE,
+  compact = TRUE,
   coord.text.size = 3,
   coord.text.colour = "black",
   coord.text.fontface = "plain",
   coord.text.family = "sans",
-  equal.sized.chrs = FALSE,
+  equal.panel.widths = FALSE,
   extra.ggplot = NULL,
   groups = NULL,
   groups.col = NULL,
@@ -36,8 +36,8 @@ trackvizir(
   highlight.colour = "khaki",
   highlight.hide = FALSE,
   ignore.strand = FALSE,
-  inter.chr.rel.size = 0.05,
   nbins = NULL,
+  panel.gap = 0.05,
   panel.rel.widths = NULL,
   prune.seqlevels = FALSE,
   rel.size = 1,
@@ -90,7 +90,7 @@ trackvizir(
 strand suffix \code{":+"} / \code{":-"} / \code{":*"}), or
 \item \code{NULL} if every track supplies its own ranges.
 When N > 1 each track expands to N horizontal panels (see
-\code{panel.rel.widths}, \code{inter.chr.rel.size}, \code{equal.sized.chrs}).
+\code{panel.rel.widths}, \code{panel.gap}, \code{equal.panel.widths}).
 }}
 
 \item{alpha}{Numeric in \verb{[0, 1]}. Default opacity for filled geoms.}
@@ -123,13 +123,15 @@ numeric values onto a palette (e.g. \code{\link[=track_density]{track_density()}
 regions. Negative is typically used for \code{-} strand data when
 \code{ignore.strand = FALSE}.}
 
-\item{compact}{Logical. If \code{TRUE}, remove plot margins for tighter stacking.}
+\item{compact}{Logical. If \code{TRUE} (the default), remove plot margins
+for tighter stacking. Set to \code{FALSE} to restore ggplot2's default
+per-panel margin.}
 
 \item{coord.text.size, coord.text.colour, coord.text.fontface, coord.text.family}{Text styling for the coordinate labels in \code{\link[=track_coords]{track_coords()}}.}
 
-\item{equal.sized.chrs}{Logical. When plotting multiple ranges, force each
-horizontal panel to the same width regardless of the underlying genomic
-width. Default \code{FALSE} (panels are proportional to range width).}
+\item{equal.panel.widths}{Logical. When plotting multiple ranges, force
+each horizontal panel to the same width regardless of the underlying
+genomic width. Default \code{FALSE} (panels are proportional to range width).}
 
 \item{extra.ggplot}{A ggplot layer or list of layers added to every track
 after construction.}
@@ -150,15 +152,14 @@ global shading.}
 \item{ignore.strand}{Logical. If \code{TRUE}, collapse \code{+}/\code{-}/\code{*} strands into
 a single value per bin.}
 
-\item{inter.chr.rel.size}{Numeric. Width of the blank spacer between
-adjacent horizontal panels (multi-range plots), expressed as a fraction
-of the average panel width. Set to \code{0} to render panels flush. Default
-\code{0.05}.}
+\item{panel.gap}{Numeric. Width of the blank spacer between adjacent
+horizontal panels (multi-range plots), expressed as a fraction of the
+average panel width. Set to \code{0} to render panels flush. Default \code{0.05}.}
 
 \item{panel.rel.widths}{Optional numeric vector overriding the per-panel
 widths when plotting multiple ranges. Must match the number of ranges
 passed to \code{\link[=trackvizir]{trackvizir()}}. Takes precedence over both
-\code{equal.sized.chrs} and the proportional default.}
+\code{equal.panel.widths} and the proportional default.}
 
 \item{prune.seqlevels}{Logical. Drop unused seqlevels before plotting.}
 
@@ -193,7 +194,11 @@ tick labels; use \code{NA} to keep the computed value.}
 
 \item{y.ticks.lines.hide, y.ticks.lines.length, y.ticks.lines.size}{Control the y tick lines.}
 
-\item{ylims}{Numeric length-2. Y axis limits. Use \code{NA} for auto.}
+\item{ylims}{Y axis limits. Accepts either a length-2 numeric (applied
+uniformly across all panels) or, for multi-range plots, a list of
+length-2 numerics matching the panel count (independent per-panel
+limits). Use \code{NA} in any slot for auto. Default \code{c(NA, NA)} lets each
+panel auto-scale to its own data.}
 
 \item{zero.line, zero.line.colour, zero.line.size}{Control the y = 0
 reference line drawn under the data.}

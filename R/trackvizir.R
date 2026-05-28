@@ -11,7 +11,7 @@
 #'     strand suffix `":+"` / `":-"` / `":*"`), or
 #'   - `NULL` if every track supplies its own ranges.
 #'   When N > 1 each track expands to N horizontal panels (see
-#'   `panel.rel.widths`, `inter.chr.rel.size`, `equal.sized.chrs`).
+#'   `panel.rel.widths`, `panel.gap`, `equal.panel.widths`).
 #' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
 #' @param anno.buffer Numeric. Fraction of the plot range used as spacing
 #'   between adjacent annotated genes on the same row.
@@ -32,12 +32,14 @@
 #' @param colour.neg,colour.pos Colours for negative- and positive-valued
 #'   regions. Negative is typically used for `-` strand data when
 #'   `ignore.strand = FALSE`.
-#' @param compact Logical. If `TRUE`, remove plot margins for tighter stacking.
+#' @param compact Logical. If `TRUE` (the default), remove plot margins
+#'   for tighter stacking. Set to `FALSE` to restore ggplot2's default
+#'   per-panel margin.
 #' @param coord.text.size,coord.text.colour,coord.text.fontface,coord.text.family
 #'   Text styling for the coordinate labels in [track_coords()].
-#' @param equal.sized.chrs Logical. When plotting multiple ranges, force each
-#'   horizontal panel to the same width regardless of the underlying genomic
-#'   width. Default `FALSE` (panels are proportional to range width).
+#' @param equal.panel.widths Logical. When plotting multiple ranges, force
+#'   each horizontal panel to the same width regardless of the underlying
+#'   genomic width. Default `FALSE` (panels are proportional to range width).
 #' @param extra.ggplot A ggplot layer or list of layers added to every track
 #'   after construction.
 #' @param groups,groups.col Reserved for future use.
@@ -51,14 +53,13 @@
 #'   global shading.
 #' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
 #'   a single value per bin.
-#' @param inter.chr.rel.size Numeric. Width of the blank spacer between
-#'   adjacent horizontal panels (multi-range plots), expressed as a fraction
-#'   of the average panel width. Set to `0` to render panels flush. Default
-#'   `0.05`.
+#' @param panel.gap Numeric. Width of the blank spacer between adjacent
+#'   horizontal panels (multi-range plots), expressed as a fraction of the
+#'   average panel width. Set to `0` to render panels flush. Default `0.05`.
 #' @param panel.rel.widths Optional numeric vector overriding the per-panel
 #'   widths when plotting multiple ranges. Must match the number of ranges
 #'   passed to [trackvizir()]. Takes precedence over both
-#'   `equal.sized.chrs` and the proportional default.
+#'   `equal.panel.widths` and the proportional default.
 #' @param prune.seqlevels Logical. Drop unused seqlevels before plotting.
 #' @param rel.size Numeric > 0. Relative height of each track.
 #' @param score.col Character. Name of the metadata column in `data` to use as
@@ -82,7 +83,11 @@
 #'   Control the standard outside y tick labels.
 #' @param y.ticks.lines.hide,y.ticks.lines.length,y.ticks.lines.size
 #'   Control the y tick lines.
-#' @param ylims Numeric length-2. Y axis limits. Use `NA` for auto.
+#' @param ylims Y axis limits. Accepts either a length-2 numeric (applied
+#'   uniformly across all panels) or, for multi-range plots, a list of
+#'   length-2 numerics matching the panel count (independent per-panel
+#'   limits). Use `NA` in any slot for auto. Default `c(NA, NA)` lets each
+#'   panel auto-scale to its own data.
 #' @param zero.line,zero.line.colour,zero.line.size Control the y = 0
 #'   reference line drawn under the data.
 #' @param motif.colour.scheme Optional named character vector mapping letters
@@ -129,12 +134,12 @@ trackvizir <- function(ranges = NULL,
   colour.lut = NULL,
   colour.neg = "red3",
   colour.pos = "blue3",
-  compact = FALSE,
+  compact = TRUE,
   coord.text.size = 3,
   coord.text.colour = "black",
   coord.text.fontface = "plain",
   coord.text.family = "sans",
-  equal.sized.chrs = FALSE,
+  equal.panel.widths = FALSE,
   extra.ggplot = NULL,
   groups = NULL,
   groups.col = NULL,
@@ -143,8 +148,8 @@ trackvizir <- function(ranges = NULL,
   highlight.colour = "khaki",
   highlight.hide = FALSE,
   ignore.strand = FALSE,
-  inter.chr.rel.size = 0.05,
   nbins = NULL,
+  panel.gap = 0.05,
   panel.rel.widths = NULL,
   prune.seqlevels = FALSE,
   rel.size = 1,
@@ -228,12 +233,12 @@ PARAM_VALIDATORS <- function() list(
   highlight.alpha = .v_numeric_range(0, 1),
   highlight.hide  = .v_logical_scalar(),
   ignore.strand   = .v_logical_scalar(),
-  inter.chr.rel.size = .v_nonneg_numeric(),
-  equal.sized.chrs   = .v_logical_scalar(),
+  panel.gap       = .v_nonneg_numeric(),
+  equal.panel.widths = .v_logical_scalar(),
   panel.rel.widths   = .v_positive_numeric_or_null(),
   prune.seqlevels = .v_logical_scalar(),
   rel.size        = .v_finite_numeric(),  # vspace allows negative for overlap
-  ylims           = .v_length2_numeric_NA(),
+  ylims           = .v_ylims(),
   y.ticks.labels  = .v_length2_charNA(),
   zero.line       = .v_logical_scalar(),
   compact         = .v_logical_scalar(),
@@ -281,9 +286,20 @@ PARAM_VALIDATORS <- function() list(
   if (!is.logical(x) || length(x) != 1 || is.na(x))
     "must be a single TRUE or FALSE"
 }
-.v_length2_numeric_NA <- function() function(x) {
+# ylims: either a length-2 numeric/NA vector (uniform across panels) OR a
+# list of such pairs (one per panel). Multi-range plots can use the list
+# form to set distinct y limits per panel.
+.v_ylims <- function() function(x) {
+  if (is.list(x)) {
+    bad <- vapply(x, function(p)
+      length(p) != 2 || !(is.numeric(p) || all(is.na(p))),
+      logical(1))
+    if (any(bad))
+      return("list ylims must contain length-2 numeric vectors (NA allowed)")
+    return(NULL)
+  }
   if (length(x) != 2 || !(is.numeric(x) || all(is.na(x))))
-    "must be a length-2 numeric vector (NA allowed)"
+    "must be a length-2 numeric vector (NA allowed) or list of such pairs"
 }
 .v_length2_charNA <- function() function(x) {
   if (length(x) != 2) "must be length 2"

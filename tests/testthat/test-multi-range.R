@@ -62,11 +62,11 @@ test_that("plot_tracks composes the figure without error", {
   expect_true(inherits(out, c("patchwork", "gg", "ggplot")))
 })
 
-test_that("equal.sized.chrs=TRUE produces equal panel widths", {
+test_that("equal.panel.widths=TRUE produces equal panel widths", {
   # Two ranges of very different widths.
   r <- GRanges("chr1", IRanges(c(1, 100), c(50, 1000)))
   GenomeInfoDb::seqlengths(r) <- c(chr1 = 1000)
-  tg <- trackvizir(r, equal.sized.chrs = TRUE) +
+  tg <- trackvizir(r, equal.panel.widths = TRUE) +
     track_bar(make_scored_gr())
   tp <- build_tracks(tg)
   panels <- tp$Plots[[1]]
@@ -91,9 +91,27 @@ test_that("highlights spanning ranges render once per panel within bounds", {
   expect_gt(rect_layers(tp$Plots[[1]][[2]]), 0L)
 })
 
-test_that("inter.chr.rel.size = 0 produces flush panels", {
+test_that("ylims accepts a list-of-pairs for per-panel limits", {
   r <- make_two_ranges()
-  tg <- trackvizir(r, inter.chr.rel.size = 0) +
+  tg <- trackvizir(r, ylims = list(c(-2, 2), c(-5, 5))) +
+    track_bar(make_scored_gr())
+  tp <- build_tracks(tg)
+  lim1 <- ggplot2::layer_scales(tp$Plots[[1]][[1]])$y$get_limits()
+  lim2 <- ggplot2::layer_scales(tp$Plots[[1]][[2]])$y$get_limits()
+  expect_equal(lim1, c(-2, 2))
+  expect_equal(lim2, c(-5, 5))
+})
+
+test_that("list-form ylims with wrong length errors", {
+  r <- make_two_ranges()
+  tg <- trackvizir(r, ylims = list(c(-2, 2))) +
+    track_bar(make_scored_gr())
+  expect_error(build_tracks(tg), "list-form `ylims` has length 1")
+})
+
+test_that("panel.gap = 0 produces flush panels", {
+  r <- make_two_ranges()
+  tg <- trackvizir(r, panel.gap = 0) +
     track_bar(make_scored_gr())
   tp <- build_tracks(tg)
   row <- trackvizir:::.compose_track_row(tp$Plots[[1]],

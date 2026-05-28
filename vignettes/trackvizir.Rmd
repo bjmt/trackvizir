@@ -128,7 +128,6 @@ per-track parameters override the globals just for that panel.
 tg <- trackvizir(window,
     highlight.ranges = hl,
     highlight.colour = c("khaki", "lightgreen"),
-    compact = TRUE,
     y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
   track_area    (gr, "area",     ylims = c(-2, 2), nbins = 400,
@@ -180,7 +179,6 @@ zoom2 <- GRanges("chr1", IRanges(1700, 1900))
 GenomeInfoDb::seqlengths(zoom2) <- c(chr1 = 10000)
 
 tg2 <- trackvizir(zoom2,
-    compact = TRUE,
     y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
   track_bar    (gr, "bar",       ylims = c(-2, 2)) +
@@ -206,7 +204,6 @@ zoom3 <- GRanges("chr1", IRanges(1800, 1840))
 GenomeInfoDb::seqlengths(zoom3) <- c(chr1 = 10000)
 
 tg3 <- trackvizir(zoom3,
-    compact = TRUE,
     y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
   track_bar   (gr, "bar",        ylims = c(-2, 2)) +
@@ -235,7 +232,7 @@ panel's window.
 
 ```{r fig-multi, fig.width = 7, fig.height = 4}
 tg_multi <- trackvizir(c("chr1:4,000-6,000", "chr1:7,000-9,000"),
-    y.axis.hide = TRUE, y.ticks.labels.inside.hide = FALSE, compact = TRUE,
+    y.axis.hide = TRUE, y.ticks.labels.inside.hide = FALSE,
     highlight.ranges = hl, highlight.colour = c("khaki", "lightgreen")) +
   track_bar (gr, "bar",       ylims = c(-2, 2), nbins = 200) +
   track_area(gr, "area",      ylims = c(-2, 2), nbins = 100,
@@ -247,8 +244,13 @@ plot_tracks(tg_multi, track.name.rel.width = 0.18)
 ```
 
 Panel widths default to proportional to genomic width. Override with
-`panel.rel.widths = c(1, 2)`, force equal widths with `equal.sized.chrs
-= TRUE`, or close the gap between panels with `inter.chr.rel.size = 0`.
+`panel.rel.widths = c(1, 2)`, force equal widths with
+`equal.panel.widths = TRUE`, or close the spacer between panels with
+`panel.gap = 0`.
+
+Y limits are uniform by default but each panel can be sized
+independently by passing `ylims` as a list of length-2 pairs (one per
+panel) — `ylims = list(c(-2, 2), c(-5, 5))`.
 
 A track may also pass its own `ranges = ...` to render itself across
 windows independent of the global ranges — useful for zooming one row
