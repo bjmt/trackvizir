@@ -158,15 +158,22 @@ Requires the `png` package.
 | `track_bar()`        | Per-bin bars (stranded or not)                   |
 | `track_area()`       | Filled area plot                                 |
 | `track_line()`       | Connected line over bin midpoints                |
+| `track_smooth()`     | Loess-smoothed line + confidence ribbon          |
 | `track_point()`      | Points at bin midpoints                          |
 | `track_lollipop()`   | Stick + dot at each bin                          |
 | `track_histo()`      | Single-strand histogram-style bars               |
 | `track_density()`    | Single-row coloured tile strip                   |
+| `track_errorbar()`   | Vertical error bars (low/high columns)           |
+| `track_linerange()`  | Error bars without caps                          |
+| `track_pointrange()` | Point + range from low/mid/high columns          |
+| `track_boxplot()`    | Per-bin boxplot across a `GRangesList`           |
+| `track_violin()`     | Per-bin violin across a `GRangesList`            |
+| `track_quantile()`   | Per-bin quantile ribbon + median line            |
 | `track_anno()`       | Gene / exon model from a `TxDb`                  |
 | `track_seq()`        | Per-bp letter strip (constant height)            |
 | `track_dynseq()`     | Per-bp letters / bars scaled by score            |
 | `track_logo()`       | Sequence logo from a numeric matrix              |
-| `track_coords()`     | Coordinate bracket (start / midpoint / end)     |
+| `track_coords()`     | Coordinate bracket (`style = "bracket"` or `"ticks"`) |
 | `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
 | `overlay()`          | Render multiple tracks in a single row           |
 | `vspace()`           | Vertical spacer (negative `rel.size` overlaps)   |

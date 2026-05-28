@@ -2,12 +2,12 @@
 % Please edit documentation in R/track_placeholders.R
 \name{track-unimplemented}
 \alias{track-unimplemented}
-\alias{track_hiC}
+\alias{track_hic}
 \alias{track_pileup}
 \alias{track_sashimi}
 \title{Placeholder for an unimplemented track type}
 \usage{
-track_hiC(data, track.name = NULL, ...)
+track_hic(data, track.name = NULL, ...)
 
 track_pileup(data, track.name = NULL, ...)
 

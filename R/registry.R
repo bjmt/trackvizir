@@ -2,24 +2,31 @@
 # Add a new track type by appending here; build_track() dispatches via lookup.
 # Builders accept (data, ranges, params) and return a ggplot.
 TRACK_BUILDERS <- list(
-  anno     = function(...) build_anno(...),
-  area     = function(...) build_area(...),
-  bar      = function(...) build_bar(...),
-  coords   = function(...) build_coords(...),
-  density  = function(...) build_density(...),
-  dynseq   = function(...) build_dynseq(...),
-  histo    = function(...) build_histo(...),
-  hiC      = function(...) build_hiC(...),
-  line     = function(...) build_line(...),
-  logo     = function(...) build_logo(...),
-  lollipop = function(...) build_lollipop(...),
-  overlay  = function(...) build_overlay(...),
-  pileup   = function(...) build_pileup(...),
-  point    = function(...) build_point(...),
-  scalebar = function(...) build_scalebar(...),
-  sashimi  = function(...) build_sashimi(...),
-  seq      = function(...) build_seq(...),
-  vspace   = function(...) build_vspace(...)
+  anno       = function(...) build_anno(...),
+  area       = function(...) build_area(...),
+  bar        = function(...) build_bar(...),
+  boxplot    = function(...) build_boxplot(...),
+  coords     = function(...) build_coords(...),
+  density    = function(...) build_density(...),
+  dynseq     = function(...) build_dynseq(...),
+  errorbar   = function(...) build_errorbar(...),
+  histo      = function(...) build_histo(...),
+  hic        = function(...) build_hic(...),
+  line       = function(...) build_line(...),
+  linerange  = function(...) build_linerange(...),
+  logo       = function(...) build_logo(...),
+  lollipop   = function(...) build_lollipop(...),
+  overlay    = function(...) build_overlay(...),
+  pileup     = function(...) build_pileup(...),
+  point      = function(...) build_point(...),
+  pointrange = function(...) build_pointrange(...),
+  quantile   = function(...) build_quantile(...),
+  scalebar   = function(...) build_scalebar(...),
+  sashimi    = function(...) build_sashimi(...),
+  seq        = function(...) build_seq(...),
+  smooth     = function(...) build_smooth(...),
+  violin     = function(...) build_violin(...),
+  vspace     = function(...) build_vspace(...)
 )
 
 # Track types that skip the standard GRanges data check in prep_track().
@@ -27,4 +34,7 @@ TRACK_BUILDERS <- list(
 # - anno: takes a TxDb, not a GRanges
 # - vspace: handled separately
 TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
-  "logo", "seq", "overlay")
+  "logo", "seq", "overlay",
+  # Distribution tracks take a GRangesList, not a GRanges — validated
+  # inside their constructors.
+  "boxplot", "violin", "quantile")

@@ -1,16 +1,6 @@
 # Smoke tests: each track type's constructor and builder works against
 # synthetic data without erroring.
 
-build_one <- function(track, r) {
-  tg <- trackvizir(r) + track
-  tp <- build_tracks(tg)
-  expect_s3_class(tp, "trackvizir.trackGroupPlot")
-  expect_length(tp$Plots, 1)
-  # Each track row is a list of panels; for single-range trackvizir()
-  # there's one panel per track.
-  tp$Plots[[1]][[1]]
-}
-
 test_that("track_bar builds", {
   p <- build_one(track_bar(make_scored_gr(), "bar", ylims = c(-3, 3)),
     make_ranges())
@@ -67,6 +57,15 @@ test_that("track_coords builds", {
   expect_s3_class(build_one(track_coords(), make_ranges()), "ggplot")
 })
 
+test_that("track_coords style='ticks' builds", {
+  expect_s3_class(build_one(track_coords(style = "ticks"), make_ranges()),
+    "ggplot")
+})
+
+test_that("track_coords rejects unknown style", {
+  expect_error(track_coords(style = "wat"))
+})
+
 test_that("vspace contributes no plot but is counted", {
   tg <- trackvizir(make_ranges()) +
     track_bar(make_scored_gr()) +
@@ -100,7 +99,7 @@ test_that("extra.ggplot accepts a single layer and a list of layers", {
 })
 
 test_that("placeholder constructors stop with informative messages", {
-  expect_error(track_hiC(make_scored_gr()),     "not yet implemented")
+  expect_error(track_hic(make_scored_gr()),     "not yet implemented")
   expect_error(track_pileup(make_scored_gr()),  "not yet implemented")
   expect_error(track_sashimi(make_scored_gr()), "not yet implemented")
 })

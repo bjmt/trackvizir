@@ -361,6 +361,36 @@ bin_track_data <- function(data, ranges, params, where) {
   )
 }
 
+# Per-bin distribution helper used by track_boxplot / track_violin /
+# track_quantile. Loops over a GRangesList (or list of GRanges) — one
+# element per sample — bins each independently via bin_track_data(),
+# and stitches the rows together with a `sample` column. The result is
+# long-format: each row is (bin centre x, sample's score y, strand,
+# bin width, sample id).
+bin_track_data_grlist <- function(data_list, ranges, params, where) {
+  if (is(data_list, "GRangesList")) {
+    data_list <- as.list(data_list)
+  } else if (!is.list(data_list) || !length(data_list) ||
+      !all(vapply(data_list, function(x) is(x, "GRanges"), logical(1)))) {
+    stop("[", where, "] `data` must be a GRangesList or list of GRanges ",
+      "(one element per sample)", call. = FALSE)
+  }
+  if (is.null(names(data_list)) || any(!nzchar(names(data_list)))) {
+    names(data_list) <- paste0("sample_", seq_along(data_list))
+  }
+  per <- lapply(seq_along(data_list), function(i) {
+    df <- bin_track_data(data_list[[i]], ranges, params, where)
+    if (!nrow(df)) return(df)
+    df$sample <- names(data_list)[i]
+    df
+  })
+  per <- per[vapply(per, nrow, integer(1)) > 0L]
+  if (!length(per))
+    return(data.frame(x = double(), y = double(),
+      strand = character(), width = double(), sample = character()))
+  do.call(rbind, per)
+}
+
 # Apply per-strand mean smoothing if params$bin.smooth.k is set.
 apply_smoothing <- function(df, params) {
   if (is.null(params$bin.smooth.k)) return(df)

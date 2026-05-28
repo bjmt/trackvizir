@@ -20,7 +20,7 @@ NULL
 
 #' @rdname track-unimplemented
 #' @export
-track_hiC <- function(data, track.name = NULL, ...) .stub("track_hiC")
+track_hic <- function(data, track.name = NULL, ...) .stub("track_hic")
 
 #' @rdname track-unimplemented
 #' @export
@@ -32,6 +32,6 @@ track_sashimi <- function(data, track.name = NULL, ...) .stub("track_sashimi")
 
 # Internal build_ stubs so the registry resolves cleanly. These should never
 # be hit because the constructors stop() first.
-build_hiC      <- function(data, ranges, params) .stub("build_hiC")
+build_hic      <- function(data, ranges, params) .stub("build_hic")
 build_pileup   <- function(data, ranges, params) .stub("build_pileup")
 build_sashimi  <- function(data, ranges, params) .stub("build_sashimi")

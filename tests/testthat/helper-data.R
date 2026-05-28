@@ -26,3 +26,13 @@ make_alt_score_gr <- function() {
   GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
   gr
 }
+
+# Shared: build a single-track group and return the first panel's ggplot.
+# Used by smoke tests for the various track_* constructors.
+build_one <- function(track, r) {
+  tg <- trackvizir(r) + track
+  tp <- build_tracks(tg)
+  expect_s3_class(tp, "trackvizir.trackGroupPlot")
+  expect_length(tp$Plots, 1)
+  tp$Plots[[1]][[1]]
+}

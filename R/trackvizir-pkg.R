@@ -24,7 +24,8 @@
 #'   widthDetails convertUnit convertWidth convertHeight rasterGrob grid.draw
 #' @importFrom ggplot2 ggplot ggsave ggproto aes geom_segment geom_bar
 #'   geom_area geom_point geom_line geom_tile geom_rect geom_text
-#'   geom_polygon scale_y_continuous
+#'   geom_polygon geom_boxplot geom_violin geom_ribbon geom_errorbar
+#'   geom_linerange geom_pointrange geom_smooth scale_y_continuous
 #'   scale_x_continuous scale_fill_manual scale_colour_manual
 #'   scale_fill_identity scale_alpha_identity scale_fill_gradient2
 #'   scale_fill_gradientn scale_fill_viridis_c expansion annotate ylab labs

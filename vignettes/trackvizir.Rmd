@@ -267,6 +267,33 @@ save_tracks(tg,  "tracks-wide.pdf",   base_height = 7,   base_width = 7)
 save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
 ```
 
+# Distributional and uncertainty tracks
+
+For per-bin distributions across replicates or precomputed uncertainty
+intervals, the stats track family fills in:
+
+```{r fig-dist, fig.width = 7, fig.height = 3}
+gr_list <- GenomicRanges::GRangesList(s1 = gr, s2 = gr2)
+
+# Per-bp signal as a precomputed mean +/- 0.4 confidence band.
+bp_unc <- bp_scores
+GenomicRanges::mcols(bp_unc)$low  <- bp_unc$score - 0.4
+GenomicRanges::mcols(bp_unc)$high <- bp_unc$score + 0.4
+
+trackvizir(window, y.axis.hide = TRUE,
+    y.ticks.labels.inside.hide = FALSE) +
+  track_quantile(gr_list, "quartiles", nbins = 100, ylims = c(-2, 2)) +
+  track_errorbar(bp_unc[seq(1, length(bp_unc), 80)], "+/-0.4",
+                 nbins = NULL, ylims = c(-3, 3)) +
+  track_smooth  (gr,      "smooth",  nbins = 200, ylims = c(-2, 2)) +
+  track_coords  (style = "ticks", rel.size = 0.5)
+```
+
+`track_boxplot()` and `track_violin()` take the same per-sample
+GRangesList as `track_quantile()`; `track_linerange()` and
+`track_pointrange()` are the cap-less / point-centered variants of
+`track_errorbar()`.
+
 # What each track does
 
 | Constructor          | Use                                              |
@@ -274,15 +301,22 @@ save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
 | `track_bar()`        | Per-bin bars (stranded or not)                   |
 | `track_area()`       | Filled area plot                                 |
 | `track_line()`       | Connected line over bin midpoints                |
+| `track_smooth()`     | Loess-smoothed line + confidence ribbon          |
 | `track_point()`      | Points at bin midpoints                          |
 | `track_lollipop()`   | Stick + dot at each bin                          |
 | `track_histo()`      | Single-strand histogram-style bars               |
 | `track_density()`    | Single-row coloured tile strip                   |
+| `track_errorbar()`   | Vertical error bars (low/high columns)           |
+| `track_linerange()`  | Error bars without caps                          |
+| `track_pointrange()` | Point + range from low/mid/high columns          |
+| `track_boxplot()`    | Per-bin boxplot across a GRangesList             |
+| `track_violin()`     | Per-bin violin across a GRangesList              |
+| `track_quantile()`   | Per-bin quantile ribbon + median line            |
 | `track_dynseq()`     | Per-base nucleotide letters scaled by score      |
 | `track_seq()`        | Fixed-height nucleotide letter strip             |
 | `track_logo()`       | Sequence logo from a motif matrix at a position  |
 | `track_anno()`       | Gene/exon model from a `TxDb`                    |
-| `track_coords()`     | Coordinate bracket (start / midpoint / end)     |
+| `track_coords()`     | Coordinate bracket or two-tick + seqname         |
 | `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
 | `overlay()`          | Layer 2+ tracks in a single shared panel         |
 | `vspace()`           | Vertical spacer                                  |

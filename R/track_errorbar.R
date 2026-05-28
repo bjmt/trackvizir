@@ -1,0 +1,65 @@
+#' Error-bar track
+#'
+#' Render scored ranges as error bars — vertical segments with caps at
+#' the lower and upper bound. The input `data` is a [GenomicRanges::GRanges]
+#' with two numeric metadata columns naming the lower and upper bounds
+#' for each range. No binning is performed; whatever ranges overlap the
+#' plot window are drawn.
+#'
+#' @inheritParams track_bar
+#' @param low.col Character. Metadata column name for the lower bound.
+#'   Defaults to `"low"`.
+#' @param high.col Character. Metadata column name for the upper bound.
+#'   Defaults to `"high"`.
+#' @param errorbar.width Numeric. Cap width in bp. Defaults to `0`
+#'   (no cap — visually a [track_linerange()]-style bar).
+#' @param line.size Numeric. Line width of the segment.
+#' @return A `trackvizir.trackData` object.
+#' @export
+track_errorbar <- function(data, track.name = NULL,
+  low.col = "low", high.col = "high",
+  errorbar.width = 0, line.size = 0.5, ...) {
+  prep_track(c(as.list(environment()), list(...)), data, "errorbar")
+}
+
+build_errorbar <- function(data, ranges, params) {
+  df <- .extract_range_columns(data, ranges, params, "track_errorbar",
+    low_col = params$low.col %||% "low",
+    high_col = params$high.col %||% "high")
+  p <- ggplot(df, aes(x = .data$x, ymin = .data$low, ymax = .data$high))
+  if (params$zero.line) p <- p + zero_line_layer(ranges, params)
+  p <- p +
+    ggplot2::geom_errorbar(width = params$errorbar.width %||% 0,
+      linewidth = params$line.size %||% 0.5,
+      colour = params$colour.pos,
+      alpha = params$alpha, na.rm = TRUE) +
+    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]),
+      oob = scales::oob_keep,
+      expand = expansion(params$x.scale.expansion))
+  # Use low/high as the y-range source for build_plot_shell.
+  final <- data.frame(y = c(df$low, df$high))
+  build_plot_shell(p, final, params, ranges)
+}
+
+# Shared helper for the range track family. Slices `data` to ranges,
+# pulls the named columns into a tidy data frame with (x, low, high,
+# and optionally mid). Errors clearly when a requested column is missing.
+.extract_range_columns <- function(data, ranges, params, where,
+  low_col, high_col, mid_col = NULL) {
+  if (!is(data, "GRanges"))
+    stop("[", where, "] `data` must be a GRanges", call. = FALSE)
+  sub <- subsetByOverlaps(data, ranges, type = "within")
+  mc <- colnames(mcols(sub))
+  for (col in c(low_col, high_col, mid_col)) {
+    if (!is.null(col) && !col %in% mc)
+      stop("[", where, "] metadata column '", col, "' not found in data",
+        call. = FALSE)
+  }
+  out <- data.frame(
+    x    = (start(sub) + end(sub)) / 2,
+    low  = as.numeric(mcols(sub)[[low_col]]),
+    high = as.numeric(mcols(sub)[[high_col]]))
+  if (!is.null(mid_col))
+    out$mid <- as.numeric(mcols(sub)[[mid_col]])
+  out
+}
