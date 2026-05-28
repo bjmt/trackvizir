@@ -1,0 +1,29 @@
+# R + macOS noise
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+
+# Build artifacts
+Rplots.pdf
+*.tar.gz
+/*.Rcheck/
+
+# Vignette artifacts
+vignettes/*.html
+vignettes/*.R
+
+# Large data files we don't want to ship in git
+misc/*.bw
+misc/*.bg
+misc/*.bedGraph
+misc/*.gff
+misc/*.gff3
+misc/test*.pdf
+misc/test*.png
+
+# Editor / agent noise
+.claude/
+plans/
+todo

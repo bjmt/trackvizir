@@ -1,0 +1,157 @@
+# trackvizir
+
+Plot sequence-track data (ChIP-seq, methylation, RNA-seq, gene annotations,
+etc.) with [ggplot2]. Tracks are composed with `+` in the same style as
+ggplot layers, then rendered or saved as a stacked, aligned figure.
+
+## Install
+
+```r
+# install.packages("remotes")
+remotes::install_github("bjmt/trackvizir")
+```
+
+Dependencies (Bioconductor): `GenomicRanges`, `GenomicFeatures`, `IRanges`,
+`rtracklayer`, `GenomeInfoDb`, `S4Vectors`. CRAN: `ggplot2`, `patchwork`,
+`RcppRoll`, `scales`. Optional (`Suggests`): `Biostrings` (non-character
+`genome` arguments to `track_dynseq()` / `track_seq()`), `png`
+(`rasterize = TRUE`), `txdbmaker` (vignette).
+
+## Quick start
+
+```r
+library(trackvizir)
+library(GenomicRanges)
+
+# Synthetic data — replace with your bigWigs via read_bw() / read_bg().
+set.seed(1)
+window <- GRanges("chr1", IRanges(1, 10000))
+GenomeInfoDb::seqlengths(window) <- c(chr1 = 10000)
+starts <- seq(1, 9991, by = 10)
+scores <- sin(starts / 500) + rnorm(length(starts), sd = 0.2)
+gr <- GRanges("chr1", IRanges(starts, starts + 9), score = scores)
+GenomeInfoDb::seqlengths(gr) <- c(chr1 = 10000)
+
+tg <- trackvizir(window, y.axis.hide = TRUE,
+    y.ticks.labels.inside.hide = FALSE, compact = TRUE) +
+  track_area   (gr, "area",     ylims = c(-2, 2), nbins = 400, bin.smooth.k = 5) +
+  track_line   (gr, "line",     ylims = c(-2, 2), nbins = 400) +
+  track_point  (gr, "points",   ylims = c(-2, 2), nbins = 200, point.size = 0.6) +
+  track_lollipop(gr, "lollipop",ylims = c(-2, 2), nbins = 60) +
+  track_bar    (gr, "bar",      ylims = c(-2, 2), nbins = 200) +
+  track_density(gr, "density",                    nbins = 400) +
+  vspace(0.2) +
+  track_scalebar() +
+  track_coords(rel.size = 0.5)
+
+plot_tracks(tg)
+# save_tracks(tg, "tracks.pdf", base_height = 6, base_width = 7)
+```
+
+`ranges` also accepts a UCSC-style string for convenience:
+
+```r
+trackvizir("chr1:1,000-10,000") + track_bar(gr)
+```
+
+## Gene annotations
+
+Use `track_anno()` with a `TxDb` from `GenomicFeatures` or
+`txdbmaker::makeTxDbFromGFF()`:
+
+```r
+txdb <- txdbmaker::makeTxDbFromGFF("annotations.gff3")
+tg <- trackvizir(window) +
+  track_anno(txdb, anno.exon.size = 3) +
+  track_coords()
+plot_tracks(tg)
+```
+
+## Sequence and motif tracks
+
+`track_seq()` renders the underlying DNA letters at constant height;
+`track_dynseq()` scales each base by a numeric score (positive up,
+negative flipped down); `track_logo()` renders a numeric matrix as a
+sequence logo at a fixed position.
+
+```r
+# `genome` accepts a BSgenome, an XStringSet, or a named character vector.
+dna <- c(chr1 = paste(sample(c("A","C","G","T"), 10000, TRUE), collapse = ""))
+
+trackvizir("chr1:1-60") +
+  track_seq(genome = dna, "seq") +
+  track_logo(my_pwm, "logo", position = "chr1:20-30") +
+  track_coords()
+```
+
+## Highlighting regions
+
+```r
+hl <- GRanges("chr1", IRanges(c(2000, 6000), c(3000, 7000)))
+tg <- trackvizir(window, highlight.ranges = hl,
+    highlight.colour = c("khaki", "forestgreen")) +
+  track_bar(gr, "bar") +
+  track_bar(gr, "no shading", highlight.hide = TRUE) +  # per-track opt-out
+  track_coords()
+plot_tracks(tg)
+```
+
+## Overlaying tracks in one row
+
+```r
+tg <- trackvizir(window) +
+  overlay(
+    track_area(gr_plus,  "+", colour.pos = "blue3", alpha = 0.5),
+    track_area(gr_minus, "-", colour.pos = "red3",  alpha = 0.5),
+    track.name = "+/- strand") +
+  track_coords()
+```
+
+## Rasterizing dense tracks
+
+Wide windows of `track_density()`, `track_logo()`, or `track_dynseq()`
+can produce huge PDFs / slow renders. Set `rasterize = TRUE` (globally
+or per-track) to render data layers as an in-memory PNG — highlights
+and `extra.ggplot` layers stay vector:
+
+```r
+trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
+  track_density(gr) +
+  track_coords()
+```
+
+Requires the `png` package.
+
+## Track types
+
+| Constructor          | Use                                              |
+| -------------------- | ------------------------------------------------ |
+| `track_bar()`        | Per-bin bars (stranded or not)                   |
+| `track_area()`       | Filled area plot                                 |
+| `track_line()`       | Connected line over bin midpoints                |
+| `track_point()`      | Points at bin midpoints                          |
+| `track_lollipop()`   | Stick + dot at each bin                          |
+| `track_histo()`      | Single-strand histogram-style bars               |
+| `track_density()`    | Single-row coloured tile strip                   |
+| `track_anno()`       | Gene / exon model from a `TxDb`                  |
+| `track_seq()`        | Per-bp letter strip (constant height)            |
+| `track_dynseq()`     | Per-bp letters / bars scaled by score            |
+| `track_logo()`       | Sequence logo from a numeric matrix              |
+| `track_coords()`     | Coordinate bracket (start / midpoint / end)     |
+| `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
+| `overlay()`          | Render multiple tracks in a single row           |
+| `vspace()`           | Vertical spacer (negative `rel.size` overlaps)   |
+
+## Reading common file formats
+
+```r
+csrna <- read_bw("plus.bw", "minus.bw", ranges = window, minusIsNegative = TRUE)
+atac  <- read_bw("atac.bw", ranges = window)
+bedgr <- read_bg("scores.bedGraph", ranges = window)
+```
+
+## Status
+
+`trackvizir` is under active development. `track_hiC()`, `track_pileup()`,
+and `track_sashimi()` are reserved placeholders that currently stop with
+a "not yet implemented" message; PRs welcome.

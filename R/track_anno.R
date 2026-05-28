@@ -1,0 +1,175 @@
+#' Gene annotation track
+#'
+#' Draw a gene / exon model track from a [GenomicFeatures::TxDb] object.
+#' Plus- and minus-strand genes are stacked above and below the centre line
+#' respectively. CDS regions are drawn at `anno.exon.size`, UTRs and the
+#' connecting introns at the thinner `anno.gene.size`.
+#'
+#' @param data A [GenomicFeatures::TxDb] object.
+#' @param track.name Optional label.
+#' @param ... Any global parameter from [trackvizir()] to override for this
+#'   track only.
+#' @return A `trackvizir.trackData` object.
+#' @export
+track_anno <- function(data, track.name = NULL, ...) {
+  prep_track(c(as.list(environment()), list(...)), data, "anno")
+}
+
+build_anno <- function(data, ranges, params) {
+  if (!is(data, "TxDb"))
+    stop("[anno] Expected a TxDb object", call. = FALSE)
+
+  data_g <- subsetByOverlaps(GenomicFeatures::genes(data), ranges)
+  if (!length(data_g)) {
+    # No genes in range: render an empty placeholder panel matching the
+    # other tracks' x scale.
+    return(.empty_anno_panel(ranges, params))
+  }
+  data_e <- GenomicFeatures::exonsBy(data, "gene")[data_g$gene_id]
+  data_cds <- GenomicFeatures::cdsBy(data, "tx", use.names = FALSE)
+  # CDS is keyed by tx_id; collapse per gene via a gene<-tx map.
+  tx_by_gene <- GenomicFeatures::transcriptsBy(data, "gene")[data_g$gene_id]
+  cds_per_gene <- lapply(tx_by_gene, function(tx) {
+    ids <- as.character(tx$tx_id)
+    have <- ids[ids %in% names(data_cds)]
+    if (!length(have)) GRanges()
+    else unlist(GRangesList(data_cds[have]), use.names = FALSE)
+  })
+
+  clip <- function(df) {
+    df$start[df$start < start(ranges)] <- start(ranges)
+    df$end[df$end > end(ranges)] <- end(ranges)
+    df
+  }
+
+  g_df <- clip(as.data.frame(data_g))
+  g_df$strand <- as.character(g_df$strand)
+  e_df <- clip(as.data.frame(data_e))
+  e_df$strand <- as.character(e_df$strand)
+  e_df <- e_df[e_df$end >= start(ranges) & e_df$start <= end(ranges), ]
+
+  # Stacked y positions per strand (genes get vertical slots so overlapping
+  # genes don't collide).
+  g_p <- g_df[g_df$strand == "+", ]
+  g_m <- g_df[g_df$strand == "-", ]
+  g_p$ypos <- rep(1, nrow(g_p))
+  g_m$ypos <- rep(1, nrow(g_m))
+  buff <- (end(ranges) - start(ranges)) * params$anno.buffer
+  for (g in list("p", "m")) {
+    gdat <- if (g == "p") g_p else g_m
+    if (nrow(gdat) > 1) {
+      for (i in seq(2, nrow(gdat))) {
+        for (j in seq_len(i - 1)) {
+          if ((gdat$start[i] - buff) < gdat$end[j])
+            gdat$ypos[i] <- gdat$ypos[j] + 1
+        }
+      }
+    }
+    if (g == "p") g_p <- gdat else g_m <- gdat
+  }
+  if (nrow(g_p)) g_p$ypos <- g_p$ypos - 0.5
+  if (nrow(g_m)) g_m$ypos <- -(g_m$ypos - 0.5)
+  g_pm <- rbind(g_p, g_m)
+  if (nrow(g_pm)) g_pm$ypos <- norm_fun(g_pm$ypos, -0.75, 0.75)
+  e_df$ypos <- structure(g_pm$ypos, names = g_pm$gene_id)[e_df$group_name]
+
+  # Build CDS data frame: for each gene's exons, intersect with that gene's
+  # CDS to get the thick portions.
+  cds_df_list <- lapply(seq_len(nrow(g_df)), function(i) {
+    gid <- g_df$gene_id[i]
+    g_exons <- e_df[e_df$group_name == gid, , drop = FALSE]
+    if (!nrow(g_exons)) return(NULL)
+    cds <- cds_per_gene[[gid]]
+    if (!length(cds)) return(NULL)
+    e_gr <- GRanges(g_exons$seqnames, IRanges(g_exons$start, g_exons$end),
+      strand = g_exons$strand)
+    inter <- GenomicRanges::intersect(e_gr, cds, ignore.strand = TRUE)
+    if (!length(inter)) return(NULL)
+    inter_df <- as.data.frame(inter)
+    inter_df <- clip(inter_df)
+    inter_df$ypos <- g_df$ypos_lookup[gid]
+    inter_df$strand <- as.character(g_df$strand[i])
+    inter_df$ypos <- g_pm$ypos[match(gid, g_pm$gene_id)]
+    inter_df
+  })
+  cds_df <- do.call(rbind, cds_df_list[!vapply(cds_df_list, is.null, logical(1))])
+
+  # Use anno.gene.size (skinny) for the full gene line and for exons. Then
+  # overdraw CDS at anno.exon.size (thick) so UTR portions of exons remain
+  # at the skinny width.
+  thin  <- params$anno.gene.size
+  thick <- params$anno.exon.size
+
+  p <- ggplot()
+  # Whole-gene thin line (always present).
+  if (nrow(g_pm)) {
+    p <- p +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = g_pm[g_pm$strand == "+", , drop = FALSE], lineend = "butt",
+        colour = params$colour.pos, linewidth = thin) +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = g_pm[g_pm$strand == "-", , drop = FALSE], lineend = "butt",
+        colour = params$colour.neg, linewidth = thin)
+  }
+  # Exon boxes at the thin width too (UTRs end up at this thickness).
+  if (nrow(e_df)) {
+    p <- p +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = e_df[e_df$strand == "+", , drop = FALSE], lineend = "butt",
+        colour = params$colour.pos, linewidth = thin) +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = e_df[e_df$strand == "-", , drop = FALSE], lineend = "butt",
+        colour = params$colour.neg, linewidth = thin)
+  }
+  # CDS overlay at the thick width. When no CDS exist in the TxDb (e.g.
+  # synthetic models without explicit CDS), fall back to drawing exons at
+  # the thick width so the track still distinguishes exons visually.
+  if (!is.null(cds_df) && nrow(cds_df)) {
+    p <- p +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = cds_df[cds_df$strand == "+", , drop = FALSE], lineend = "butt",
+        colour = params$colour.pos, linewidth = thick) +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = cds_df[cds_df$strand == "-", , drop = FALSE], lineend = "butt",
+        colour = params$colour.neg, linewidth = thick)
+  } else if (nrow(e_df)) {
+    # No CDS in TxDb: thick-render all exons (back-compat).
+    p <- p +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = e_df[e_df$strand == "+", , drop = FALSE], lineend = "butt",
+        colour = params$colour.pos, linewidth = thick) +
+      geom_segment(aes(x = .data$start, xend = .data$end,
+          y = .data$ypos, yend = .data$ypos),
+        data = e_df[e_df$strand == "-", , drop = FALSE], lineend = "butt",
+        colour = params$colour.neg, linewidth = thick)
+  }
+  p <- p +
+    scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
+      limits = c(-1, 1), labels = c(NA, NA)) +
+    ylab(NULL) +
+    scale_x_continuous(expand = expansion(params$x.scale.expansion),
+      limits = c(start(ranges), end(ranges))) +
+    theme_bw() +
+    build_theme(params)
+  if (!is.null(params$aspect.ratio))
+    p <- p + theme(aspect.ratio = params$aspect.ratio)
+  p
+}
+
+.empty_anno_panel <- function(ranges, params) {
+  ggplot() +
+    scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
+      limits = c(-1, 1), labels = c(NA, NA)) +
+    ylab(NULL) +
+    scale_x_continuous(expand = expansion(params$x.scale.expansion),
+      limits = c(start(ranges), end(ranges))) +
+    theme_bw() +
+    build_theme(params)
+}

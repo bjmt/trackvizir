@@ -1,0 +1,326 @@
+#' Create a track group
+#'
+#' Construct a `trackvizir.trackGroup` object that holds the global plotting
+#' range, default parameters, and a list of tracks. Tracks are added via the
+#' `+` operator (see [track_bar()], [track_area()], etc.).
+#'
+#' @param ranges Either a length-1 [GenomicRanges::GRanges] giving the
+#'   genomic window to plot, or a UCSC-style `"chr:start-end"` string
+#'   (commas allowed, e.g. `"chr1:1,000-2,500"`; optional strand suffix
+#'   `":+"` / `":-"` / `":*"`). May be `NULL` if every track supplies its
+#'   own ranges, though in practice you almost always want to set this here.
+#' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
+#' @param anno.buffer Numeric. Fraction of the plot range used as spacing
+#'   between adjacent annotated genes on the same row.
+#' @param anno.exon.size,anno.gene.size Numeric. Line widths for exon / gene
+#'   segments in [track_anno()].
+#' @param anno.text.hide Logical. If `TRUE`, hide gene-name labels.
+#' @param anno.text.size,anno.text.colour,anno.text.fontface,anno.text.family
+#'   Text styling for annotation labels.
+#' @param aspect.ratio Numeric or `NULL`. Optional fixed aspect ratio per track.
+#' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
+#'   exclusive; if neither is set, raw scored ranges are used as-is.
+#' @param bin.smooth.k Integer or `NULL`. Window size for per-strand rolling
+#'   mean smoothing after binning.
+#' @param bin.strat One of `"avg"`, `"sum"`, `"max"`, `"min"`. Aggregation
+#'   strategy when computing bin values.
+#' @param colour.lut Optional vector of colours used by tracks that map
+#'   numeric values onto a palette (e.g. [track_density()]).
+#' @param colour.neg,colour.pos Colours for negative- and positive-valued
+#'   regions. Negative is typically used for `-` strand data when
+#'   `ignore.strand = FALSE`.
+#' @param compact Logical. If `TRUE`, remove plot margins for tighter stacking.
+#' @param coord.text.size,coord.text.colour,coord.text.fontface,coord.text.family
+#'   Text styling for the coordinate labels in [track_coords()].
+#' @param equal.sized.chrs Logical. Reserved for future use.
+#' @param extra.ggplot A ggplot layer or list of layers added to every track
+#'   after construction.
+#' @param groups,groups.col Reserved for future use.
+#' @param highlight.ranges A [GenomicRanges::GRanges] of regions to shade
+#'   behind / in front of all tracks.
+#' @param highlight.alpha,highlight.colour Alpha and fill for highlights.
+#'   `highlight.colour` may be a vector matching `highlight.ranges`.
+#' @param highlight.hide Logical. If `TRUE`, suppress the global
+#'   `highlight.ranges` layer. Useful as a per-track override (pass via
+#'   `...` to any `track_*()` constructor) to opt a single track out of the
+#'   global shading.
+#' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
+#'   a single value per bin.
+#' @param inter.chr.rel.size Reserved for future multi-range support.
+#' @param prune.seqlevels Logical. Drop unused seqlevels before plotting.
+#' @param rel.size Numeric > 0. Relative height of each track.
+#' @param score.col Character. Name of the metadata column in `data` to use as
+#'   the score. If `NULL`, the first metadata column is used.
+#' @param track.name Character or expression. Label printed beside each track.
+#' @param track.name.angle,track.name.colour,track.name.fontface,track.name.family,track.name.hjust,track.name.rel.x,track.name.size,track.name.vjust
+#'   Styling and positioning for the track-name label.
+#' @param transformation.fun Function applied to each track's `y` vector
+#'   before plotting (e.g. `log1p`).
+#' @param x.scale.expansion Numeric length-2. Passed to `scale_x_continuous`
+#'   via [ggplot2::expansion()].
+#' @param y.axis.hide Logical. If `TRUE`, hide the entire y axis (line,
+#'   ticks, outside labels).
+#' @param y.axis.line.hide,y.axis.line.size Control the y axis line.
+#' @param y.ticks.breaks Reserved.
+#' @param y.ticks.labels Character length-2. Override the printed min/max y
+#'   tick labels; use `NA` to keep the computed value.
+#' @param y.ticks.labels.inside.hide,y.ticks.labels.inside.hjust,y.ticks.labels.inside.rel.x,y.ticks.labels.inside.rel.y,y.ticks.labels.inside.size,y.ticks.labels.inside.vjust
+#'   Control the optional inside-the-panel `"[min, max]"` text label.
+#' @param y.ticks.labels.outside.hide,y.ticks.labels.outside.size
+#'   Control the standard outside y tick labels.
+#' @param y.ticks.lines.hide,y.ticks.lines.length,y.ticks.lines.size
+#'   Control the y tick lines.
+#' @param ylims Numeric length-2. Y axis limits. Use `NA` for auto.
+#' @param zero.line,zero.line.colour,zero.line.size Control the y = 0
+#'   reference line drawn under the data.
+#' @param motif.colour.scheme Optional named character vector mapping letters
+#'   to colours; used by [track_logo()] and [track_dynseq()] when no per-track
+#'   `colour.scheme` is supplied.
+#' @param dynseq.bar,dynseq.bar.threshold.bp Defaults for [track_dynseq()]:
+#'   `"auto"` switches between letters and bars based on
+#'   `dynseq.bar.threshold.bp` (bp per 1/72-inch on the output device).
+#' @param rasterize Logical. If `TRUE`, the track's data layers are rendered
+#'   into an in-memory PNG and laid back onto the panel as a raster image.
+#'   Drops file size and draw time for tracks with many tiles / polygons
+#'   (e.g. wide [track_density()] or [track_logo()]) at the cost of
+#'   resolution. Highlights and `extra.ggplot` layers stay vector. Requires
+#'   the `png` package. Can be set globally on [trackvizir()] or
+#'   per-track via `...`.
+#' @param rasterize.dpi Resolution (dots per inch) for `rasterize = TRUE`.
+#' @param ... Additional parameters. Unknown names produce a warning and are
+#'   ignored — useful for catching typos at construction time.
+#'
+#' @return A `trackvizir.trackGroup` object. Add tracks to it with `+`, then
+#'   build with [build_tracks()] or render with [plot_tracks()] / [save_tracks()].
+#'
+#' @examples
+#' if (requireNamespace("GenomicRanges", quietly = TRUE)) {
+#'   r <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 1000))
+#'   trackvizir(r)
+#' }
+#'
+#' @export
+trackvizir <- function(ranges = NULL,
+  alpha = 1,
+  anno.buffer = 0.001,
+  anno.exon.size = 3,
+  anno.gene.size = 1,
+  anno.text.hide = FALSE,
+  anno.text.size = 2,
+  anno.text.colour = "black",
+  anno.text.fontface = "plain",
+  anno.text.family = "sans",
+  aspect.ratio = NULL,
+  bin.size = NULL,
+  bin.smooth.k = NULL,
+  bin.strat = "avg",
+  colour.lut = NULL,
+  colour.neg = "red3",
+  colour.pos = "blue3",
+  compact = FALSE,
+  coord.text.size = 3,
+  coord.text.colour = "black",
+  coord.text.fontface = "plain",
+  coord.text.family = "sans",
+  equal.sized.chrs = FALSE,
+  extra.ggplot = NULL,
+  groups = NULL,
+  groups.col = NULL,
+  highlight.ranges = NULL,
+  highlight.alpha = 0.3,
+  highlight.colour = "khaki",
+  highlight.hide = FALSE,
+  ignore.strand = FALSE,
+  inter.chr.rel.size = 0.05,
+  nbins = NULL,
+  prune.seqlevels = FALSE,
+  rel.size = 1,
+  score.col = NULL,
+  track.name = NULL,
+  track.name.angle = 0,
+  track.name.colour = "black",
+  track.name.fontface = "plain",
+  track.name.family = "sans",
+  track.name.hjust = 1,
+  track.name.rel.x = 1,
+  track.name.size = 10,
+  track.name.vjust = 0.5,
+  transformation.fun = NULL,
+  x.scale.expansion = c(0.01, 0),
+  y.axis.hide = FALSE,
+  y.axis.line.hide = FALSE,
+  y.axis.line.size = 0.45,
+  y.ticks.breaks = NULL,
+  y.ticks.labels.inside.hide = TRUE,
+  y.ticks.labels.inside.hjust = 0,
+  y.ticks.labels.inside.size = 2,
+  y.ticks.labels.inside.rel.x = 0,
+  y.ticks.labels.inside.rel.y = 1,
+  y.ticks.labels.inside.vjust = 1,
+  y.ticks.labels.outside.hide = FALSE,
+  y.ticks.labels.outside.size = 10,
+  y.ticks.labels = c(NA, NA),
+  y.ticks.lines.length = unit(0.25, "cm"),
+  y.ticks.lines.hide = FALSE,
+  y.ticks.lines.size = 0.25,
+  ylims = c(NA, NA),
+  zero.line = TRUE,
+  zero.line.colour = "grey50",
+  zero.line.size = 0.25,
+  motif.colour.scheme = NULL,
+  dynseq.bar = "auto",
+  dynseq.bar.threshold.bp = 4,
+  rasterize = FALSE,
+  rasterize.dpi = 150,
+  ...
+) {
+  ranges <- check_ranges(ranges)
+  if (!is.null(ranges)) ranges <- prune_seqlevels(ranges[, 0])
+  if (prune.seqlevels && !is.null(ranges)) {
+    message("Please note that prune.seqlevels=TRUE is ignored when ranges are provided")
+    prune.seqlevels <- FALSE
+  }
+  env_args <- as.list(environment())
+  env_args$... <- NULL
+  extra_args <- list(...)
+  params <- check_params(collect_args(c(env_args, extra_args)))
+  tracks <- structure(list(), class = "trackvizir.trackDataList")
+  structure(list(Ranges = ranges, Params = params, Tracks = tracks),
+    class = "trackvizir.trackGroup")
+}
+
+# Computed lazily on first access (R can't eval defaults that call functions
+# like `unit()` at package-load time without those being already imported).
+.DEFAULT_ARGS_CACHE <- new.env(parent = emptyenv())
+DEFAULT_ARGS <- function() {
+  if (is.null(.DEFAULT_ARGS_CACHE$value)) {
+    fs <- formals(trackvizir)
+    fs[["..."]] <- NULL
+    .DEFAULT_ARGS_CACHE$value <- lapply(fs, function(x) {
+      tryCatch(eval(x), error = function(e) NULL)
+    })
+  }
+  .DEFAULT_ARGS_CACHE$value
+}
+
+# Per-param type validators. Returns a list of (param -> predicate) where
+# predicate(value) returns NULL if OK, or an error message string.
+PARAM_VALIDATORS <- function() list(
+  alpha           = .v_numeric_range(0, 1),
+  anno.buffer     = .v_numeric_scalar(),
+  bin.size        = .v_positive_int_or_null(),
+  nbins           = .v_positive_int_or_null(),
+  bin.smooth.k    = .v_positive_int_or_null(),
+  bin.strat       = .v_choices(c("avg", "sum", "max", "min")),
+  highlight.alpha = .v_numeric_range(0, 1),
+  highlight.hide  = .v_logical_scalar(),
+  ignore.strand   = .v_logical_scalar(),
+  prune.seqlevels = .v_logical_scalar(),
+  rel.size        = .v_finite_numeric(),  # vspace allows negative for overlap
+  ylims           = .v_length2_numeric_NA(),
+  y.ticks.labels  = .v_length2_charNA(),
+  zero.line       = .v_logical_scalar(),
+  compact         = .v_logical_scalar(),
+  y.axis.hide     = .v_logical_scalar(),
+  rasterize       = .v_logical_scalar(),
+  rasterize.dpi   = .v_positive_numeric(),
+  transformation.fun = .v_function_or_null()
+)
+
+.v_numeric_range <- function(lo, hi) function(x) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < lo || x > hi)
+    paste0("must be a single numeric in [", lo, ", ", hi, "]")
+}
+.v_numeric_scalar <- function() function(x) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x))
+    "must be a single non-NA numeric"
+}
+.v_positive_numeric <- function() function(x) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0)
+    "must be a single positive numeric"
+}
+.v_finite_numeric <- function() function(x) {
+  if (!is.numeric(x) || length(x) != 1 || !is.finite(x))
+    "must be a single finite numeric"
+}
+.v_positive_int_or_null <- function() function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 || x != as.integer(x))
+    "must be a single positive integer or NULL"
+}
+.v_choices <- function(opts) function(x) {
+  if (!is.character(x) || length(x) != 1 || !x %in% opts)
+    paste0("must be one of: ", paste(opts, collapse = ", "))
+}
+.v_logical_scalar <- function() function(x) {
+  if (!is.logical(x) || length(x) != 1 || is.na(x))
+    "must be a single TRUE or FALSE"
+}
+.v_length2_numeric_NA <- function() function(x) {
+  if (length(x) != 2 || !(is.numeric(x) || all(is.na(x))))
+    "must be a length-2 numeric vector (NA allowed)"
+}
+.v_length2_charNA <- function() function(x) {
+  if (length(x) != 2) "must be length 2"
+}
+.v_function_or_null <- function() function(x) {
+  if (!is.null(x) && !is.function(x))
+    "must be a function or NULL"
+}
+
+check_params <- function(x, where = "trackvizir") {
+  defaults <- DEFAULT_ARGS()
+  if (identical(where, "trackvizir")) {
+    badParams <- names(x)[!names(x) %in% names(defaults)]
+    for (p in badParams) {
+      warning("[", where, "] Ignoring the following unknown parameter: ", p,
+        immediate. = TRUE, call. = FALSE)
+    }
+    x <- x[!names(x) %in% badParams]
+  }
+  validators <- PARAM_VALIDATORS()
+  for (p in intersect(names(x), names(validators))) {
+    msg <- validators[[p]](x[[p]])
+    if (!is.null(msg))
+      stop("[", where, "] Invalid `", p, "`: ", msg, call. = FALSE)
+  }
+  x
+}
+
+collect_args <- function(x) {
+  x <- x[!vapply(x, is.null, logical(1))]
+  x[!names(x) %in% c("data", "ranges")]
+}
+
+get_params <- function(local.params, global.params) {
+  defaults <- DEFAULT_ARGS()
+  params <- defaults
+  allNames <- unique(c(names(defaults), names(local.params), names(global.params)))
+  for (i in allNames) {
+    params[[i]] <- get_arg(i, defaults[[i]], local.params, global.params)
+  }
+  structure(params, class = "trackvizir.argList")
+}
+
+get_arg <- function(arg, default.param, local.params, global.params) {
+  if (!is.null(local.params[[arg]]))
+    local.params[[arg]]
+  else if (!is.null(global.params[[arg]]))
+    global.params[[arg]]
+  else
+    default.param
+}
+
+#' Print the default values for every trackvizir parameter
+#'
+#' @return Invisibly returns the named list of defaults.
+#' @export
+trackvizir_defaults <- function() {
+  defaults <- DEFAULT_ARGS()
+  for (i in seq_along(defaults))
+    cat(names(defaults)[i], ": ",
+      if (is.null(defaults[[i]])) "NULL"
+      else paste0(format(defaults[[i]]), collapse = ", "),
+      "\n", sep = "")
+  invisible(defaults)
+}

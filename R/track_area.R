@@ -1,0 +1,44 @@
+#' Area track
+#'
+#' Plot scored ranges as a filled area. Values below zero are coloured with
+#' `colour.neg` and clipped at the zero line.
+#'
+#' @inheritParams track_bar
+#' @return A `trackvizir.trackData` object.
+#' @export
+track_area <- function(data, track.name = NULL, ...) {
+  prep_track(c(as.list(environment()), list(...)), data, "area")
+}
+
+build_area <- function(data, ranges, params) {
+  if (is.null(params$nbins) && is.null(params$bin.size)) {
+    binScores <- subsetByOverlaps(data, ranges, type = "within")
+    binScoresDF <- as.data.frame(binScores)
+    final <- data.frame(
+      x      = c(rbind(binScoresDF$start, binScoresDF$end)),
+      y      = rep(binScoresDF$score, each = 2),
+      strand = rep(as.character(binScoresDF$strand), each = 2)
+    )
+    final <- final[!duplicated(final$x), ]
+  } else {
+    final <- bin_track_data(data, ranges, params, "track_area")
+    final$width <- NULL
+  }
+  if (!params$ignore.strand) final <- fix_data_by_strand(final, final$strand)
+  final <- apply_smoothing(final, params)
+  final <- apply_transformation(final, params)
+  p <- ggplot(final, aes(.data$x, .data$y))
+  if (params$zero.line) {
+    p <- p + zero_line_layer(ranges, params)
+  }
+  barcols <- strand_fill_colours(params)
+  p <- p +
+    geom_area(data = function(d) d[d$y > 0, ], aes(fill = .data$y < 0),
+      alpha = params$alpha, na.rm = TRUE) +
+    geom_area(data = function(d) d[d$y < 0, ], aes(fill = .data$y < 0),
+      alpha = params$alpha, na.rm = TRUE) +
+    scale_fill_manual(values = barcols, guide = "none") +
+    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+      expand = expansion(params$x.scale.expansion))
+  build_plot_shell(p, final, params, ranges)
+}

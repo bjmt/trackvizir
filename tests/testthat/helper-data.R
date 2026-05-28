@@ -1,0 +1,28 @@
+# Tiny synthetic fixtures used across tests. No external data needed.
+
+suppressPackageStartupMessages({
+  library(GenomicRanges)
+  library(IRanges)
+})
+
+make_ranges <- function() GRanges("chr1", IRanges(1, 1000))
+
+# A dense per-bp scored GRanges with both strands.
+make_scored_gr <- function(seed = 1L) {
+  set.seed(seed)
+  starts <- seq(1, 991, by = 10)
+  gr <- GRanges("chr1",
+    IRanges(starts, starts + 9),
+    strand = rep(c("+", "-"), length.out = length(starts)),
+    score  = rnorm(length(starts)))
+  GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+  gr
+}
+
+# Sparse coverage with a metadata column not called 'score'.
+make_alt_score_gr <- function() {
+  gr <- GRanges("chr1", IRanges(c(100, 300, 700), c(150, 350, 750)),
+    coverage = c(5, 10, 2))
+  GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+  gr
+}

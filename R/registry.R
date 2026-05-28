@@ -1,0 +1,30 @@
+# Registry mapping Track.type -> build_*() function.
+# Add a new track type by appending here; build_track() dispatches via lookup.
+# Builders accept (data, ranges, params) and return a ggplot.
+TRACK_BUILDERS <- list(
+  anno     = function(...) build_anno(...),
+  area     = function(...) build_area(...),
+  bar      = function(...) build_bar(...),
+  coords   = function(...) build_coords(...),
+  density  = function(...) build_density(...),
+  dynseq   = function(...) build_dynseq(...),
+  histo    = function(...) build_histo(...),
+  hiC      = function(...) build_hiC(...),
+  line     = function(...) build_line(...),
+  logo     = function(...) build_logo(...),
+  lollipop = function(...) build_lollipop(...),
+  overlay  = function(...) build_overlay(...),
+  pileup   = function(...) build_pileup(...),
+  point    = function(...) build_point(...),
+  scalebar = function(...) build_scalebar(...),
+  sashimi  = function(...) build_sashimi(...),
+  seq      = function(...) build_seq(...),
+  vspace   = function(...) build_vspace(...)
+)
+
+# Track types that skip the standard GRanges data check in prep_track().
+# - coords, scalebar: take no data
+# - anno: takes a TxDb, not a GRanges
+# - vspace: handled separately
+TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
+  "logo", "seq", "overlay")

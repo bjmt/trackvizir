@@ -1,0 +1,288 @@
+---
+title: "Getting started with trackvizir"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Getting started with trackvizir}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 7.5,
+  dpi = 96,
+  out.width = "100%",
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+`trackvizir` plots genomic track data — ChIP-seq, methylation, RNA-seq,
+gene annotations — as stacked, aligned ggplot2 panels. Tracks are composed
+with the `+` operator in the same style as ggplot2 layers.
+
+This vignette walks through every implemented track type against small
+synthetic datasets, so the rendered figures match what you'd get from
+`misc/render_smoketest.R` in the source repo without needing any external
+BigWig or GFF files.
+
+# Synthetic data
+
+A 10-kb window on `chr1`, a stranded `GRanges` of scores, and a tiny
+in-memory `TxDb` of four fake genes:
+
+```{r data}
+library(trackvizir)
+library(GenomicRanges)
+library(IRanges)
+
+set.seed(1)
+window <- GRanges("chr1", IRanges(1, 10000))
+GenomeInfoDb::seqlengths(window) <- c(chr1 = 10000)
+
+# Coarse stranded scores for area / line / bar / point / lollipop / etc.
+starts <- seq(1, 9991, by = 10)
+gr <- GRanges("chr1", IRanges(starts, starts + 9),
+  strand = rep(c("+", "-"), length.out = length(starts)),
+  score  = sin(starts / 500) + rnorm(length(starts), sd = 0.2))
+GenomeInfoDb::seqlengths(gr) <- c(chr1 = 10000)
+
+# A second "sample" so the overlay row has two distinct signals to layer.
+gr2 <- GRanges("chr1", IRanges(starts, starts + 9),
+  strand = rep(c("+", "-"), length.out = length(starts)),
+  score  = cos(starts / 500) + rnorm(length(starts), sd = 0.2))
+GenomeInfoDb::seqlengths(gr2) <- c(chr1 = 10000)
+
+# Per-bp signal (clearly bipolar — both positive and negative) + random
+# chr1 sequence used later for track_dynseq.
+bp <- seq_len(10000)
+bp_scores <- GRanges("chr1", IRanges(bp, bp),
+  score = 1.4 * sin(bp / 14) + 0.5 * cos(bp / 5) + rnorm(10000, sd = 0.1))
+GenomeInfoDb::seqlengths(bp_scores) <- c(chr1 = 10000)
+genome <- c(chr1 = paste(sample(c("A","C","G","T"), 10000, TRUE), collapse=""))
+
+# A small ICM (information-content) matrix for track_logo. Each column
+# sums to its IC in bits (DNA max = 2). trackvizir renders these heights
+# verbatim — convert your own PPM/PCM/PWM upstream as needed.
+ppm <- rbind(
+  A = c(0.85, 0.05, 0.05, 0.40, 0.05, 0.05, 0.85, 0.10),
+  C = c(0.05, 0.85, 0.05, 0.10, 0.05, 0.85, 0.05, 0.10),
+  G = c(0.05, 0.05, 0.85, 0.40, 0.05, 0.05, 0.05, 0.10),
+  T = c(0.05, 0.05, 0.05, 0.10, 0.85, 0.05, 0.05, 0.70))
+H  <- apply(ppm, 2, function(p) { p <- p[p > 0]; -sum(p * log2(p)) })
+IC <- pmax(log2(nrow(ppm)) - H, 0)
+motif <- sweep(ppm, 2, IC, `*`)
+
+# Two highlight regions that will get coloured stripes behind the data.
+hl <- GRanges("chr1", IRanges(c(2500, 7000), c(3500, 8000)))
+```
+
+```{r txdb}
+# Tiny TxDb: four genes on chr1, two per strand. Each transcript has
+# 5' UTR + CDS + 3' UTR so the UTR/CDS thickness distinction in
+# track_anno() is visible.
+feat <- GRanges(
+  seqnames = "chr1",
+  ranges = IRanges(
+    start = c( 500, 500, 500,1500, 700,1700,
+              3500,3500,3500,4500,3700,4600,
+              5000,5000,5000,6000,7000,5200,6100,7200,
+              8000,8000,8000,9000,8200,9100),
+    end   = c(2500,2500,1000,2500, 900,2300,
+              5000,5000,4000,5000,3900,4900,
+              7500,7500,5500,6500,7500,5400,6400,7400,
+              9500,9500,8500,9500,8400,9400)),
+  strand = c("+","+","+","+","+","+",
+             "+","+","+","+","+","+",
+             "-","-","-","-","-","-","-","-",
+             "-","-","-","-","-","-"),
+  type = c("gene","mRNA","exon","exon","CDS","CDS",
+           "gene","mRNA","exon","exon","CDS","CDS",
+           "gene","mRNA","exon","exon","exon","CDS","CDS","CDS",
+           "gene","mRNA","exon","exon","CDS","CDS"),
+  ID   = c("g1","tx1","e1.1","e1.2","c1.1","c1.2",
+           "g2","tx2","e2.1","e2.2","c2.1","c2.2",
+           "g3","tx3","e3.1","e3.2","e3.3","c3.1","c3.2","c3.3",
+           "g4","tx4","e4.1","e4.2","c4.1","c4.2"))
+feat$Parent <- IRanges::CharacterList(
+  character(0),"g1","tx1","tx1","tx1","tx1",
+  character(0),"g2","tx2","tx2","tx2","tx2",
+  character(0),"g3","tx3","tx3","tx3","tx3","tx3","tx3",
+  character(0),"g4","tx4","tx4","tx4","tx4")
+GenomeInfoDb::seqlengths(feat) <- c(chr1 = 10000)
+txdb <- txdbmaker::makeTxDbFromGRanges(feat)
+```
+
+# Wide-window figure (10 kb)
+
+The composition pattern: `trackvizir()` holds the window and global
+defaults; tracks are appended with `+`; spacing comes from `vspace()`;
+per-track parameters override the globals just for that panel.
+
+```{r build}
+tg <- trackvizir(window,
+    highlight.ranges = hl,
+    highlight.colour = c("khaki", "lightgreen"),
+    compact = TRUE,
+    y.axis.hide = TRUE,
+    y.ticks.labels.inside.hide = FALSE) +
+  track_area    (gr, "area",     ylims = c(-2, 2), nbins = 400,
+                                 bin.smooth.k = 5) +
+  track_line    (gr, "line",     ylims = c(-2, 2), nbins = 400) +
+  track_point   (gr, "points",   ylims = c(-2, 2), nbins = 200,
+                                 point.size = 0.6) +
+  track_lollipop(gr, "lollipop", ylims = c(-2, 2), nbins = 60) +
+  track_bar     (gr, "bar",      ylims = c(-2, 2), nbins = 200) +
+  track_histo   (gr, "histo",    ylims = c(0, 2),  nbins = 100,
+                                 transformation.fun = abs) +
+  track_density (gr, "density",                    nbins = 400) +
+  overlay(
+    track_area(gr,  ylims = c(-2, 2), nbins = 400, bin.smooth.k = 5,
+               colour.pos = "blue", colour.neg = "blue", alpha = 0.4,
+               ignore.strand = TRUE),
+    track_area(gr2, ylims = c(-2, 2), nbins = 400, bin.smooth.k = 5,
+               colour.pos = "red",  colour.neg = "red",  alpha = 0.4,
+               ignore.strand = TRUE),
+    track.name = "overlay") +
+  vspace(0.2) +
+  track_anno    (txdb, "anno", anno.exon.size = 3) +
+  track_scalebar(track.name = NULL) +
+  track_coords  (track.name = "chr1:", rel.size = 0.5)
+plot_tracks(tg, track.name.rel.width = 0.18)
+```
+
+The highlight stripes (khaki and light green) carry through every panel
+*and* through the `vspace()` gap. `track_anno()` draws skinny UTR tails
+flanking the thick CDS portions. The `overlay` row uses `overlay()` to
+layer two independent signals (a sine and a cosine here, but in real
+work you'd compare e.g. two ChIP-seq samples) in the same panel; the
+blue and red `track_area` are drawn with `alpha = 0.4` so both stay
+visible where they intersect.
+
+`track_logo()` and `track_dynseq()` aren't shown here — at 10 kb the
+nucleotide letters would be ≤ 1 pixel wide, so they're better demonstrated
+at a smaller zoom.
+
+# Medium-zoom figure (200 bp): dynseq
+
+For per-base nucleotide tracks the window needs to be small enough that
+letters can render at a readable size. A 200 bp window overlapping the
+end of the first synthetic gene exercises `track_dynseq` in letter mode
+alongside `track_bar`, `track_anno`, and `track_coords`:
+
+```{r zoom-dynseq, fig.height = 3.2}
+zoom2 <- GRanges("chr1", IRanges(1700, 1900))
+GenomeInfoDb::seqlengths(zoom2) <- c(chr1 = 10000)
+
+tg2 <- trackvizir(zoom2,
+    compact = TRUE,
+    y.axis.hide = TRUE,
+    y.ticks.labels.inside.hide = FALSE) +
+  track_bar    (gr, "bar",       ylims = c(-2, 2)) +
+  track_dynseq (bp_scores, "dynseq", genome = genome,
+                                ylims = c(-2, 2)) +
+  track_coords (track.name = "chr1:", rel.size = 0.5)
+plot_tracks(tg2, track.name.rel.width = 0.16)
+```
+
+`bar = "auto"` keeps `track_dynseq` in letter mode at this zoom. Negative
+scores render flipped underneath the zero line (`view_motifs()`
+`flip.neg = TRUE` convention).
+
+# Tight-zoom figure (40 bp): logo
+
+A motif logo's columns sit at exactly 1 bp each, so the plot window must
+be wide enough to contain all `ncol(motif)` columns plus context. The 40
+bp window below shows the 8-column motif placed at `chr1:1810-1817` —
+each letter aligns to a real base in the underlying sequence:
+
+```{r zoom-logo, fig.height = 3.5}
+zoom3 <- GRanges("chr1", IRanges(1800, 1840))
+GenomeInfoDb::seqlengths(zoom3) <- c(chr1 = 10000)
+
+tg3 <- trackvizir(zoom3,
+    compact = TRUE,
+    y.axis.hide = TRUE,
+    y.ticks.labels.inside.hide = FALSE) +
+  track_bar   (gr, "bar",        ylims = c(-2, 2)) +
+  track_logo  (motif, "logo",
+                              position = GRanges("chr1",
+                                IRanges(1810, 1817))) +
+  track_seq   (genome, "seq") +
+  track_coords(track.name = "chr1:", rel.size = 0.5)
+plot_tracks(tg3, track.name.rel.width = 0.16)
+```
+
+The matrix passed in is already in information-content units — trackvizir
+draws the heights as given. `sort.positions = TRUE` (the default) stacks
+the tallest letter on top of each column. `track_seq()` underneath shows
+the actual nucleotides in the reference: notice that the motif's first
+column (`A`) sits directly above whatever base happens to occur at
+bp 1810.
+
+# Saving to a file
+
+`save_tracks()` is a thin wrapper around `ggplot2::ggsave()` that accepts
+the same trackvizir objects directly:
+
+```{r save, eval = FALSE}
+save_tracks(tg,  "tracks-wide.pdf",   base_height = 7,   base_width = 7)
+save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
+```
+
+# What each track does
+
+| Constructor          | Use                                              |
+| -------------------- | ------------------------------------------------ |
+| `track_bar()`        | Per-bin bars (stranded or not)                   |
+| `track_area()`       | Filled area plot                                 |
+| `track_line()`       | Connected line over bin midpoints                |
+| `track_point()`      | Points at bin midpoints                          |
+| `track_lollipop()`   | Stick + dot at each bin                          |
+| `track_histo()`      | Single-strand histogram-style bars               |
+| `track_density()`    | Single-row coloured tile strip                   |
+| `track_dynseq()`     | Per-base nucleotide letters scaled by score      |
+| `track_seq()`        | Fixed-height nucleotide letter strip             |
+| `track_logo()`       | Sequence logo from a motif matrix at a position  |
+| `track_anno()`       | Gene/exon model from a `TxDb`                    |
+| `track_coords()`     | Coordinate bracket (start / midpoint / end)     |
+| `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
+| `overlay()`          | Layer 2+ tracks in a single shared panel         |
+| `vspace()`           | Vertical spacer                                  |
+
+# Loading real data
+
+For real workflows, use the import helpers to read BigWig or bedGraph
+files into the GRanges objects that the `track_*()` functions expect:
+
+```{r read, eval = FALSE}
+csrna <- read_bw("plus.bw", "minus.bw",
+  ranges = window, minusIsNegative = TRUE)
+atac  <- read_bw("atac.bw", ranges = window)
+bedgr <- read_bg("scores.bedGraph", ranges = window)
+```
+
+For real gene annotations, build a `TxDb` from a GFF file the same way:
+
+```{r anno, eval = FALSE}
+txdb <- txdbmaker::makeTxDbFromGFF("annotations.gff3")
+trackvizir(window) +
+  track_anno(txdb, anno.exon.size = 3) +
+  track_coords()
+```
+
+# Parameter reference
+
+Every option `trackvizir()` accepts can also be overridden per track —
+`track_bar(gr, "bar", ylims = c(0, 1))` is equivalent to setting `ylims`
+globally but only for that one panel. Run `?trackvizir` for the full list,
+or `trackvizir_defaults()` to print the current defaults.
+
+```{r defaults, eval = FALSE}
+trackvizir_defaults()
+```

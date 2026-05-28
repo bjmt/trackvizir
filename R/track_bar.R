@@ -1,0 +1,34 @@
+#' Bar track
+#'
+#' Plot scored ranges as bars. Width can come from the data ranges directly
+#' (when `nbins`/`bin.size` are `NULL`) or from binning. Bars below zero are
+#' coloured with `colour.neg`.
+#'
+#' @param data A [GenomicRanges::GRanges] with a numeric `score` (or set
+#'   `score.col` to name a different metadata column).
+#' @param track.name Optional label to print beside this track.
+#' @param ... Any global parameter from [trackvizir()] (e.g. `ylims`,
+#'   `colour.pos`, `bin.size`, `bin.smooth.k`, `highlight.ranges`) to
+#'   override for this track only. See [trackvizir()] for the full list.
+#' @return A `trackvizir.trackData` object.
+#' @export
+track_bar <- function(data, track.name = NULL, ...) {
+  prep_track(c(as.list(environment()), list(...)), data, "bar")
+}
+
+build_bar <- function(data, ranges, params) {
+  final <- prep_track_data(data, ranges, params, "track_bar")
+  final <- final[final$y != 0, ]
+  p <- ggplot(final, aes(.data$x, .data$y))
+  if (params$zero.line) {
+    p <- p + zero_line_layer(ranges, params)
+  }
+  barcols <- strand_fill_colours(params)
+  p <- p +
+    geom_bar(aes(fill = .data$y < 0), stat = "identity", na.rm = TRUE,
+      width = final$width, alpha = params$alpha) +
+    scale_fill_manual(values = barcols, guide = "none") +
+    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+      expand = expansion(params$x.scale.expansion))
+  build_plot_shell(p, final, params, ranges)
+}

@@ -1,0 +1,40 @@
+Package: trackvizir
+Title: Sequence track data plotter
+Version: 0.0.3
+Authors@R:
+    person(given = c("Benjamin", "Jean-Marie"),
+           family = "Tremblay",
+           role = c("aut", "cre"),
+           email = "benjmtremblay@gmail.com",
+           comment = c(ORCID = "0000-0002-7441-2951"))
+Description: Plot sequence track data (ChIP-seq, methylation, RNA-seq,
+    annotations, etc.) using ggplot2. Tracks are composed with the `+`
+    operator, in the same style as ggplot2 layers.
+License: GPL-3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Imports:
+    GenomeInfoDb,
+    GenomicFeatures,
+    GenomicRanges,
+    ggplot2,
+    grDevices,
+    grid,
+    IRanges,
+    methods,
+    patchwork,
+    RcppRoll,
+    rtracklayer,
+    S4Vectors,
+    scales,
+    stats
+Suggests:
+    Biostrings,
+    knitr,
+    png,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    txdbmaker
+VignetteBuilder: knitr
+Config/testthat/edition: 3

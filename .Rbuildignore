@@ -1,0 +1,11 @@
+^misc$
+^todo$
+^.*\.pdf$
+^.*\.bw$
+^.*\.gff$
+^.*\.gff3$
+^.DS_Store$
+^'$
+^\.claude$
+^plans$
+^README\.Rmd$
