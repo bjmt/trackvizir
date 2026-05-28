@@ -28,6 +28,14 @@ get_textGrob_width <- function(x) {
 #' Render a `trackvizir.trackGroup` (or already-built `trackvizir.trackGroupPlot`)
 #' as a stacked, aligned ggplot.
 #'
+#' When the underlying [trackvizir()] was built with a length-N `ranges`,
+#' each track row is composed as N panels side by side. Panel widths
+#' default to proportional to genomic width; the global `panel.rel.widths`
+#' / `equal.sized.chrs` / `inter.chr.rel.size` parameters override the
+#' default. A track that supplies its own per-track `ranges` is rendered
+#' independently — column boundaries only align across rows whose ranges
+#' match.
+#'
 #' @param x A `trackvizir.trackGroup` or `trackvizir.trackGroupPlot`.
 #' @param track.name.rel.width Numeric, or `"auto"` to size by the widest
 #'   track-name label. Width of the track-name column relative to the plots.
@@ -49,13 +57,16 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
   track.name.position = c("left", "right"), highlight.ontop = TRUE
 ) {
   track.name.position <- match.arg(track.name.position)
-  if (is(x, "trackvizir.trackGroup"))
+  if (is(x, "trackvizir.trackGroup")) {
+    params <- x$Params
     trackPlots <- build_plot(x)
-  else if (is(x, "trackvizir.trackGroupPlot"))
+  } else if (is(x, "trackvizir.trackGroupPlot")) {
     trackPlots <- x
-  else
+    params <- trackPlots$Params %||% list()
+  } else {
     stop("Expected a trackvizir.trackGroup or trackvizir.trackGroupPlot object",
       call. = FALSE)
+  }
   if (!length(trackPlots$Plots))
     stop("This trackvizir.trackGroupPlot object does not contain any tracks",
       call. = FALSE)
@@ -68,9 +79,12 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
     lapply(trackPlots$Track.names, .wrap_name),
     ncol = 1, heights = trackPlots$Heights)
 
-  plots_col <- patchwork::wrap_plots(
-    lapply(trackPlots$Plots, .wrap_plot),
-    ncol = 1, heights = trackPlots$Heights)
+  rows <- lapply(seq_along(trackPlots$Plots), function(i) {
+    .compose_track_row(trackPlots$Plots[[i]], trackPlots$Track.ranges[[i]],
+      params)
+  })
+  plots_col <- patchwork::wrap_plots(rows, ncol = 1,
+    heights = trackPlots$Heights)
 
   combined <- if (track.name.position == "left")
     names_col | plots_col
@@ -78,6 +92,54 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
     plots_col | names_col
 
   combined + patchwork::plot_layout(widths = rel_widths)
+}
+
+# Compose one track's panels into a horizontal row, interleaved with
+# plot_spacer() gaps. Single-panel tracks fall through unchanged (no
+# wrap_plots wrapping, no spacer overhead).
+.compose_track_row <- function(panels, ranges, params) {
+  panels <- lapply(panels, .wrap_plot)
+  n <- length(panels)
+  if (n <= 1L) return(if (n == 1L) panels[[1]] else patchwork::plot_spacer())
+  widths <- .compute_panel_widths(ranges, params, n)
+  gap <- if (is.null(params$inter.chr.rel.size)) 0.05
+    else params$inter.chr.rel.size
+  if (gap > 0) {
+    # interleave panels with spacers: p1, gap, p2, gap, ..., pN
+    parts <- vector("list", 2L * n - 1L)
+    w_parts <- numeric(2L * n - 1L)
+    gap_w <- gap * mean(widths)
+    for (i in seq_len(n)) {
+      parts[[2L * i - 1L]] <- panels[[i]]
+      w_parts[2L * i - 1L] <- widths[i]
+      if (i < n) {
+        parts[[2L * i]] <- patchwork::plot_spacer()
+        w_parts[2L * i] <- gap_w
+      }
+    }
+    patchwork::wrap_plots(parts, nrow = 1, widths = w_parts)
+  } else {
+    patchwork::wrap_plots(panels, nrow = 1, widths = widths)
+  }
+}
+
+# Compute per-panel widths for an N-panel row. Priority:
+#   1. panel.rel.widths (global) when length matches the panel count
+#   2. equal.sized.chrs = TRUE
+#   3. proportional to range width (default)
+.compute_panel_widths <- function(ranges, params, n) {
+  prw <- params$panel.rel.widths
+  if (!is.null(prw)) {
+    if (length(prw) != n)
+      stop("[plot_tracks] `panel.rel.widths` length ", length(prw),
+        " does not match this row's panel count ", n, call. = FALSE)
+    return(as.numeric(prw))
+  }
+  if (isTRUE(params$equal.sized.chrs) || is.null(ranges) ||
+      !length(ranges))
+    return(rep(1, n))
+  w <- as.numeric(width(ranges))
+  if (any(!is.finite(w)) || any(w <= 0)) rep(1, n) else w
 }
 
 # Compute the (left, right) widths vector for patchwork::plot_layout.

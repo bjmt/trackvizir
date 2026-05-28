@@ -36,9 +36,26 @@ test_that("range string parser errors on malformed input", {
   expect_error(trackvizir("chr1:0-10"), "invalid coordinates")
 })
 
-test_that("trackvizir() rejects multi-range input", {
+test_that("trackvizir() accepts multi-range input", {
   r <- GRanges("chr1", IRanges(c(1, 100), c(50, 200)))
-  expect_error(trackvizir(r), "single range")
+  tg <- trackvizir(r)
+  expect_s3_class(tg, "trackvizir.trackGroup")
+  expect_length(tg$Ranges, 2L)
+})
+
+test_that("trackvizir() accepts a character vector of range strings", {
+  tg <- trackvizir(c("chr1:1-100", "chr2:50-150"))
+  expect_length(tg$Ranges, 2L)
+  expect_equal(as.character(seqnames(tg$Ranges)), c("chr1", "chr2"))
+  expect_equal(start(tg$Ranges), c(1L, 50L))
+})
+
+test_that("panel.rel.widths length mismatch errors at compose time", {
+  r <- GRanges("chr1", IRanges(c(1, 100), c(50, 200)))
+  tg <- trackvizir(r, panel.rel.widths = c(1, 2, 3)) +
+    track_bar(make_scored_gr())
+  expect_error(build_tracks(tg) |> plot_tracks(),
+    "panel.rel.widths.*does not match")
 })
 
 test_that("check_params warns on unknown params at the global level", {

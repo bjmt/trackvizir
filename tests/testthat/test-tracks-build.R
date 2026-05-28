@@ -6,7 +6,9 @@ build_one <- function(track, r) {
   tp <- build_tracks(tg)
   expect_s3_class(tp, "trackvizir.trackGroupPlot")
   expect_length(tp$Plots, 1)
-  tp$Plots[[1]]
+  # Each track row is a list of panels; for single-range trackvizir()
+  # there's one panel per track.
+  tp$Plots[[1]][[1]]
 }
 
 test_that("track_bar builds", {
@@ -72,7 +74,8 @@ test_that("vspace contributes no plot but is counted", {
     track_bar(make_scored_gr())
   tp <- build_tracks(tg)
   expect_length(tp$Plots, 3)
-  expect_null(tp$Plots[[2]])
+  # vspace row holds a single NULL panel.
+  expect_null(tp$Plots[[2]][[1]])
   expect_equal(tp$Heights[[2]], 0.3)
 })
 

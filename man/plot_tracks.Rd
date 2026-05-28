@@ -31,6 +31,15 @@ A patchwork / ggplot object suitable for printing or saving.
 Render a \code{trackvizir.trackGroup} (or already-built \code{trackvizir.trackGroupPlot})
 as a stacked, aligned ggplot.
 }
+\details{
+When the underlying \code{\link[=trackvizir]{trackvizir()}} was built with a length-N \code{ranges},
+each track row is composed as N panels side by side. Panel widths
+default to proportional to genomic width; the global \code{panel.rel.widths}
+/ \code{equal.sized.chrs} / \code{inter.chr.rel.size} parameters override the
+default. A track that supplies its own per-track \code{ranges} is rendered
+independently — column boundaries only align across rows whose ranges
+match.
+}
 \examples{
 \dontrun{
   plot_tracks(my_track_group)

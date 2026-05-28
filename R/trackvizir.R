@@ -4,11 +4,14 @@
 #' range, default parameters, and a list of tracks. Tracks are added via the
 #' `+` operator (see [track_bar()], [track_area()], etc.).
 #'
-#' @param ranges Either a length-1 [GenomicRanges::GRanges] giving the
-#'   genomic window to plot, or a UCSC-style `"chr:start-end"` string
-#'   (commas allowed, e.g. `"chr1:1,000-2,500"`; optional strand suffix
-#'   `":+"` / `":-"` / `":*"`). May be `NULL` if every track supplies its
-#'   own ranges, though in practice you almost always want to set this here.
+#' @param ranges One or more genomic windows to plot. Accepts
+#'   - a [GenomicRanges::GRanges] of length N (one element per panel),
+#'   - a character vector of N UCSC-style `"chr:start-end"` strings
+#'     (commas / whitespace allowed, e.g. `"chr1:1,000-2,500"`; optional
+#'     strand suffix `":+"` / `":-"` / `":*"`), or
+#'   - `NULL` if every track supplies its own ranges.
+#'   When N > 1 each track expands to N horizontal panels (see
+#'   `panel.rel.widths`, `inter.chr.rel.size`, `equal.sized.chrs`).
 #' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
 #' @param anno.buffer Numeric. Fraction of the plot range used as spacing
 #'   between adjacent annotated genes on the same row.
@@ -32,7 +35,9 @@
 #' @param compact Logical. If `TRUE`, remove plot margins for tighter stacking.
 #' @param coord.text.size,coord.text.colour,coord.text.fontface,coord.text.family
 #'   Text styling for the coordinate labels in [track_coords()].
-#' @param equal.sized.chrs Logical. Reserved for future use.
+#' @param equal.sized.chrs Logical. When plotting multiple ranges, force each
+#'   horizontal panel to the same width regardless of the underlying genomic
+#'   width. Default `FALSE` (panels are proportional to range width).
 #' @param extra.ggplot A ggplot layer or list of layers added to every track
 #'   after construction.
 #' @param groups,groups.col Reserved for future use.
@@ -46,7 +51,14 @@
 #'   global shading.
 #' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
 #'   a single value per bin.
-#' @param inter.chr.rel.size Reserved for future multi-range support.
+#' @param inter.chr.rel.size Numeric. Width of the blank spacer between
+#'   adjacent horizontal panels (multi-range plots), expressed as a fraction
+#'   of the average panel width. Set to `0` to render panels flush. Default
+#'   `0.05`.
+#' @param panel.rel.widths Optional numeric vector overriding the per-panel
+#'   widths when plotting multiple ranges. Must match the number of ranges
+#'   passed to [trackvizir()]. Takes precedence over both
+#'   `equal.sized.chrs` and the proportional default.
 #' @param prune.seqlevels Logical. Drop unused seqlevels before plotting.
 #' @param rel.size Numeric > 0. Relative height of each track.
 #' @param score.col Character. Name of the metadata column in `data` to use as
@@ -133,6 +145,7 @@ trackvizir <- function(ranges = NULL,
   ignore.strand = FALSE,
   inter.chr.rel.size = 0.05,
   nbins = NULL,
+  panel.rel.widths = NULL,
   prune.seqlevels = FALSE,
   rel.size = 1,
   score.col = NULL,
@@ -215,6 +228,9 @@ PARAM_VALIDATORS <- function() list(
   highlight.alpha = .v_numeric_range(0, 1),
   highlight.hide  = .v_logical_scalar(),
   ignore.strand   = .v_logical_scalar(),
+  inter.chr.rel.size = .v_nonneg_numeric(),
+  equal.sized.chrs   = .v_logical_scalar(),
+  panel.rel.widths   = .v_positive_numeric_or_null(),
   prune.seqlevels = .v_logical_scalar(),
   rel.size        = .v_finite_numeric(),  # vspace allows negative for overlap
   ylims           = .v_length2_numeric_NA(),
@@ -238,6 +254,15 @@ PARAM_VALIDATORS <- function() list(
 .v_positive_numeric <- function() function(x) {
   if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0)
     "must be a single positive numeric"
+}
+.v_nonneg_numeric <- function() function(x) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < 0)
+    "must be a single non-negative numeric"
+}
+.v_positive_numeric_or_null <- function() function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.numeric(x) || !length(x) || anyNA(x) || any(x <= 0))
+    "must be NULL or a positive numeric vector"
 }
 .v_finite_numeric <- function() function(x) {
   if (!is.numeric(x) || length(x) != 1 || !is.finite(x))

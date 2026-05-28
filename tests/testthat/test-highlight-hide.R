@@ -24,8 +24,8 @@ test_that("global highlight.ranges layers a rect on each track", {
     track_bar(make_scored_gr(), "a") +
     track_bar(make_scored_gr(), "b")
   tp <- build_tracks(tg)
-  expect_gt(count_highlight_rects(tp$Plots[[1]]), 0L)
-  expect_gt(count_highlight_rects(tp$Plots[[2]]), 0L)
+  expect_gt(count_highlight_rects(tp$Plots[[1]][[1]]), 0L)
+  expect_gt(count_highlight_rects(tp$Plots[[2]][[1]]), 0L)
 })
 
 test_that("highlight.hide=TRUE on one track suppresses just that track's highlight", {
@@ -35,8 +35,8 @@ test_that("highlight.hide=TRUE on one track suppresses just that track's highlig
     track_bar(make_scored_gr(), "shown") +
     track_bar(make_scored_gr(), "hidden", highlight.hide = TRUE)
   tp <- build_tracks(tg)
-  expect_gt(count_highlight_rects(tp$Plots[[1]]), 0L)
-  expect_equal(count_highlight_rects(tp$Plots[[2]]), 0L)
+  expect_gt(count_highlight_rects(tp$Plots[[1]][[1]]), 0L)
+  expect_equal(count_highlight_rects(tp$Plots[[2]][[1]]), 0L)
 })
 
 test_that("global highlight.hide=TRUE drops every track's highlight", {
@@ -46,7 +46,7 @@ test_that("global highlight.hide=TRUE drops every track's highlight", {
       highlight.ranges = hl, highlight.hide = TRUE) +
     track_bar(make_scored_gr())
   tp <- build_tracks(tg)
-  expect_equal(count_highlight_rects(tp$Plots[[1]]), 0L)
+  expect_equal(count_highlight_rects(tp$Plots[[1]][[1]]), 0L)
 })
 
 test_that("highlight.hide validates as logical scalar", {

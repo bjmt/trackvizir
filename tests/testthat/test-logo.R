@@ -10,8 +10,8 @@ test_that("track_logo builds across the full window when position is NULL", {
   tg <- trackvizir(make_ranges()) + track_logo(m, "PWM")
   tp <- build_tracks(tg)
   expect_s3_class(tp, "trackvizir.trackGroupPlot")
-  expect_s3_class(tp$Plots[[1]], "ggplot")
-  expect_true(any(vapply(tp$Plots[[1]]$layers,
+  expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
+  expect_true(any(vapply(tp$Plots[[1]][[1]]$layers,
     function(l) inherits(l$geom, "GeomPolygon"), logical(1))))
 })
 
@@ -20,7 +20,7 @@ test_that("track_logo places each column at exactly 1 bp from position$start", {
   pos <- GRanges("chr1", IRanges(200, 1000))
   tg <- trackvizir(make_ranges()) + track_logo(m, position = pos)
   tp <- build_tracks(tg)
-  pdat <- ggplot2::layer_data(tp$Plots[[1]], 1)
+  pdat <- ggplot2::layer_data(tp$Plots[[1]][[1]], 1)
   xs <- pdat$x[!is.na(pdat$x)]
   # 8 columns starting at bp 200 -> x roughly [199.5, 207.5] (+/- spacer).
   # The end of `position` (1000) is ignored.
@@ -43,7 +43,7 @@ test_that("track_logo with flip.neg = TRUE produces y < 0 polygons", {
   tg <- trackvizir(make_ranges()) +
     track_logo(m, "neg", flip.neg = TRUE, min.height = 0)
   tp <- build_tracks(tg)
-  pdat <- ggplot2::layer_data(tp$Plots[[1]], 1)
+  pdat <- ggplot2::layer_data(tp$Plots[[1]][[1]], 1)
   expect_true(any(pdat$y < 0, na.rm = TRUE))
 })
 

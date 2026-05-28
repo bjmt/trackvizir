@@ -17,8 +17,8 @@ test_that("track_dynseq builds in bar mode over a wide window", {
   tg <- trackvizir(make_ranges()) +
     track_dynseq(sc, "dynseq", genome = g, bar = TRUE)
   tp <- build_tracks(tg)
-  expect_s3_class(tp$Plots[[1]], "ggplot")
-  expect_true(any(vapply(tp$Plots[[1]]$layers,
+  expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
+  expect_true(any(vapply(tp$Plots[[1]][[1]]$layers,
     function(l) inherits(l$geom, "GeomSegment"), logical(1))))
 })
 
@@ -30,7 +30,7 @@ test_that("track_dynseq builds in letter mode over a narrow window", {
   tg <- trackvizir(small) +
     track_dynseq(sc, "dynseq", genome = g, bar = FALSE)
   tp <- build_tracks(tg)
-  expect_true(any(vapply(tp$Plots[[1]]$layers,
+  expect_true(any(vapply(tp$Plots[[1]][[1]]$layers,
     function(l) inherits(l$geom, "GeomPolygon"), logical(1))))
 })
 
@@ -43,7 +43,7 @@ test_that("track_dynseq auto-switches to bars on a wide window", {
   # 1000 bp window on a 7-inch device, with threshold 4 bp / (1/72 inch) =
   # 288 bp/inch → 1000/7 ≈ 143 bp/inch, so the auto path should pick letters.
   # But just check the build succeeds with the auto default.
-  expect_s3_class(tp$Plots[[1]], "ggplot")
+  expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
 })
 
 test_that("track_dynseq errors when genome is missing", {
@@ -58,5 +58,5 @@ test_that("named character genome works without Biostrings", {
   GenomeInfoDb::seqlengths(win) <- c(chr1 = 100)
   tg <- trackvizir(win) +
     track_dynseq(sc, genome = g, bar = TRUE)
-  expect_s3_class(build_tracks(tg)$Plots[[1]], "ggplot")
+  expect_s3_class(build_tracks(tg)$Plots[[1]][[1]], "ggplot")
 })

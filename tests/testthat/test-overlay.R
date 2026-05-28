@@ -20,7 +20,7 @@ test_that("overlay() builds a single row with combined sub-tracks", {
     track_coords()
   tp <- build_tracks(tg)
   expect_length(tp$Plots, 2)              # overlay row + coords row
-  expect_true(inherits(tp$Plots[[1]], c("patchwork", "ggplot")))
+  expect_true(inherits(tp$Plots[[1]][[1]], c("patchwork", "ggplot")))
 })
 
 test_that("overlay() row gets a single row-height in the layout", {

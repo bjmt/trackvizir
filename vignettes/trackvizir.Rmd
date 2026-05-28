@@ -225,6 +225,36 @@ the actual nucleotides in the reference: notice that the motif's first
 column (`A`) sits directly above whatever base happens to occur at
 bp 1810.
 
+# Multiple windows (horizontal facets)
+
+Pass a length-N GRanges (or a character vector of `"chr:start-end"`
+strings) and every track expands to N panels side by side. Each panel
+has its own x-scale; the y axis (line / ticks / outside labels) is
+drawn only on the leftmost panel. Highlights clip naturally to each
+panel's window.
+
+```{r fig-multi, fig.width = 7, fig.height = 4}
+tg_multi <- trackvizir(c("chr1:4,000-6,000", "chr1:7,000-9,000"),
+    y.axis.hide = TRUE, y.ticks.labels.inside.hide = FALSE, compact = TRUE,
+    highlight.ranges = hl, highlight.colour = c("khaki", "lightgreen")) +
+  track_bar (gr, "bar",       ylims = c(-2, 2), nbins = 200) +
+  track_area(gr, "area",      ylims = c(-2, 2), nbins = 100,
+    bin.smooth.k = 5) +
+  track_anno(txdb, "genes") +
+  track_coords(rel.size = 0.5)
+
+plot_tracks(tg_multi, track.name.rel.width = 0.18)
+```
+
+Panel widths default to proportional to genomic width. Override with
+`panel.rel.widths = c(1, 2)`, force equal widths with `equal.sized.chrs
+= TRUE`, or close the gap between panels with `inter.chr.rel.size = 0`.
+
+A track may also pass its own `ranges = ...` to render itself across
+windows independent of the global ranges — useful for zooming one row
+to a different region. Column boundaries only align across rows whose
+ranges match.
+
 # Saving to a file
 
 `save_tracks()` is a thin wrapper around `ggplot2::ggsave()` that accepts

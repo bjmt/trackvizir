@@ -144,8 +144,13 @@ print.trackvizir.trackGroupPlot <- function(x, ...) {
     cat("NULL\n")
   } else {
     for (i in seq_along(x$Plots)) {
-      if (is.null(x$Plots[[i]])) {
+      panels <- x$Plots[[i]]
+      if (is.null(panels)) {
         cat("[[", i, "]] NULL\n", sep = "")
+      } else if (is.list(panels) && !inherits(panels, "ggplot")) {
+        # Multi-panel track row: panels is a list of ggplots.
+        npanels <- length(panels)
+        cat("[[", i, "]] <", npanels, " panel(s)>\n", sep = "")
       } else {
         cat("[[", i, "]] <ggplot>\n", sep = "")
       }

@@ -11,16 +11,20 @@ prep_track <- function(args, data, trackType) {
 }
 
 check_ranges <- function(r, where = "trackvizir") {
-  if (is.character(r) && length(r) == 1L && !is.na(r))
-    r <- .parse_ranges_string(r, where)
+  if (is.character(r) && length(r) >= 1L && !any(is.na(r))) {
+    # Parse each element; concatenate results into a single GRanges of
+    # length == length(r). One-element vectors stay length-1. Combining
+    # ranges on different seqlevels is expected here (multi-chr plots),
+    # so suppress the standard `combine_seqinfo_*` warning.
+    parts <- lapply(r, .parse_ranges_string, where = where)
+    r <- suppressWarnings(do.call(c, parts))
+  }
   if (!is(r, "GRanges") && !is.null(r))
-    stop("[", where, "] Expected NULL, a GRanges object, or a 'chr:start-end' ",
-      "string for ranges", call. = FALSE)
+    stop("[", where, "] Expected NULL, a GRanges object, or one or more ",
+      "'chr:start-end' strings for ranges", call. = FALSE)
   if (!is.null(r) && !length(r))
-    warning("[", where, "] Found empty ranges, using NULL", immediate. = TRUE, call. = FALSE)
-  if (!is.null(r) && length(r) > 1)
-    stop("[", where, "] trackvizir currently only supports plotting a single range",
-      call. = FALSE)
+    warning("[", where, "] Found empty ranges, using NULL",
+      immediate. = TRUE, call. = FALSE)
   r
 }
 
@@ -72,14 +76,62 @@ build_tracks <- function(x) {
 }
 
 build_plot <- function(x) {
-  p <- lapply(seq_along(x$Tracks), function(i) {
-    build_track(x$Tracks[[i]], x$Params, x$Ranges, track_num = i)
+  # Result: per-track list of ggplots (one per panel). When the global
+  # ranges (or a track-specific override) has length N, the track gets
+  # N panels stacked horizontally at composition time.
+  built <- lapply(seq_along(x$Tracks), function(i) {
+    track <- x$Tracks[[i]]
+    # Resolve per-track ranges: vspace and overlay use the global ranges
+    # exactly; data tracks consult their own ranges first via get_ranges.
+    track_ranges <- resolve_track_ranges(track, x$Ranges)
+    n <- max(1L, length(track_ranges))
+    panels <- vector("list", n)
+    panel_params <- vector("list", n)
+    # Strip the track's own ranges before passing in — the loop has
+    # already picked the per-panel slice and we pass it as global.ranges
+    # so get_ranges() inside build_track resolves to that single window.
+    track_for_panel <- track
+    track_for_panel$Ranges <- NULL
+    for (j in seq_len(n)) {
+      one <- if (length(track_ranges))
+        track_ranges[j] else track_ranges  # NULL passthrough
+      res <- build_track(track_for_panel, x$Params, one,
+        track_num = i, column_index = j)
+      # `panels[[j]] <- NULL` would *delete* the slot (R list semantics).
+      # Use single-bracket assignment with list(NULL) to preserve it.
+      panels[j] <- list(res$trackPlot)
+      panel_params[j] <- list(res$params)
+    }
+    # Track name + per-track rel.size come from the first panel's params
+    # (they're invariant across panels of the same track).
+    res1 <- build_track(track_for_panel, x$Params, .first_or_null(track_ranges),
+      track_num = i, column_index = 1L, name_only = TRUE)
+    list(trackName = res1$trackName, plots = panels,
+      ranges = track_ranges, params = panel_params[[1]])
   })
-  trackNames <- lapply(p, function(y) y$trackName)
-  trackPlots <- lapply(p, function(y) y$trackPlot)
-  h <- vapply(p, function(y) y$params$rel.size, numeric(1))
+  trackNames <- lapply(built, function(y) y$trackName)
+  trackPlots <- lapply(built, function(y) y$plots)
+  trackRanges <- lapply(built, function(y) y$ranges)
+  h <- vapply(built, function(y) y$params$rel.size, numeric(1))
   list(Plots = trackPlots, Heights = h, Track.names = trackNames,
+    Track.ranges = trackRanges, Ranges = x$Ranges, Params = x$Params,
     Highlights = NULL)
+}
+
+# Pull the per-track effective ranges before we loop. Mirrors the same
+# precedence build_track() applies internally for overlay / vspace /
+# regular tracks.
+resolve_track_ranges <- function(track, global.ranges) {
+  if (is(track, "trackvizir.vspace") || identical(track$Track.type, "overlay"))
+    return(global.ranges)
+  # get_ranges() also handles the "no global, no local → derive from data"
+  # path. With NULL data (anno, coords, scalebar, seq, logo) it falls
+  # through to the local/global precedence.
+  get_ranges(track$Data, track$Ranges, global.ranges, FALSE)
+}
+
+.first_or_null <- function(r) {
+  if (is.null(r) || !length(r)) r else r[1]
 }
 
 build_trackname_grob <- function(track.name, angle = 0, size = 10,
@@ -94,44 +146,45 @@ build_trackname_grob <- function(track.name, angle = 0, size = 10,
   }
 }
 
-build_track <- function(track, global.params, global.ranges, track_num = NA_integer_) {
+build_track <- function(track, global.params, global.ranges,
+  track_num = NA_integer_, column_index = 1L, name_only = FALSE) {
   params <- get_params(track$Params, global.params)
   params$track_num <- track_num
+  params$column_index <- column_index
   if (params$y.axis.hide) {
     params$y.axis.line.hide <- TRUE
     params$y.ticks.labels.outside.hide <- TRUE
     params$y.ticks.lines.hide <- TRUE
   }
-  if (is(track, "trackvizir.vspace")) {
-    trackName <- NULL
-    ranges <- global.ranges
-  } else if (identical(track$Track.type, "overlay")) {
-    ranges <- global.ranges
-    trackName <- build_trackname_grob(
-        params$track.name,
-        params$track.name.angle,
-        params$track.name.size,
-        params$track.name.hjust,
-        params$track.name.vjust,
-        params$track.name.rel.x,
-        params$track.name.colour,
-        params$track.name.fontface,
-        params$track.name.family
-      )
-  } else {
-    ranges <- get_ranges(track$Data, track$Ranges, global.ranges, params$prune.seqlevels)
-    trackName <- build_trackname_grob(
-        params$track.name,
-        params$track.name.angle,
-        params$track.name.size,
-        params$track.name.hjust,
-        params$track.name.vjust,
-        params$track.name.rel.x,
-        params$track.name.colour,
-        params$track.name.fontface,
-        params$track.name.family
-      )
+  # In multi-panel layouts, only the leftmost panel keeps the y axis
+  # (line / ticks / outside labels). Non-leftmost panels still get the
+  # inside-label "[min, max]" if it's enabled — it's anchored to the
+  # panel's own x range so each window can show its own range.
+  if (isTRUE(column_index > 1L)) {
+    params$y.axis.line.hide <- TRUE
+    params$y.ticks.labels.outside.hide <- TRUE
+    params$y.ticks.lines.hide <- TRUE
   }
+  if (is(track, "trackvizir.vspace") ||
+      identical(track$Track.type, "overlay")) {
+    ranges <- global.ranges
+  } else {
+    ranges <- get_ranges(track$Data, track$Ranges, global.ranges,
+      params$prune.seqlevels)
+  }
+  trackName <- if (is(track, "trackvizir.vspace")) NULL
+    else build_trackname_grob(
+      params$track.name,
+      params$track.name.angle,
+      params$track.name.size,
+      params$track.name.hjust,
+      params$track.name.vjust,
+      params$track.name.rel.x,
+      params$track.name.colour,
+      params$track.name.fontface,
+      params$track.name.family)
+  if (isTRUE(name_only))
+    return(list(trackPlot = NULL, trackName = trackName, params = params))
   builder <- TRACK_BUILDERS[[track$Track.type]]
   if (is.null(builder))
     stop("[track #", track_num, "] Unknown Track.type: ", track$Track.type, call. = FALSE)

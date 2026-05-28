@@ -38,6 +38,7 @@ trackvizir(
   ignore.strand = FALSE,
   inter.chr.rel.size = 0.05,
   nbins = NULL,
+  panel.rel.widths = NULL,
   prune.seqlevels = FALSE,
   rel.size = 1,
   score.col = NULL,
@@ -81,11 +82,16 @@ trackvizir(
 )
 }
 \arguments{
-\item{ranges}{Either a length-1 \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} giving the
-genomic window to plot, or a UCSC-style \code{"chr:start-end"} string
-(commas allowed, e.g. \code{"chr1:1,000-2,500"}; optional strand suffix
-\code{":+"} / \code{":-"} / \code{":*"}). May be \code{NULL} if every track supplies its
-own ranges, though in practice you almost always want to set this here.}
+\item{ranges}{One or more genomic windows to plot. Accepts
+\itemize{
+\item a \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of length N (one element per panel),
+\item a character vector of N UCSC-style \code{"chr:start-end"} strings
+(commas / whitespace allowed, e.g. \code{"chr1:1,000-2,500"}; optional
+strand suffix \code{":+"} / \code{":-"} / \code{":*"}), or
+\item \code{NULL} if every track supplies its own ranges.
+When N > 1 each track expands to N horizontal panels (see
+\code{panel.rel.widths}, \code{inter.chr.rel.size}, \code{equal.sized.chrs}).
+}}
 
 \item{alpha}{Numeric in \verb{[0, 1]}. Default opacity for filled geoms.}
 
@@ -121,7 +127,9 @@ regions. Negative is typically used for \code{-} strand data when
 
 \item{coord.text.size, coord.text.colour, coord.text.fontface, coord.text.family}{Text styling for the coordinate labels in \code{\link[=track_coords]{track_coords()}}.}
 
-\item{equal.sized.chrs}{Logical. Reserved for future use.}
+\item{equal.sized.chrs}{Logical. When plotting multiple ranges, force each
+horizontal panel to the same width regardless of the underlying genomic
+width. Default \code{FALSE} (panels are proportional to range width).}
 
 \item{extra.ggplot}{A ggplot layer or list of layers added to every track
 after construction.}
@@ -142,7 +150,15 @@ global shading.}
 \item{ignore.strand}{Logical. If \code{TRUE}, collapse \code{+}/\code{-}/\code{*} strands into
 a single value per bin.}
 
-\item{inter.chr.rel.size}{Reserved for future multi-range support.}
+\item{inter.chr.rel.size}{Numeric. Width of the blank spacer between
+adjacent horizontal panels (multi-range plots), expressed as a fraction
+of the average panel width. Set to \code{0} to render panels flush. Default
+\code{0.05}.}
+
+\item{panel.rel.widths}{Optional numeric vector overriding the per-panel
+widths when plotting multiple ranges. Must match the number of ranges
+passed to \code{\link[=trackvizir]{trackvizir()}}. Takes precedence over both
+\code{equal.sized.chrs} and the proportional default.}
 
 \item{prune.seqlevels}{Logical. Drop unused seqlevels before plotting.}
 

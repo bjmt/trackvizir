@@ -252,9 +252,10 @@ get_ranges <- function(data, local.ranges, global.ranges, prune.seqlevels = FALS
   ranges <- ranges[, 0]
   if (prune.seqlevels)
     ranges <- prune_seqlevels(ranges)
-  if (length(ranges) > 1)
-    stop("Currently only single ranges are supported")
-  sort(ranges)
+  # Preserve input order: sort() would reorder multi-range input and break
+  # the panel-column correspondence with track-level ranges. Single-range
+  # callers don't care either way.
+  ranges
 }
 
 #' Drop unused seqlevels from a GRanges-like object

@@ -9,8 +9,8 @@ test_that("track_seq builds with a named-character genome", {
   GenomeInfoDb::seqlengths(win) <- c(chr1 = 200)
   tg <- trackvizir(win) + track_seq(g, "seq")
   tp <- build_tracks(tg)
-  expect_s3_class(tp$Plots[[1]], "ggplot")
-  expect_true(any(vapply(tp$Plots[[1]]$layers,
+  expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
+  expect_true(any(vapply(tp$Plots[[1]][[1]]$layers,
     function(l) inherits(l$geom, "GeomPolygon"), logical(1))))
 })
 
@@ -20,7 +20,7 @@ test_that("track_seq renders one column per bp at constant height", {
   GenomeInfoDb::seqlengths(win) <- c(chr1 = 20)
   tg <- trackvizir(win) + track_seq(g)
   tp <- build_tracks(tg)
-  pdat <- ggplot2::layer_data(tp$Plots[[1]], 1)
+  pdat <- ggplot2::layer_data(tp$Plots[[1]][[1]], 1)
   # Each letter polygon spans roughly [bp - 0.5, bp + 0.5] in x and [0, 1]
   # in y. Confirm y stays in [0, 1] (constant heights).
   expect_true(all(pdat$y >= 0 & pdat$y <= 1, na.rm = TRUE))

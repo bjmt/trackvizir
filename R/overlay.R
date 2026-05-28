@@ -66,8 +66,14 @@ build_overlay <- function(data, ranges, params) {
   sub_params$highlight.ranges <- NULL
   built <- vector("list", length(sub))
   for (i in seq_along(sub)) {
-    built[[i]] <- build_track(sub[[i]], global.params = sub_params,
-      global.ranges = ranges, track_num = params$track_num)
+    # Sub-tracks always render at the outer panel's range — strip any
+    # per-sub-track Ranges so they can't override the slice the outer
+    # build_plot already picked.
+    sub_i <- sub[[i]]
+    sub_i$Ranges <- NULL
+    built[[i]] <- build_track(sub_i, global.params = sub_params,
+      global.ranges = ranges, track_num = params$track_num,
+      column_index = params$column_index %||% 1L)
   }
   base <- built[[1]]$trackPlot
   if (is.null(base))

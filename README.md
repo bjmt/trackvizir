@@ -54,6 +54,25 @@ plot_tracks(tg)
 trackvizir("chr1:1,000-10,000") + track_bar(gr)
 ```
 
+## Multiple windows (horizontal facets)
+
+Pass a length-N GRanges or character vector and every track expands to N
+horizontal panels side by side. Panel widths default to proportional to
+genomic width; override with `panel.rel.widths`, force equal sizing with
+`equal.sized.chrs = TRUE`, or tune the gap between panels with
+`inter.chr.rel.size`.
+
+```r
+trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000")) +
+  track_bar(gr, "bar") +
+  track_anno(txdb) +
+  track_coords()
+```
+
+A track that supplies its own `ranges = ...` is rendered independently
+of the global ranges — useful for zooming one row to a different region.
+Column boundaries only align across rows whose ranges match.
+
 ## Gene annotations
 
 Use `track_anno()` with a `TxDb` from `GenomicFeatures` or
