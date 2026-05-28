@@ -280,13 +280,14 @@ bp_unc <- bp_scores
 GenomicRanges::mcols(bp_unc)$low  <- bp_unc$score - 0.4
 GenomicRanges::mcols(bp_unc)$high <- bp_unc$score + 0.4
 
-trackvizir(window, y.axis.hide = TRUE,
+tg_dist <- trackvizir(window, y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
   track_quantile(gr_list, "quartiles", nbins = 100, ylims = c(-2, 2)) +
   track_errorbar(bp_unc[seq(1, length(bp_unc), 80)], "+/-0.4",
                  nbins = NULL, ylims = c(-3, 3)) +
   track_smooth  (gr,      "smooth",  nbins = 200, ylims = c(-2, 2)) +
   track_coords  (style = "ticks", rel.size = 0.5)
+plot_tracks(tg_dist, track.name.rel.width = 0.18)
 ```
 
 `track_boxplot()` and `track_violin()` take the same per-sample
