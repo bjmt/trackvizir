@@ -263,6 +263,11 @@ whose ranges match.
 tracks. Use them on their own rows, or layer them on top of data
 tracks with `overlay()`:
 
+`track_marker()` accepts `data` for vertical lines, `y` for horizontal
+lines, or both. `track_box()` spans the full panel height by default;
+pass `ymin` / `ymax` (in the overlay's `[0, 1]` y-space, which maps to
+the host panel's full vertical range) to clip the box vertically.
+
 ```{r fig-inline, fig.width = 7, fig.height = 3}
 sites <- GRanges("chr1", IRanges(c(2500, 5500, 8500), width = 1),
   label = c("TSS-1", "ATG", "STOP"))
@@ -274,8 +279,12 @@ tg_inline <- trackvizir(window, y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
   overlay(
     track_bar(gr, "bar", ylims = c(-2, 2), nbins = 200),
-    track_marker(sites, linetype = "dashed", colour = "grey30"),
-    track_box(boxes, fill = "lightblue", alpha = 0.25),
+    # vertical markers at sites + horizontal thresholds at y = +/-0.5
+    track_marker(sites, y = c(0.25, 0.75),
+                 linetype = "dashed", colour = "grey30"),
+    # box clipped to the top half of the host panel
+    track_box(boxes, fill = "lightblue", alpha = 0.25,
+              ymin = 0.5, ymax = 1),
     track.name = "bar + sites + boxes") +
   track_text(sites, "labels") +
   track_coords(style = "ticks", rel.size = 0.5)
@@ -297,8 +306,18 @@ save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
 For per-bin distributions across replicates or precomputed uncertainty
 intervals, the stats track family fills in:
 
-```{r fig-dist, fig.width = 7, fig.height = 3}
-gr_list <- GenomicRanges::GRangesList(s1 = gr, s2 = gr2)
+```{r fig-dist, fig.width = 7, fig.height = 4}
+# Six-sample synthetic GRangesList: noisy variants on the same sin
+# signal. Boxplot / violin / quantile aggregate per bin across
+# samples; the boxplot has visible whiskers per bin.
+sim_sample <- function(seed) {
+  set.seed(seed)
+  GRanges("chr1", IRanges(starts, starts + 9),
+    score = sin(starts / 500) + rnorm(length(starts), sd = 0.4))
+}
+gr_list <- GenomicRanges::GRangesList(setNames(
+  lapply(seq_len(6), sim_sample), paste0("s", seq_len(6))))
+GenomeInfoDb::seqlengths(gr_list) <- c(chr1 = 10000)
 
 # Per-bp signal as a precomputed mean +/- 0.4 confidence band.
 bp_unc <- bp_scores
@@ -307,6 +326,7 @@ GenomicRanges::mcols(bp_unc)$high <- bp_unc$score + 0.4
 
 tg_dist <- trackvizir(window, y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
+  track_boxplot (gr_list, "boxplot",  nbins = 25,  ylims = c(-2, 2)) +
   track_quantile(gr_list, "quartiles", nbins = 100, ylims = c(-2, 2)) +
   track_errorbar(bp_unc[seq(1, length(bp_unc), 80)], "+/-0.4",
                  nbins = NULL, ylims = c(-3, 3)) +
@@ -315,8 +335,8 @@ tg_dist <- trackvizir(window, y.axis.hide = TRUE,
 plot_tracks(tg_dist, track.name.rel.width = 0.18)
 ```
 
-`track_boxplot()` and `track_violin()` take the same per-sample
-GRangesList as `track_quantile()`; `track_linerange()` and
+`track_violin()` takes the same per-sample GRangesList as
+`track_boxplot()` and `track_quantile()`; `track_linerange()` and
 `track_pointrange()` are the cap-less / point-centered variants of
 `track_errorbar()`.
 
