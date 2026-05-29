@@ -11,14 +11,17 @@
 #'   Defaults to `"low"`.
 #' @param high.col Character. Metadata column name for the upper bound.
 #'   Defaults to `"high"`.
-#' @param errorbar.width Numeric. Cap width in bp. Defaults to `0`
-#'   (no cap — visually a [track_linerange()]-style bar).
+#' @param errorbar.width Numeric, cap width in bp. `NULL` (the default)
+#'   auto-sizes the cap to 0.5% of the panel width so a fresh
+#'   `track_errorbar()` is visually distinct from a [track_linerange()]
+#'   without any tuning. Pass `0` to suppress the caps entirely, or any
+#'   positive number to set an explicit bp width.
 #' @param line.size Numeric. Line width of the segment.
 #' @return A `trackvizir.trackData` object.
 #' @export
 track_errorbar <- function(data, track.name = NULL,
   low.col = "low", high.col = "high",
-  errorbar.width = 0, line.size = 0.5, ...) {
+  errorbar.width = NULL, line.size = 0.5, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "errorbar")
 }
 
@@ -28,8 +31,14 @@ build_errorbar <- function(data, ranges, params) {
     high_col = params$high.col %||% "high")
   p <- ggplot(df, aes(x = .data$x, ymin = .data$low, ymax = .data$high))
   if (params$zero.line) p <- p + zero_line_layer(ranges, params)
+  # NULL -> auto-size to 0.5% of the panel; 0 stays 0 so users can
+  # opt out explicitly.
+  cap <- if (is.null(params$errorbar.width))
+    (end(ranges)[1] - start(ranges)[1]) * 0.005
+  else
+    params$errorbar.width
   p <- p +
-    ggplot2::geom_errorbar(width = params$errorbar.width %||% 0,
+    ggplot2::geom_errorbar(width = cap,
       linewidth = params$line.size %||% 0.5,
       colour = params$colour.pos,
       alpha = params$alpha, na.rm = TRUE) +

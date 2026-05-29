@@ -9,7 +9,7 @@ track_errorbar(
   track.name = NULL,
   low.col = "low",
   high.col = "high",
-  errorbar.width = 0,
+  errorbar.width = NULL,
   line.size = 0.5,
   ...
 )
@@ -26,8 +26,11 @@ Defaults to \code{"low"}.}
 \item{high.col}{Character. Metadata column name for the upper bound.
 Defaults to \code{"high"}.}
 
-\item{errorbar.width}{Numeric. Cap width in bp. Defaults to \code{0}
-(no cap — visually a \code{\link[=track_linerange]{track_linerange()}}-style bar).}
+\item{errorbar.width}{Numeric, cap width in bp. \code{NULL} (the default)
+auto-sizes the cap to 0.5\% of the panel width so a fresh
+\code{track_errorbar()} is visually distinct from a \code{\link[=track_linerange]{track_linerange()}}
+without any tuning. Pass \code{0} to suppress the caps entirely, or any
+positive number to set an explicit bp width.}
 
 \item{line.size}{Numeric. Line width of the segment.}
 

@@ -362,10 +362,13 @@ The `GRangesList` family (boxplot, violin, quartiles) reads one signal
 per sample and aggregates per bin: boxplot draws Tukey whiskers, violin
 shows the density envelope, quartile fills the interquartile ribbon
 and overlays the median. The low/high family (errorbar, linerange,
-pointrange) reads precomputed bounds verbatim: linerange drops the
-caps, pointrange adds a centre point at `mid.col` (defaulting to
-`score`). `track_smooth()` rounds out the panel with a loess fit plus
-its confidence ribbon.
+pointrange) reads precomputed bounds verbatim and differs only in what
+sits at each tick: errorbar adds horizontal caps (auto-sized to 0.5%
+of the panel by default; pass `errorbar.width = 0` to suppress them or
+a bp value to set them explicitly), linerange leaves the vertical
+segment bare, and pointrange marks the midpoint at `mid.col`
+(defaulting to `score`). `track_smooth()` rounds out the panel with a
+loess fit plus its confidence ribbon.
 
 # Arc connections (loops)
 
