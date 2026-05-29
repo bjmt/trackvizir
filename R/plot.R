@@ -148,7 +148,13 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
 }
 
 # Compute the (left, right) widths vector for patchwork::plot_layout.
+# When `names_list` is entirely NULL (i.e. every track suppressed its
+# side-grob, typically via `track.name.inside = TRUE`), the names
+# column collapses to zero width regardless of `arg`.
 .resolve_name_width <- function(arg, names_list, dev_width, position) {
+  if (all(vapply(names_list, is.null, logical(1)))) {
+    return(if (position == "left") c(0, 1) else c(1, 0))
+  }
   is_auto <- is.character(arg) && length(arg) == 1L && arg == "auto"
   if (is_auto) {
     if (all(vapply(names_list, is.null, logical(1)))) {

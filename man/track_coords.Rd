@@ -13,6 +13,7 @@ track_coords(
   zero.line.colour = "black",
   compact = TRUE,
   track.name.vjust = 1,
+  track.name.rel.y = 0.5,
   ...
 )
 }
@@ -34,7 +35,12 @@ multi-range plots where the coords would otherwise dominate.}
 \item{compact}{Whether to remove plot margins (default \code{TRUE}).}
 
 \item{track.name.vjust}{Vertical alignment of \code{track.name}; defaults to 1
-(bottom) so the label baselines line up with the coordinate numbers.}
+(top of text at the anchor) so the label baselines line up with the
+coordinate numbers.}
+
+\item{track.name.rel.y}{Vertical anchor of the side-grob name inside
+its row box, defaults to \code{0.5} so the name sits at the same height
+as the coordinate numbers (which are drawn at panel mid-height).}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} to override for this
 track only.}

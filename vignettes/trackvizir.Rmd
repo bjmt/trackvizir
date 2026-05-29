@@ -257,6 +257,31 @@ windows independent of the global ranges, which is useful for zooming
 one row to a different region. Column boundaries only align across rows
 whose ranges match.
 
+# Inline annotations and labels
+
+`track_text()`, `track_marker()` and `track_box()` are small decorator
+tracks. Use them on their own rows, or layer them on top of data
+tracks with `overlay()`:
+
+```{r fig-inline, fig.width = 7, fig.height = 3}
+sites <- GRanges("chr1", IRanges(c(2500, 5500, 8500), width = 1),
+  label = c("TSS-1", "ATG", "STOP"))
+GenomeInfoDb::seqlengths(sites) <- c(chr1 = 10000)
+boxes <- GRanges("chr1", IRanges(c(2300, 8300), c(2700, 8700)))
+GenomeInfoDb::seqlengths(boxes) <- c(chr1 = 10000)
+
+tg_inline <- trackvizir(window, y.axis.hide = TRUE,
+    y.ticks.labels.inside.hide = FALSE) +
+  overlay(
+    track_bar(gr, "bar", ylims = c(-2, 2), nbins = 200),
+    track_marker(sites, linetype = "dashed", colour = "grey30"),
+    track_box(boxes, fill = "lightblue", alpha = 0.25),
+    track.name = "bar + sites + boxes") +
+  track_text(sites, "labels") +
+  track_coords(style = "ticks", rel.size = 0.5)
+plot_tracks(tg_inline, track.name.rel.width = 0.18)
+```
+
 # Saving to a file
 
 `save_tracks()` is a thin wrapper around `ggplot2::ggsave()` that accepts
@@ -316,6 +341,9 @@ GRangesList as `track_quantile()`; `track_linerange()` and
 | `track_dynseq()`     | Per-base nucleotide letters scaled by score      |
 | `track_seq()`        | Fixed-height nucleotide letter strip             |
 | `track_logo()`       | Sequence logo from a motif matrix at a position  |
+| `track_text()`       | Character labels at positions along the window   |
+| `track_marker()`     | Vertical line at each position (overlay-ready)   |
+| `track_box()`        | Filled rectangle per range (overlay-ready)       |
 | `track_anno()`       | Gene/exon model from a `TxDb`                    |
 | `track_coords()`     | Coordinate bracket or two-tick + seqname         |
 | `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |

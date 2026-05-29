@@ -15,6 +15,8 @@ trackvizir(
   anno.text.colour = "black",
   anno.text.fontface = "plain",
   anno.text.family = "sans",
+  anno.arrow.spacing = NULL,
+  anno.arrow.size = 0.4,
   aspect.ratio = NULL,
   bin.size = NULL,
   bin.smooth.k = NULL,
@@ -48,7 +50,9 @@ trackvizir(
   track.name.fontface = "plain",
   track.name.family = "sans",
   track.name.hjust = 1,
+  track.name.inside = FALSE,
   track.name.rel.x = 1,
+  track.name.rel.y = 0.5,
   track.name.size = 10,
   track.name.vjust = 0.5,
   transformation.fun = NULL,
@@ -105,6 +109,12 @@ segments in \code{\link[=track_anno]{track_anno()}}.}
 
 \item{anno.text.size, anno.text.colour, anno.text.fontface, anno.text.family}{Text styling for annotation labels.}
 
+\item{anno.arrow.spacing, anno.arrow.size}{Direction-arrow controls
+for \code{\link[=track_anno]{track_anno()}}. \code{anno.arrow.spacing} is the spacing (in bp)
+between chevrons drawn along each gene line; \code{NULL} (default)
+disables. \code{anno.arrow.size} sets the line width of each chevron
+stroke.}
+
 \item{aspect.ratio}{Numeric or \code{NULL}. Optional fixed aspect ratio per track.}
 
 \item{bin.size, nbins}{Integer. Bin width (bp) or number of bins. Mutually
@@ -139,7 +149,9 @@ after construction.}
 \item{groups, groups.col}{Reserved for future use.}
 
 \item{highlight.ranges}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of regions to shade
-behind / in front of all tracks.}
+behind / in front of all tracks. Can be overridden per track by
+passing \code{highlight.ranges = ...} to any \verb{track_*()} constructor,
+the per-track value replaces the global for that track only.}
 
 \item{highlight.alpha, highlight.colour}{Alpha and fill for highlights.
 \code{highlight.colour} may be a vector matching \code{highlight.ranges}.}
@@ -170,7 +182,15 @@ the score. If \code{NULL}, the first metadata column is used.}
 
 \item{track.name}{Character or expression. Label printed beside each track.}
 
-\item{track.name.angle, track.name.colour, track.name.fontface, track.name.family, track.name.hjust, track.name.rel.x, track.name.size, track.name.vjust}{Styling and positioning for the track-name label.}
+\item{track.name.angle, track.name.colour, track.name.fontface, track.name.family, track.name.hjust, track.name.rel.x, track.name.rel.y, track.name.size, track.name.vjust}{Styling and positioning for the track-name label. \code{rel.x} / \code{rel.y}
+anchor the text inside its grob box (or panel, when
+\code{track.name.inside = TRUE}); \code{0} is left / bottom, \code{1} is right /
+top. Default \code{rel.y = 0.5} centers the label vertically.}
+
+\item{track.name.inside}{Logical. If \code{TRUE}, render the track name
+\emph{inside} the panel (via \code{annotate("text", ...)}) instead of in a
+side column. Useful for stacking many tracks tightly without a
+wide names column. Can be set globally or per track.}
 
 \item{transformation.fun}{Function applied to each track's \code{y} vector
 before plotting (e.g. \code{log1p}).}

@@ -5,6 +5,7 @@ TRACK_BUILDERS <- list(
   anno       = function(...) build_anno(...),
   area       = function(...) build_area(...),
   bar        = function(...) build_bar(...),
+  box        = function(...) build_box(...),
   boxplot    = function(...) build_boxplot(...),
   coords     = function(...) build_coords(...),
   density    = function(...) build_density(...),
@@ -16,6 +17,7 @@ TRACK_BUILDERS <- list(
   linerange  = function(...) build_linerange(...),
   logo       = function(...) build_logo(...),
   lollipop   = function(...) build_lollipop(...),
+  marker     = function(...) build_marker(...),
   overlay    = function(...) build_overlay(...),
   pileup     = function(...) build_pileup(...),
   point      = function(...) build_point(...),
@@ -25,6 +27,7 @@ TRACK_BUILDERS <- list(
   sashimi    = function(...) build_sashimi(...),
   seq        = function(...) build_seq(...),
   smooth     = function(...) build_smooth(...),
+  text       = function(...) build_text(...),
   violin     = function(...) build_violin(...),
   vspace     = function(...) build_vspace(...)
 )

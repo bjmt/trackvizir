@@ -20,6 +20,11 @@
 #' @param anno.text.hide Logical. If `TRUE`, hide gene-name labels.
 #' @param anno.text.size,anno.text.colour,anno.text.fontface,anno.text.family
 #'   Text styling for annotation labels.
+#' @param anno.arrow.spacing,anno.arrow.size Direction-arrow controls
+#'   for [track_anno()]. `anno.arrow.spacing` is the spacing (in bp)
+#'   between chevrons drawn along each gene line; `NULL` (default)
+#'   disables. `anno.arrow.size` sets the line width of each chevron
+#'   stroke.
 #' @param aspect.ratio Numeric or `NULL`. Optional fixed aspect ratio per track.
 #' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
 #'   exclusive; if neither is set, raw scored ranges are used as-is.
@@ -44,7 +49,9 @@
 #'   after construction.
 #' @param groups,groups.col Reserved for future use.
 #' @param highlight.ranges A [GenomicRanges::GRanges] of regions to shade
-#'   behind / in front of all tracks.
+#'   behind / in front of all tracks. Can be overridden per track by
+#'   passing `highlight.ranges = ...` to any `track_*()` constructor,
+#'   the per-track value replaces the global for that track only.
 #' @param highlight.alpha,highlight.colour Alpha and fill for highlights.
 #'   `highlight.colour` may be a vector matching `highlight.ranges`.
 #' @param highlight.hide Logical. If `TRUE`, suppress the global
@@ -65,8 +72,15 @@
 #' @param score.col Character. Name of the metadata column in `data` to use as
 #'   the score. If `NULL`, the first metadata column is used.
 #' @param track.name Character or expression. Label printed beside each track.
-#' @param track.name.angle,track.name.colour,track.name.fontface,track.name.family,track.name.hjust,track.name.rel.x,track.name.size,track.name.vjust
-#'   Styling and positioning for the track-name label.
+#' @param track.name.angle,track.name.colour,track.name.fontface,track.name.family,track.name.hjust,track.name.rel.x,track.name.rel.y,track.name.size,track.name.vjust
+#'   Styling and positioning for the track-name label. `rel.x` / `rel.y`
+#'   anchor the text inside its grob box (or panel, when
+#'   `track.name.inside = TRUE`); `0` is left / bottom, `1` is right /
+#'   top. Default `rel.y = 0.5` centers the label vertically.
+#' @param track.name.inside Logical. If `TRUE`, render the track name
+#'   *inside* the panel (via `annotate("text", ...)`) instead of in a
+#'   side column. Useful for stacking many tracks tightly without a
+#'   wide names column. Can be set globally or per track.
 #' @param transformation.fun Function applied to each track's `y` vector
 #'   before plotting (e.g. `log1p`).
 #' @param x.scale.expansion Numeric length-2. Passed to `scale_x_continuous`
@@ -127,6 +141,8 @@ trackvizir <- function(ranges = NULL,
   anno.text.colour = "black",
   anno.text.fontface = "plain",
   anno.text.family = "sans",
+  anno.arrow.spacing = NULL,
+  anno.arrow.size = 0.4,
   aspect.ratio = NULL,
   bin.size = NULL,
   bin.smooth.k = NULL,
@@ -160,7 +176,9 @@ trackvizir <- function(ranges = NULL,
   track.name.fontface = "plain",
   track.name.family = "sans",
   track.name.hjust = 1,
+  track.name.inside = FALSE,
   track.name.rel.x = 1,
+  track.name.rel.y = 0.5,
   track.name.size = 10,
   track.name.vjust = 0.5,
   transformation.fun = NULL,
@@ -245,6 +263,10 @@ PARAM_VALIDATORS <- function() list(
   y.axis.hide     = .v_logical_scalar(),
   rasterize       = .v_logical_scalar(),
   rasterize.dpi   = .v_positive_numeric(),
+  track.name.inside  = .v_logical_scalar(),
+  track.name.rel.y   = .v_numeric_scalar(),
+  anno.arrow.spacing = .v_positive_scalar_or_null(),
+  anno.arrow.size    = .v_positive_numeric(),
   transformation.fun = .v_function_or_null()
 )
 
@@ -268,6 +290,11 @@ PARAM_VALIDATORS <- function() list(
   if (is.null(x)) return(NULL)
   if (!is.numeric(x) || !length(x) || anyNA(x) || any(x <= 0))
     "must be NULL or a positive numeric vector"
+}
+.v_positive_scalar_or_null <- function() function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0)
+    "must be NULL or a single positive numeric"
 }
 .v_finite_numeric <- function() function(x) {
   if (!is.numeric(x) || length(x) != 1 || !is.finite(x))

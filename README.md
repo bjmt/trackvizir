@@ -125,6 +125,20 @@ tg <- trackvizir(window, highlight.ranges = hl,
 plot_tracks(tg)
 ```
 
+`highlight.ranges` can also be set per track to shade a different region
+on one track only (the per-track value replaces the global for that
+track). For inline marks within a single track, `track_marker()` and
+`track_box()` draw dashed lines and rectangles, typically via
+`overlay()`:
+
+```r
+markers <- GRanges("chr1", IRanges(c(2000, 5000, 7500), width = 1))
+trackvizir(window) +
+  overlay(track_bar(gr, "csRNA"),
+          track_marker(markers, linetype = "dashed")) +
+  track_coords()
+```
+
 ## Overlaying tracks in one row
 
 ```r
@@ -173,6 +187,9 @@ Requires the `png` package.
 | `track_seq()`        | Per-bp letter strip (constant height)            |
 | `track_dynseq()`     | Per-bp letters / bars scaled by score            |
 | `track_logo()`       | Sequence logo from a numeric matrix              |
+| `track_text()`       | Character labels at positions along the window   |
+| `track_marker()`     | Vertical line at each position (overlay-ready)   |
+| `track_box()`        | Filled rectangle per range (overlay-ready)       |
 | `track_coords()`     | Coordinate bracket (`style = "bracket"` or `"ticks"`) |
 | `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
 | `overlay()`          | Render multiple tracks in a single row           |

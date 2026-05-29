@@ -159,12 +159,13 @@ resolve_track_ranges <- function(track, global.ranges) {
 }
 
 build_trackname_grob <- function(track.name, angle = 0, size = 10,
-  hjust = 1, vjust = 0.5, rel.x = 1, colour = "black", fontface = "plain",
-  fontfamily = "sans") {
+  hjust = 1, vjust = 0.5, rel.x = 1, rel.y = 0.5,
+  colour = "black", fontface = "plain", fontfamily = "sans") {
   if (is.null(track.name)) {
     NULL
   } else {
-    textGrob(track.name, hjust = hjust, vjust = vjust, x = unit(rel.x, "npc"),
+    textGrob(track.name, hjust = hjust, vjust = vjust,
+      x = unit(rel.x, "npc"), y = unit(rel.y, "npc"),
       rot = angle, gp = gpar(col = colour, fontsize = size, fontface = fontface,
         fontfamily = fontfamily))
   }
@@ -196,7 +197,11 @@ build_track <- function(track, global.params, global.ranges,
     ranges <- get_ranges(track$Data, track$Ranges, global.ranges,
       params$prune.seqlevels)
   }
-  trackName <- if (is(track, "trackvizir.vspace")) NULL
+  # When track.name.inside = TRUE, the name renders as an annotation
+  # inside the panel (handled below in the post-build section). The
+  # side-grob is suppressed so the names column gets a plot_spacer().
+  trackName <- if (is(track, "trackvizir.vspace") ||
+      isTRUE(params$track.name.inside)) NULL
     else build_trackname_grob(
       params$track.name,
       params$track.name.angle,
@@ -204,6 +209,7 @@ build_track <- function(track, global.params, global.ranges,
       params$track.name.hjust,
       params$track.name.vjust,
       params$track.name.rel.x,
+      params$track.name.rel.y %||% 0.5,
       params$track.name.colour,
       params$track.name.fontface,
       params$track.name.family)
@@ -221,6 +227,13 @@ build_track <- function(track, global.params, global.ranges,
   }
   if (!is.null(p)) {
     p <- add_highlight_layer(p, ranges, params)
+    # Inside-panel track name: only honoured on the leftmost panel so
+    # the same label isn't repeated across multi-range columns.
+    if (isTRUE(params$track.name.inside) &&
+        !is.null(params$track.name) && isTRUE(column_index <= 1L) &&
+        !is(track, "trackvizir.vspace")) {
+      p <- p + add_inside_trackname(ranges, params)
+    }
     if (!is.null(params$extra.ggplot)) {
       extras <- params$extra.ggplot
       # In ggplot2 4.x layers/labels/themes are S7 objects that are
@@ -234,6 +247,28 @@ build_track <- function(track, global.params, global.ranges,
     }
   }
   list(trackPlot = p, trackName = trackName, params = params)
+}
+
+# Annotate the track name *inside* the panel at the npc position
+# specified by `track.name.rel.x` / `track.name.rel.y`. We use a grid
+# textGrob in panel-viewport NPC space (independent of the y axis
+# scale, so it works for [0, 1], [-2, 2], anno's [-1, 1], etc.) and
+# wrap it in `annotation_custom` with infinite bounds — patchwork +
+# ggplot2 interpret that as "fill the panel viewport".
+add_inside_trackname <- function(ranges, params) {
+  rx <- params$track.name.rel.x %||% 0.02
+  ry <- params$track.name.rel.y %||% 0.95
+  g <- textGrob(params$track.name,
+    x = unit(rx, "npc"), y = unit(ry, "npc"),
+    hjust = params$track.name.hjust %||% 0,
+    vjust = params$track.name.vjust %||% 1,
+    rot = params$track.name.angle %||% 0,
+    gp = gpar(col = params$track.name.colour %||% "black",
+      fontsize = params$track.name.size %||% 10,
+      fontface = params$track.name.fontface %||% "plain",
+      fontfamily = params$track.name.family %||% "sans"))
+  ggplot2::annotation_custom(g,
+    xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf)
 }
 
 # Append a per-track highlight layer that spans the full panel height via

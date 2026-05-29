@@ -125,6 +125,26 @@ build_anno <- function(data, ranges, params) {
         data = e_df[e_df$strand == "-", , drop = FALSE], lineend = "butt",
         colour = params$colour.neg, linewidth = thin)
   }
+  # Direction chevrons along the whole-gene line. Each chevron is two
+  # short geom_segment strokes forming a ">" (+ strand) or "<" (-).
+  # `anno.arrow.spacing` is in bp; NULL keeps the default look.
+  if (!is.null(params$anno.arrow.spacing) && nrow(g_pm)) {
+    chev <- .anno_chevrons(g_pm, params$anno.arrow.spacing)
+    if (nrow(chev)) {
+      asize <- params$anno.arrow.size %||% 0.4
+      p <- p +
+        geom_segment(aes(x = .data$x1, y = .data$y1,
+            xend = .data$x2, yend = .data$y2),
+          data = chev[chev$strand == "+", , drop = FALSE],
+          colour = params$colour.pos, linewidth = asize,
+          lineend = "round") +
+        geom_segment(aes(x = .data$x1, y = .data$y1,
+            xend = .data$x2, yend = .data$y2),
+          data = chev[chev$strand == "-", , drop = FALSE],
+          colour = params$colour.neg, linewidth = asize,
+          lineend = "round")
+    }
+  }
   # CDS overlay at the thick width. When no CDS exist in the TxDb (e.g.
   # synthetic models without explicit CDS), fall back to drawing exons at
   # the thick width so the track still distinguishes exons visually.
@@ -161,6 +181,50 @@ build_anno <- function(data, ranges, params) {
   if (!is.null(params$aspect.ratio))
     p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
+}
+
+# For each gene in `g_pm`, generate chevron tick positions every
+# `spacing` bp and emit two short segments per chevron. The result is a
+# long-format data.frame with one row per stroke: (x1, y1, x2, y2,
+# strand). Half-width is 25% of spacing in bp; half-height is fixed at
+# 0.08 panel y units (the anno panel spans y = -1 .. 1).
+.anno_chevrons <- function(g_pm, spacing) {
+  out <- list()
+  hh <- 0.08  # vertical half-height in panel y units
+  for (i in seq_len(nrow(g_pm))) {
+    s   <- g_pm$start[i]
+    e   <- g_pm$end[i]
+    str <- g_pm$strand[i]
+    y0  <- g_pm$ypos[i]
+    if (e - s < spacing) next
+    centres <- seq(s + spacing / 2, e - spacing / 2, by = spacing)
+    if (!length(centres)) next
+    hw <- spacing * 0.25  # horizontal half-width in bp
+    # ">" for + strand: two strokes meeting at the right point.
+    # "<" for - strand: two strokes meeting at the left point.
+    if (identical(str, "+")) {
+      out[[length(out) + 1]] <- data.frame(
+        x1 = c(centres - hw, centres - hw),
+        y1 = c(rep(y0 + hh, length(centres)),
+               rep(y0 - hh, length(centres))),
+        x2 = c(centres,      centres),
+        y2 = c(rep(y0,        length(centres)),
+               rep(y0,        length(centres))),
+        strand = "+")
+    } else {
+      out[[length(out) + 1]] <- data.frame(
+        x1 = c(centres + hw, centres + hw),
+        y1 = c(rep(y0 + hh, length(centres)),
+               rep(y0 - hh, length(centres))),
+        x2 = c(centres,      centres),
+        y2 = c(rep(y0,        length(centres)),
+               rep(y0,        length(centres))),
+        strand = "-")
+    }
+  }
+  if (!length(out)) return(data.frame(x1 = double(), y1 = double(),
+    x2 = double(), y2 = double(), strand = character()))
+  do.call(rbind, out)
 }
 
 .empty_anno_panel <- function(ranges, params) {
