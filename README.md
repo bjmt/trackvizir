@@ -91,7 +91,7 @@ Use `track_anno()` with a `TxDb` from `GenomicFeatures` or
 ```r
 txdb <- txdbmaker::makeTxDbFromGFF("annotations.gff3")
 tg <- trackvizir(window) +
-  track_anno(txdb, anno.exon.size = 3) +
+  track_anno(txdb) +
   track_coords()
 plot_tracks(tg)
 ```

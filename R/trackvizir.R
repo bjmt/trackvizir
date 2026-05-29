@@ -138,7 +138,7 @@
 trackvizir <- function(ranges = NULL,
   alpha = 1,
   anno.buffer = 0.001,
-  anno.exon.size = 3,
+  anno.exon.size = 5,
   anno.gene.size = 1,
   anno.utr.size = NULL,
   anno.text.hide = FALSE,
