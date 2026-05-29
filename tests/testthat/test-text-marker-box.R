@@ -53,6 +53,44 @@ test_that("track_box draws a rect per range", {
     function(L) inherits(L$geom, "GeomRect"), logical(1))))
 })
 
+test_that("track_box ymin/ymax control vertical extent", {
+  boxes <- GRanges("chr1", IRanges(200, 300))
+  GenomeInfoDb::seqlengths(boxes) <- c(chr1 = 1000)
+  p <- build_one(track_box(boxes, ymin = 0.25, ymax = 0.75), make_ranges())
+  rect_idx <- which(vapply(p$layers,
+    function(L) inherits(L$geom, "GeomRect"), logical(1)))
+  d <- ggplot2::layer_data(p, rect_idx[1])
+  expect_equal(d$ymin, 0.25)
+  expect_equal(d$ymax, 0.75)
+})
+
+test_that("track_marker draws horizontal lines from y", {
+  p <- build_one(track_marker(y = c(-1, 1), colour = "red"),
+    make_ranges())
+  expect_s3_class(p, "ggplot")
+  seg_idx <- which(vapply(p$layers,
+    function(L) inherits(L$geom, "GeomSegment"), logical(1)))
+  expect_length(seg_idx, 1L)
+  d <- ggplot2::layer_data(p, seg_idx[1])
+  expect_equal(sort(d$y), c(-1, 1))
+  # x spans the panel (x and xend are at the scale limits, not the
+  # explicit -Inf values).
+  expect_true(all(d$y == d$yend))
+})
+
+test_that("track_marker accepts both data (vertical) and y (horizontal)", {
+  markers <- GRanges("chr1", IRanges(c(200, 800), width = 1))
+  GenomeInfoDb::seqlengths(markers) <- c(chr1 = 1000)
+  p <- build_one(track_marker(markers, y = 0), make_ranges())
+  seg_idx <- which(vapply(p$layers,
+    function(L) inherits(L$geom, "GeomSegment"), logical(1)))
+  expect_length(seg_idx, 2L)               # one layer each
+})
+
+test_that("track_marker errors when neither data nor y is supplied", {
+  expect_error(track_marker(), "supply at least one of")
+})
+
 test_that("marker + box compose with overlay() and another track", {
   markers <- GRanges("chr1", IRanges(500, 500))
   GenomeInfoDb::seqlengths(markers) <- c(chr1 = 1000)

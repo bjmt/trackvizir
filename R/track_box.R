@@ -19,6 +19,12 @@
 #' @param fill Box fill colour. Defaults to `"khaki"`.
 #' @param colour Border colour. Defaults to `NA` (no border).
 #' @param alpha Fill opacity. Defaults to `0.3`.
+#' @param ymin,ymax Vertical bounds of the box. Defaults `-Inf` / `Inf`
+#'   (full panel height). When this track is used inside [overlay()],
+#'   the host panel's y axis spans the overlay's `[0, 1]` range, so
+#'   passing e.g. `ymin = 0.5, ymax = 1` clips the box to the top half
+#'   of the host panel. As a standalone track row, the same scale
+#'   applies (the panel y range is `[0, 1]`).
 #' @param rel.size Numeric. Height of this track relative to others.
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
@@ -26,6 +32,7 @@
 #' @export
 track_box <- function(data, track.name = NULL,
   fill = "khaki", colour = NA, alpha = 0.3,
+  ymin = -Inf, ymax = Inf,
   rel.size = 0.2, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "box")
 }
@@ -35,11 +42,13 @@ build_box <- function(data, ranges, params) {
     stop("[track_box] `data` must be a GRanges", call. = FALSE)
   sub <- subsetByOverlaps(data, ranges)
   x1 <- start(ranges)[1]; x2 <- end(ranges)[1]
+  y_lo <- params$ymin %||% -Inf
+  y_hi <- params$ymax %||% Inf
   p <- ggplot()
   if (length(sub)) {
     p <- p + annotate("rect",
       xmin = start(sub), xmax = end(sub),
-      ymin = -Inf, ymax = Inf,
+      ymin = y_lo, ymax = y_hi,
       fill = params$fill %||% "khaki",
       colour = params$colour %||% NA,
       alpha = params$alpha %||% 0.3)
@@ -51,6 +60,7 @@ build_box <- function(data, ranges, params) {
     scale_x_continuous(limits = c(x1, x2), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion)) +
     scale_y_continuous(expand = c(0, 0), limits = c(0, 1),
+      oob = scales::oob_keep,
       breaks = c(0, 1), labels = c(NA, NA)) +
     ylab(NULL) +
     theme_bw() +

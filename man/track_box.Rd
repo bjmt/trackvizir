@@ -10,6 +10,8 @@ track_box(
   fill = "khaki",
   colour = NA,
   alpha = 0.3,
+  ymin = -Inf,
+  ymax = Inf,
   rel.size = 0.2,
   ...
 )
@@ -25,6 +27,13 @@ track_box(
 \item{colour}{Border colour. Defaults to \code{NA} (no border).}
 
 \item{alpha}{Fill opacity. Defaults to \code{0.3}.}
+
+\item{ymin, ymax}{Vertical bounds of the box. Defaults \code{-Inf} / \code{Inf}
+(full panel height). When this track is used inside \code{\link[=overlay]{overlay()}},
+the host panel's y axis spans the overlay's \verb{[0, 1]} range, so
+passing e.g. \verb{ymin = 0.5, ymax = 1} clips the box to the top half
+of the host panel. As a standalone track row, the same scale
+applies (the panel y range is \verb{[0, 1]}).}
 
 \item{rel.size}{Numeric. Height of this track relative to others.}
 

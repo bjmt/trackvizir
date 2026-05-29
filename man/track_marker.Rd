@@ -2,11 +2,12 @@
 % Please edit documentation in R/track_marker.R
 \name{track_marker}
 \alias{track_marker}
-\title{Vertical-marker track}
+\title{Vertical / horizontal marker track}
 \usage{
 track_marker(
-  data,
+  data = NULL,
   track.name = NULL,
+  y = NULL,
   linetype = "dashed",
   colour = "grey40",
   line.size = 0.5,
@@ -15,10 +16,15 @@ track_marker(
 )
 }
 \arguments{
-\item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of positions. Only \code{start()}
-is used; widths are ignored.}
+\item{data}{Optional \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of positions for
+vertical lines. Only \code{start()} is used; widths are ignored.}
 
 \item{track.name}{Optional label.}
+
+\item{y}{Optional numeric vector. When set, draws a horizontal line
+at each y value. When this track is overlaid, y values are in the
+host panel's y coordinate space (when standalone, the panel y
+range is \verb{[0, 1]}).}
 
 \item{linetype}{Line type (\code{"solid"}, \code{"dashed"}, \code{"dotted"}, etc.).}
 
@@ -35,13 +41,20 @@ this track only.}
 A \code{trackvizir.trackData} object.
 }
 \description{
-Render a vertical line at each \code{start()} position of \code{data}. By
-default these run from the bottom to the top of the panel; combine
-with \code{\link[=overlay]{overlay()}} to draw markers across another track:
+Render reference lines through the panel. Vertical lines come from
+\code{data} (one line per range, anchored at \code{start()}); horizontal lines
+come from \code{y} (a numeric vector of y positions). Either or both may
+be supplied. Typically used inside \code{\link[=overlay]{overlay()}} to mark positions or
+thresholds on top of another track:
 }
 \details{
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{markers <- GRanges("chr1", IRanges(c(2000, 5000), width = 1))
+# vertical markers at two positions:
 overlay(track_bar(gr), track_marker(markers, linetype = "dashed"))
+# horizontal threshold lines at +/- 1:
+overlay(track_bar(gr), track_marker(y = c(-1, 1), colour = "red"))
+# both at once:
+overlay(track_bar(gr), track_marker(markers, y = 0))
 }\if{html}{\out{</div>}}
 
 The track is a thin decorator with no y axis. Background is

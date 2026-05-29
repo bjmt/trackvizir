@@ -38,6 +38,9 @@ TRACK_BUILDERS <- list(
 # - vspace: handled separately
 TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
   "logo", "seq", "overlay",
-  # Distribution tracks take a GRangesList, not a GRanges — validated
+  # Distribution tracks take a GRangesList, not a GRanges - validated
   # inside their constructors.
-  "boxplot", "violin", "quantile")
+  "boxplot", "violin", "quantile",
+  # marker accepts NULL data (when `y` alone supplies horizontal lines)
+  # - validated inside its constructor.
+  "marker")
