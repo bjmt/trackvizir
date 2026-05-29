@@ -249,11 +249,21 @@ plot_tracks(tg_multi, track.name.rel.width = 0.18)
 Panel widths default to proportional to genomic width. Override with
 `panel.rel.widths = c(1, 2)`, force equal widths with
 `equal.panel.widths = TRUE`, or close the spacer between panels with
-`panel.gap = 0`.
+`panel.gap = 0`. Y limits are uniform by default but each panel can be
+sized independently by passing `ylims` as a list of length-2 pairs
+(one per panel). The figure below pins panel two at three times the
+width of panel one and gives each its own y range:
 
-Y limits are uniform by default but each panel can be sized
-independently by passing `ylims` as a list of length-2 pairs (one per
-panel): `ylims = list(c(-2, 2), c(-5, 5))`.
+```{r fig-multi-layout, fig.width = 7, fig.height = 2.5}
+tg_multi2 <- trackvizir(c("chr1:1,000-3,000", "chr1:4,000-9,000"),
+    y.axis.hide = TRUE, y.ticks.labels.inside.hide = FALSE,
+    panel.rel.widths = c(1, 3), panel.gap = 0,
+    ylims = list(c(-1.5, 1.5), c(-4, 4))) +
+  track_area  (gr, "area", nbins = 200, bin.smooth.k = 5) +
+  track_anno  (txdb, "genes") +
+  track_coords(rel.size = 0.5)
+plot_tracks(tg_multi2, track.name.rel.width = 0.18)
+```
 
 A track may also pass its own `ranges = ...` to render itself across
 windows independent of the global ranges, which is useful for zooming
@@ -271,7 +281,8 @@ top of data tracks with `overlay()`.
 horizontal line per value. `track_box()` spans the full panel height
 by default; pass `ymin` / `ymax` (in the overlay's `[0, 1]` y-space,
 which maps to the host panel's full vertical range) to clip the box
-vertically.
+vertically. The figure also flips on `track.name.inside = TRUE` so
+labels render inside each panel instead of in a side column.
 
 ```{r fig-inline, fig.width = 7, fig.height = 3}
 sites <- GRanges("chr1", IRanges(c(2500, 5500, 8500), width = 1),
@@ -281,7 +292,9 @@ boxes <- GRanges("chr1", IRanges(c(2300, 8300), c(2700, 8700)))
 GenomeInfoDb::seqlengths(boxes) <- c(chr1 = 10000)
 
 tg_inline <- trackvizir(window, y.axis.hide = TRUE,
-    y.ticks.labels.inside.hide = FALSE) +
+    track.name.inside = TRUE, track.name.size = 8,
+    track.name.rel.x = 0.01, track.name.rel.y = 0.95,
+    track.name.hjust = 0, track.name.vjust = 1) +
   overlay(
     track_bar(gr, "bar", ylims = c(-2, 2), nbins = 200),
     track_vline(sites, linetype = "dashed", colour = "grey30"),
@@ -293,7 +306,7 @@ tg_inline <- trackvizir(window, y.axis.hide = TRUE,
     track.name = "bar + sites + boxes") +
   track_text(sites, "labels") +
   track_coords(style = "ticks", rel.size = 0.5)
-plot_tracks(tg_inline, track.name.rel.width = 0.18)
+plot_tracks(tg_inline)
 ```
 
 # Saving to a file
@@ -309,12 +322,14 @@ save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
 # Distributional and uncertainty tracks
 
 For per-bin distributions across replicates or precomputed uncertainty
-intervals, the stats track family fills in:
+intervals, the stats track family fills in. Two synthetic sources feed
+the figure: a six-sample `GRangesList` (boxplot / violin / quantile
+aggregate across samples per bin) and a per-bp `GRanges` carrying
+precomputed `low` / `score` / `high` columns (errorbar / linerange /
+pointrange draw symmetric bounds at each midpoint).
 
-```{r fig-dist, fig.width = 7, fig.height = 4}
-# Six-sample synthetic GRangesList: noisy variants on the same sin
-# signal. Boxplot / violin / quantile aggregate per bin across
-# samples; the boxplot has visible whiskers per bin.
+```{r fig-dist, fig.width = 7, fig.height = 6}
+# Six-sample synthetic GRangesList: noisy variants on the same sin signal.
 sim_sample <- function(seed) {
   set.seed(seed)
   GRanges("chr1", IRanges(starts, starts + 9),
@@ -328,22 +343,29 @@ GenomeInfoDb::seqlengths(gr_list) <- c(chr1 = 10000)
 bp_unc <- bp_scores
 GenomicRanges::mcols(bp_unc)$low  <- bp_unc$score - 0.4
 GenomicRanges::mcols(bp_unc)$high <- bp_unc$score + 0.4
+bp_thin <- bp_unc[seq(1, length(bp_unc), 80)]
 
 tg_dist <- trackvizir(window, y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
-  track_boxplot (gr_list, "boxplot",  nbins = 25,  ylims = c(-2, 2)) +
-  track_quantile(gr_list, "quartiles", nbins = 100, ylims = c(-2, 2)) +
-  track_errorbar(bp_unc[seq(1, length(bp_unc), 80)], "+/-0.4",
-                 nbins = NULL, ylims = c(-3, 3)) +
-  track_smooth  (gr,      "smooth",  nbins = 200, ylims = c(-2, 2)) +
-  track_coords  (style = "ticks", rel.size = 0.5)
+  track_boxplot   (gr_list, "boxplot",    nbins = 25,  ylims = c(-2, 2)) +
+  track_violin    (gr_list, "violin",     nbins = 25,  ylims = c(-2, 2)) +
+  track_quantile  (gr_list, "quartiles",  nbins = 100, ylims = c(-2, 2)) +
+  track_errorbar  (bp_thin, "errorbar",   nbins = NULL, ylims = c(-3, 3)) +
+  track_linerange (bp_thin, "linerange",  nbins = NULL, ylims = c(-3, 3)) +
+  track_pointrange(bp_thin, "pointrange", nbins = NULL, ylims = c(-3, 3)) +
+  track_smooth    (gr,      "smooth",     nbins = 200, ylims = c(-2, 2)) +
+  track_coords    (style = "ticks", rel.size = 0.5)
 plot_tracks(tg_dist, track.name.rel.width = 0.18)
 ```
 
-`track_violin()` takes the same per-sample GRangesList as
-`track_boxplot()` and `track_quantile()`; `track_linerange()` and
-`track_pointrange()` are the cap-less / point-centered variants of
-`track_errorbar()`.
+The `GRangesList` family (boxplot, violin, quartiles) reads one signal
+per sample and aggregates per bin: boxplot draws Tukey whiskers, violin
+shows the density envelope, quartile fills the interquartile ribbon
+and overlays the median. The low/high family (errorbar, linerange,
+pointrange) reads precomputed bounds verbatim: linerange drops the
+caps, pointrange adds a centre point at `mid.col` (defaulting to
+`score`). `track_smooth()` rounds out the panel with a loess fit plus
+its confidence ribbon.
 
 # Arc connections (loops)
 
