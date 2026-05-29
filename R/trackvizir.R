@@ -64,6 +64,20 @@
 #'   global shading.
 #' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
 #'   a single value per bin.
+#' @param loop.anchor One of `"bottom"` or `"top"`. Which edge of the
+#'   [track_loop()] panel each arc springs from.
+#' @param loop.colour,loop.size,loop.alpha,loop.linetype Default arc
+#'   styling for [track_loop()]. `loop.size` is the line width;
+#'   `loop.alpha` is in `[0, 1]`; `loop.linetype` is any value
+#'   accepted by ggplot2 (e.g. `"solid"`, `"dashed"`).
+#' @param loop.height Numeric in `(0, 1]`. Peak arc height as a
+#'   fraction of the [track_loop()] panel.
+#' @param loop.n Integer >= 2. Number of points sampled per arc; raise
+#'   for smoother curves at the cost of draw time.
+#' @param loop.colour.col,loop.size.col,loop.alpha.col Optional names
+#'   of `mcols()` columns on the [track_loop()] data. When set, each
+#'   loop pulls its colour / size / alpha from that column instead of
+#'   the global scalar.
 #' @param panel.gap Numeric. Width of the blank spacer between adjacent
 #'   horizontal panels (multi-range plots), expressed as a fraction of the
 #'   average panel width. Set to `0` to render panels flush. Default `0.05`.
@@ -169,6 +183,16 @@ trackvizir <- function(ranges = NULL,
   highlight.colour = "khaki",
   highlight.hide = FALSE,
   ignore.strand = FALSE,
+  loop.anchor = "bottom",
+  loop.colour = "grey30",
+  loop.size = 0.5,
+  loop.alpha = 0.7,
+  loop.linetype = "solid",
+  loop.height = 0.9,
+  loop.n = 60,
+  loop.colour.col = NULL,
+  loop.size.col = NULL,
+  loop.alpha.col = NULL,
   nbins = NULL,
   panel.gap = 0.05,
   panel.rel.widths = NULL,
@@ -272,6 +296,14 @@ PARAM_VALIDATORS <- function() list(
   track.name.rel.y   = .v_numeric_scalar(),
   anno.arrow.spacing = .v_positive_scalar_or_null(),
   anno.arrow.size    = .v_positive_numeric(),
+  loop.anchor        = .v_choices(c("bottom", "top")),
+  loop.size          = .v_positive_numeric(),
+  loop.alpha         = .v_numeric_range(0, 1),
+  loop.height        = .v_numeric_range(0, 1),
+  loop.n             = .v_positive_int_min(2L),
+  loop.colour.col    = .v_string_or_null(),
+  loop.size.col      = .v_string_or_null(),
+  loop.alpha.col     = .v_string_or_null(),
   transformation.fun = .v_function_or_null()
 )
 
@@ -309,6 +341,15 @@ PARAM_VALIDATORS <- function() list(
   if (is.null(x)) return(NULL)
   if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 || x != as.integer(x))
     "must be a single positive integer or NULL"
+}
+.v_positive_int_min <- function(min_val) function(x) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x != as.integer(x) || x < min_val)
+    paste0("must be a single integer >= ", min_val)
+}
+.v_string_or_null <- function() function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.character(x) || length(x) != 1 || is.na(x) || !nzchar(x))
+    "must be NULL or a single non-empty string"
 }
 .v_choices <- function(opts) function(x) {
   if (!is.character(x) || length(x) != 1 || !x %in% opts)

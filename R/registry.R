@@ -18,6 +18,7 @@ TRACK_BUILDERS <- list(
   linerange  = function(...) build_linerange(...),
   logo       = function(...) build_logo(...),
   lollipop   = function(...) build_lollipop(...),
+  loop       = function(...) build_loop(...),
   overlay    = function(...) build_overlay(...),
   pileup     = function(...) build_pileup(...),
   point      = function(...) build_point(...),

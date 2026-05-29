@@ -345,6 +345,35 @@ plot_tracks(tg_dist, track.name.rel.width = 0.18)
 `track_pointrange()` are the cap-less / point-centered variants of
 `track_errorbar()`.
 
+# Arc connections (loops)
+
+`track_loop()` draws an arc between each pair of anchor positions,
+useful for Hi-C / ChIA-PET loops or enhancer-promoter links. Each
+element of the input GRanges is one loop: `start()` and `end()` are
+the two anchor x-positions. Arcs anchor to the bottom or top of the
+panel via `loop.anchor`; thickness, alpha, colour, and linetype are
+all configurable, with optional per-loop overrides via mcols columns.
+
+```{r fig-loop, fig.width = 7, fig.height = 3}
+loops <- GRanges("chr1",
+  IRanges(start = c(1000, 2000, 4500, 6500),
+          end   = c(3500, 8500, 7000, 9500)),
+  colour = c("steelblue", "firebrick", "darkorange", "purple4"),
+  size   = c(0.4, 1.0, 0.6, 0.8))
+GenomeInfoDb::seqlengths(loops) <- c(chr1 = 10000)
+
+tg_loops <- trackvizir(window, y.axis.hide = TRUE) +
+  track_loop(loops, "bottom",
+    loop.colour.col = "colour", loop.size.col = "size",
+    loop.alpha = 0.8) +
+  track_bar(gr, "bar", nbins = 200, ylims = c(-2, 2)) +
+  track_loop(loops, "top",
+    loop.anchor = "top", loop.colour = "grey20",
+    loop.linetype = "dashed", loop.height = 0.7) +
+  track_coords(style = "ticks", rel.size = 0.5)
+plot_tracks(tg_loops, track.name.rel.width = 0.18)
+```
+
 # What each track does
 
 | Constructor          | Use                                              |
@@ -371,6 +400,7 @@ plot_tracks(tg_dist, track.name.rel.width = 0.18)
 | `track_hline()`      | Horizontal line at each `y` (overlay-ready)      |
 | `track_box()`        | Filled rectangle per range (overlay-ready)       |
 | `track_anno()`       | Gene/exon model from a `TxDb`                    |
+| `track_loop()`       | Arc connections between paired anchor positions |
 | `track_coords()`     | Coordinate bracket or two-tick + seqname         |
 | `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
 | `overlay()`          | Layer 2+ tracks in a single shared panel         |

@@ -39,6 +39,16 @@ trackvizir(
   highlight.colour = "khaki",
   highlight.hide = FALSE,
   ignore.strand = FALSE,
+  loop.anchor = "bottom",
+  loop.colour = "grey30",
+  loop.size = 0.5,
+  loop.alpha = 0.7,
+  loop.linetype = "solid",
+  loop.height = 0.9,
+  loop.n = 60,
+  loop.colour.col = NULL,
+  loop.size.col = NULL,
+  loop.alpha.col = NULL,
   nbins = NULL,
   panel.gap = 0.05,
   panel.rel.widths = NULL,
@@ -167,6 +177,25 @@ global shading.}
 
 \item{ignore.strand}{Logical. If \code{TRUE}, collapse \code{+}/\code{-}/\code{*} strands into
 a single value per bin.}
+
+\item{loop.anchor}{One of \code{"bottom"} or \code{"top"}. Which edge of the
+\code{\link[=track_loop]{track_loop()}} panel each arc springs from.}
+
+\item{loop.colour, loop.size, loop.alpha, loop.linetype}{Default arc
+styling for \code{\link[=track_loop]{track_loop()}}. \code{loop.size} is the line width;
+\code{loop.alpha} is in \verb{[0, 1]}; \code{loop.linetype} is any value
+accepted by ggplot2 (e.g. \code{"solid"}, \code{"dashed"}).}
+
+\item{loop.height}{Numeric in \verb{(0, 1]}. Peak arc height as a
+fraction of the \code{\link[=track_loop]{track_loop()}} panel.}
+
+\item{loop.n}{Integer >= 2. Number of points sampled per arc; raise
+for smoother curves at the cost of draw time.}
+
+\item{loop.colour.col, loop.size.col, loop.alpha.col}{Optional names
+of \code{mcols()} columns on the \code{\link[=track_loop]{track_loop()}} data. When set, each
+loop pulls its colour / size / alpha from that column instead of
+the global scalar.}
 
 \item{panel.gap}{Numeric. Width of the blank spacer between adjacent
 horizontal panels (multi-range plots), expressed as a fraction of the
