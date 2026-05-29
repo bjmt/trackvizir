@@ -192,11 +192,13 @@ build_anno <- function(data, ranges, params) {
   if (!is.null(chev) && nrow(chev)) {
     exonic <- chev[chev$exonic, , drop = FALSE]
     if (nrow(exonic)) {
-      # Shrink vertical reach so the white chevrons stay inside the
-      # exon / CDS thickness rather than poking out either side.
-      cy <- (exonic$y1 + exonic$y2) / 2  # gene-line y for each stroke
-      exonic$y1 <- cy + (exonic$y1 - cy) * 0.5
-      exonic$y2 <- cy + (exonic$y2 - cy) * 0.5
+      # Shrink the open end (`y1`) toward the convergence point
+      # (`y2 = y0` for every stroke by construction in
+      # `.anno_chevrons`) so the chevron stays inside the exon / CDS
+      # thickness while still meeting at a point on the gene line.
+      # Scaling both endpoints toward each stroke's midpoint would
+      # tear the chevron into two disconnected halves at y0.
+      exonic$y1 <- exonic$y2 + (exonic$y1 - exonic$y2) * 0.5
       p <- p +
         geom_segment(aes(x = .data$x1, y = .data$y1,
             xend = .data$x2, yend = .data$y2),
