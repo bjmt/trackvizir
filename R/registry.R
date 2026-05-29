@@ -13,11 +13,11 @@ TRACK_BUILDERS <- list(
   errorbar   = function(...) build_errorbar(...),
   histo      = function(...) build_histo(...),
   hic        = function(...) build_hic(...),
+  hline      = function(...) build_hline(...),
   line       = function(...) build_line(...),
   linerange  = function(...) build_linerange(...),
   logo       = function(...) build_logo(...),
   lollipop   = function(...) build_lollipop(...),
-  marker     = function(...) build_marker(...),
   overlay    = function(...) build_overlay(...),
   pileup     = function(...) build_pileup(...),
   point      = function(...) build_point(...),
@@ -29,6 +29,7 @@ TRACK_BUILDERS <- list(
   smooth     = function(...) build_smooth(...),
   text       = function(...) build_text(...),
   violin     = function(...) build_violin(...),
+  vline      = function(...) build_vline(...),
   vspace     = function(...) build_vspace(...)
 )
 
@@ -41,6 +42,5 @@ TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
   # Distribution tracks take a GRangesList, not a GRanges - validated
   # inside their constructors.
   "boxplot", "violin", "quantile",
-  # marker accepts NULL data (when `y` alone supplies horizontal lines)
-  # - validated inside its constructor.
-  "marker")
+  # hline takes no data: it's driven entirely by a numeric `y` arg.
+  "hline")

@@ -259,14 +259,16 @@ whose ranges match.
 
 # Inline annotations and labels
 
-`track_text()`, `track_marker()` and `track_box()` are small decorator
-tracks. Use them on their own rows, or layer them on top of data
-tracks with `overlay()`:
+`track_text()`, `track_vline()`, `track_hline()` and `track_box()` are
+small decorator tracks. Use them on their own rows, or layer them on
+top of data tracks with `overlay()`.
 
-`track_marker()` accepts `data` for vertical lines, `y` for horizontal
-lines, or both. `track_box()` spans the full panel height by default;
-pass `ymin` / `ymax` (in the overlay's `[0, 1]` y-space, which maps to
-the host panel's full vertical range) to clip the box vertically.
+`track_vline()` takes a GRanges and draws one vertical line per
+`start()`; `track_hline()` takes a numeric vector and draws one
+horizontal line per value. `track_box()` spans the full panel height
+by default; pass `ymin` / `ymax` (in the overlay's `[0, 1]` y-space,
+which maps to the host panel's full vertical range) to clip the box
+vertically.
 
 ```{r fig-inline, fig.width = 7, fig.height = 3}
 sites <- GRanges("chr1", IRanges(c(2500, 5500, 8500), width = 1),
@@ -279,9 +281,9 @@ tg_inline <- trackvizir(window, y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
   overlay(
     track_bar(gr, "bar", ylims = c(-2, 2), nbins = 200),
-    # vertical markers at sites + horizontal thresholds at y = +/-0.5
-    track_marker(sites, y = c(0.25, 0.75),
-                 linetype = "dashed", colour = "grey30"),
+    track_vline(sites, linetype = "dashed", colour = "grey30"),
+    track_hline(c(0.25, 0.75),
+                linetype = "dashed", colour = "grey30"),
     # box clipped to the top half of the host panel
     track_box(boxes, fill = "lightblue", alpha = 0.25,
               ymin = 0.5, ymax = 1),
@@ -362,7 +364,8 @@ plot_tracks(tg_dist, track.name.rel.width = 0.18)
 | `track_seq()`        | Fixed-height nucleotide letter strip             |
 | `track_logo()`       | Sequence logo from a motif matrix at a position  |
 | `track_text()`       | Character labels at positions along the window   |
-| `track_marker()`     | Vertical line at each position (overlay-ready)   |
+| `track_vline()`      | Vertical line at each `start()` (overlay-ready)  |
+| `track_hline()`      | Horizontal line at each `y` (overlay-ready)      |
 | `track_box()`        | Filled rectangle per range (overlay-ready)       |
 | `track_anno()`       | Gene/exon model from a `TxDb`                    |
 | `track_coords()`     | Coordinate bracket or two-tick + seqname         |
