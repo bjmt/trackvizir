@@ -10,6 +10,7 @@ trackvizir(
   anno.buffer = 0.001,
   anno.exon.size = 3,
   anno.gene.size = 1,
+  anno.utr.size = NULL,
   anno.text.hide = FALSE,
   anno.text.size = 2,
   anno.text.colour = "black",
@@ -102,8 +103,11 @@ When N > 1 each track expands to N horizontal panels (see
 \item{anno.buffer}{Numeric. Fraction of the plot range used as spacing
 between adjacent annotated genes on the same row.}
 
-\item{anno.exon.size, anno.gene.size}{Numeric. Line widths for exon / gene
-segments in \code{\link[=track_anno]{track_anno()}}.}
+\item{anno.exon.size, anno.gene.size, anno.utr.size}{Numeric. Line widths
+for \code{\link[=track_anno]{track_anno()}} segments: \code{anno.gene.size} for introns (the
+spanning gene line), \code{anno.utr.size} for UTRs (exonic but
+non-coding), \code{anno.exon.size} for CDS. The default \code{anno.utr.size = NULL} picks a midpoint between gene and exon so UTRs render
+thicker than introns but thinner than CDS.}
 
 \item{anno.text.hide}{Logical. If \code{TRUE}, hide gene-name labels.}
 

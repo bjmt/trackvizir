@@ -15,8 +15,12 @@
 #' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
 #' @param anno.buffer Numeric. Fraction of the plot range used as spacing
 #'   between adjacent annotated genes on the same row.
-#' @param anno.exon.size,anno.gene.size Numeric. Line widths for exon / gene
-#'   segments in [track_anno()].
+#' @param anno.exon.size,anno.gene.size,anno.utr.size Numeric. Line widths
+#'   for [track_anno()] segments: `anno.gene.size` for introns (the
+#'   spanning gene line), `anno.utr.size` for UTRs (exonic but
+#'   non-coding), `anno.exon.size` for CDS. The default `anno.utr.size
+#'   = NULL` picks a midpoint between gene and exon so UTRs render
+#'   thicker than introns but thinner than CDS.
 #' @param anno.text.hide Logical. If `TRUE`, hide gene-name labels.
 #' @param anno.text.size,anno.text.colour,anno.text.fontface,anno.text.family
 #'   Text styling for annotation labels.
@@ -136,6 +140,7 @@ trackvizir <- function(ranges = NULL,
   anno.buffer = 0.001,
   anno.exon.size = 3,
   anno.gene.size = 1,
+  anno.utr.size = NULL,
   anno.text.hide = FALSE,
   anno.text.size = 2,
   anno.text.colour = "black",

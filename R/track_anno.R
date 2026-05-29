@@ -94,11 +94,16 @@ build_anno <- function(data, ranges, params) {
   })
   cds_df <- do.call(rbind, cds_df_list[!vapply(cds_df_list, is.null, logical(1))])
 
-  # Use anno.gene.size (skinny) for the full gene line and for exons. Then
-  # overdraw CDS at anno.exon.size (thick) so UTR portions of exons remain
-  # at the skinny width.
-  thin  <- params$anno.gene.size
-  thick <- params$anno.exon.size
+  # Three line widths, drawn back-to-front so the CDS overdraws the UTR
+  # which overdraws the gene line:
+  #   thin   = anno.gene.size  : whole-gene spanning line (introns show)
+  #   medium = anno.utr.size   : exon boxes (visible portion = UTR)
+  #   thick  = anno.exon.size  : CDS overlay
+  # `anno.utr.size = NULL` defaults to the midpoint between thin + thick
+  # so UTRs render thicker than introns but thinner than CDS.
+  thin   <- params$anno.gene.size
+  thick  <- params$anno.exon.size
+  medium <- params$anno.utr.size %||% ((thin + thick) / 2)
 
   p <- ggplot()
   # Whole-gene thin line (always present).
@@ -113,17 +118,17 @@ build_anno <- function(data, ranges, params) {
         data = g_pm[g_pm$strand == "-", , drop = FALSE], lineend = "butt",
         colour = params$colour.neg, linewidth = thin)
   }
-  # Exon boxes at the thin width too (UTRs end up at this thickness).
+  # Exon boxes at the medium width (UTRs end up at this thickness).
   if (nrow(e_df)) {
     p <- p +
       geom_segment(aes(x = .data$start, xend = .data$end,
           y = .data$ypos, yend = .data$ypos),
         data = e_df[e_df$strand == "+", , drop = FALSE], lineend = "butt",
-        colour = params$colour.pos, linewidth = thin) +
+        colour = params$colour.pos, linewidth = medium) +
       geom_segment(aes(x = .data$start, xend = .data$end,
           y = .data$ypos, yend = .data$ypos),
         data = e_df[e_df$strand == "-", , drop = FALSE], lineend = "butt",
-        colour = params$colour.neg, linewidth = thin)
+        colour = params$colour.neg, linewidth = medium)
   }
   # Direction chevrons along the whole-gene line. Each chevron is two
   # short geom_segment strokes forming a ">" (+ strand) or "<" (-).
