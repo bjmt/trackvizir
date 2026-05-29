@@ -10,3 +10,5 @@
 ^\.claude$
 ^plans$
 ^README\.Rmd$
+^doc$
+^Meta$
