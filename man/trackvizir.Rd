@@ -9,7 +9,7 @@ trackvizir(
   alpha = 1,
   anno.buffer = 0.001,
   anno.exon.size = 5,
-  anno.gene.size = 1,
+  anno.gene.size = 0.4,
   anno.utr.size = NULL,
   anno.text.hide = FALSE,
   anno.text.size = 2,

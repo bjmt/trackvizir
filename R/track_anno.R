@@ -133,19 +133,29 @@ build_anno <- function(data, ranges, params) {
   # Direction chevrons along the whole-gene line. Each chevron is two
   # short geom_segment strokes forming a ">" (+ strand) or "<" (-).
   # `anno.arrow.spacing` is in bp; NULL keeps the default look.
+  # Chevrons that fall inside an exon are classified as `exonic` so the
+  # exonic batch can render in white *after* the CDS overlay (otherwise
+  # the same-strand-color exon / CDS body hides them).
   if (!is.null(params$anno.arrow.spacing) && nrow(g_pm)) {
-    chev <- .anno_chevrons(g_pm, params$anno.arrow.spacing)
-    if (nrow(chev)) {
-      asize <- params$anno.arrow.size %||% 0.4
+    chev <- .anno_chevrons(g_pm, params$anno.arrow.spacing, e_df)
+  } else {
+    chev <- NULL
+  }
+  asize <- params$anno.arrow.size %||% 0.4
+  # Intronic chevrons: drawn now (over the thin gene line, under the
+  # CDS overlay) in strand colour.
+  if (!is.null(chev) && nrow(chev)) {
+    intronic <- chev[!chev$exonic, , drop = FALSE]
+    if (nrow(intronic)) {
       p <- p +
         geom_segment(aes(x = .data$x1, y = .data$y1,
             xend = .data$x2, yend = .data$y2),
-          data = chev[chev$strand == "+", , drop = FALSE],
+          data = intronic[intronic$strand == "+", , drop = FALSE],
           colour = params$colour.pos, linewidth = asize,
           lineend = "round") +
         geom_segment(aes(x = .data$x1, y = .data$y1,
             xend = .data$x2, yend = .data$y2),
-          data = chev[chev$strand == "-", , drop = FALSE],
+          data = intronic[intronic$strand == "-", , drop = FALSE],
           colour = params$colour.neg, linewidth = asize,
           lineend = "round")
     }
@@ -175,6 +185,25 @@ build_anno <- function(data, ranges, params) {
         data = e_df[e_df$strand == "-", , drop = FALSE], lineend = "butt",
         colour = params$colour.neg, linewidth = thick)
   }
+  # Exonic chevrons: drawn last so they sit on top of the UTR / CDS
+  # rectangles. Render in white so they pop against the strand-coloured
+  # body. Half the panel-y extent of the intronic chevrons since the
+  # exon / CDS body covers a narrower vertical band.
+  if (!is.null(chev) && nrow(chev)) {
+    exonic <- chev[chev$exonic, , drop = FALSE]
+    if (nrow(exonic)) {
+      # Shrink vertical reach so the white chevrons stay inside the
+      # exon / CDS thickness rather than poking out either side.
+      cy <- (exonic$y1 + exonic$y2) / 2  # gene-line y for each stroke
+      exonic$y1 <- cy + (exonic$y1 - cy) * 0.5
+      exonic$y2 <- cy + (exonic$y2 - cy) * 0.5
+      p <- p +
+        geom_segment(aes(x = .data$x1, y = .data$y1,
+            xend = .data$x2, yend = .data$y2),
+          data = exonic, colour = "white", linewidth = asize,
+          lineend = "round")
+    }
+  }
   p <- p +
     scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
       limits = c(-1, 1), labels = c(NA, NA)) +
@@ -190,10 +219,13 @@ build_anno <- function(data, ranges, params) {
 
 # For each gene in `g_pm`, generate chevron tick positions every
 # `spacing` bp and emit two short segments per chevron. The result is a
-# long-format data.frame with one row per stroke: (x1, y1, x2, y2,
-# strand). Half-width is 25% of spacing in bp; half-height is fixed at
-# 0.08 panel y units (the anno panel spans y = -1 .. 1).
-.anno_chevrons <- function(g_pm, spacing) {
+# long-format data.frame with one row per stroke:
+# (x1, y1, x2, y2, strand, exonic). When `e_df` is supplied, each
+# chevron's chevron-centre x is classified as `exonic = TRUE` if it
+# falls inside any exon on the same strand. Half-width is 25% of
+# spacing in bp; half-height is fixed at 0.08 panel y units (the anno
+# panel spans y = -1 .. 1).
+.anno_chevrons <- function(g_pm, spacing, e_df = NULL) {
   out <- list()
   hh <- 0.08  # vertical half-height in panel y units
   for (i in seq_len(nrow(g_pm))) {
@@ -205,6 +237,7 @@ build_anno <- function(data, ranges, params) {
     centres <- seq(s + spacing / 2, e - spacing / 2, by = spacing)
     if (!length(centres)) next
     hw <- spacing * 0.25  # horizontal half-width in bp
+    is_exonic <- .points_in_exons(centres, str, e_df)
     # ">" for + strand: two strokes meeting at the right point.
     # "<" for - strand: two strokes meeting at the left point.
     if (identical(str, "+")) {
@@ -215,7 +248,8 @@ build_anno <- function(data, ranges, params) {
         x2 = c(centres,      centres),
         y2 = c(rep(y0,        length(centres)),
                rep(y0,        length(centres))),
-        strand = "+")
+        strand = "+",
+        exonic = rep(is_exonic, 2L))
     } else {
       out[[length(out) + 1]] <- data.frame(
         x1 = c(centres + hw, centres + hw),
@@ -224,12 +258,28 @@ build_anno <- function(data, ranges, params) {
         x2 = c(centres,      centres),
         y2 = c(rep(y0,        length(centres)),
                rep(y0,        length(centres))),
-        strand = "-")
+        strand = "-",
+        exonic = rep(is_exonic, 2L))
     }
   }
   if (!length(out)) return(data.frame(x1 = double(), y1 = double(),
-    x2 = double(), y2 = double(), strand = character()))
+    x2 = double(), y2 = double(), strand = character(),
+    exonic = logical()))
   do.call(rbind, out)
+}
+
+# Vector predicate: is each point x in any exon on the same strand?
+# Returns a logical vector of length(centres). e_df may be NULL or
+# empty - in which case nothing is exonic.
+.points_in_exons <- function(centres, strand, e_df) {
+  if (is.null(e_df) || !nrow(e_df))
+    return(rep(FALSE, length(centres)))
+  sel <- e_df$strand == strand
+  if (!any(sel)) return(rep(FALSE, length(centres)))
+  starts <- e_df$start[sel]
+  ends   <- e_df$end[sel]
+  vapply(centres, function(p) any(p >= starts & p <= ends),
+    logical(1))
 }
 
 .empty_anno_panel <- function(ranges, params) {
