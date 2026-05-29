@@ -85,18 +85,20 @@ hl <- GRanges("chr1", IRanges(c(2500, 7000), c(3500, 8000)))
 ```{r txdb}
 # Tiny TxDb: four genes on chr1, two per strand. Each transcript has
 # 5' UTR + CDS + 3' UTR so the UTR/CDS thickness distinction in
-# track_anno() is visible.
+# track_anno() is visible. CDS spans entire exons except at the gene
+# ends, where the leftover exonic flanks (5' / 3' UTR depending on
+# strand) render at the medium UTR width.
 feat <- GRanges(
   seqnames = "chr1",
   ranges = IRanges(
-    start = c( 500, 500, 500,1500, 700,1700,
-              3500,3500,3500,4500,3700,4600,
-              5000,5000,5000,6000,7000,5200,6100,7200,
-              8000,8000,8000,9000,8200,9100),
-    end   = c(2500,2500,1000,2500, 900,2300,
-              5000,5000,4000,5000,3900,4900,
-              7500,7500,5500,6500,7500,5400,6400,7400,
-              9500,9500,8500,9500,8400,9400)),
+    start = c( 500, 500, 500,1500, 700,1500,                          # g1 (+)
+              3500,3500,3500,4500,3700,4500,                          # g2 (+)
+              5000,5000,5000,6000,7000,5200,6000,7000,                # g3 (-)
+              8000,8000,8000,9000,8200,9000),                         # g4 (-)
+    end   = c(2500,2500,1000,2500,1000,2300,                          # g1 (+)
+              5000,5000,4000,5000,4000,4900,                          # g2 (+)
+              7500,7500,5500,6500,7500,5500,6500,7400,                # g3 (-)
+              9500,9500,8500,9500,8500,9400)),                        # g4 (-)
   strand = c("+","+","+","+","+","+",
              "+","+","+","+","+","+",
              "-","-","-","-","-","-","-","-",
