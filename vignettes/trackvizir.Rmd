@@ -149,7 +149,8 @@ tg <- trackvizir(window,
                ignore.strand = TRUE),
     track.name = "overlay") +
   vspace(0.2) +
-  track_anno    (txdb, "anno", anno.exon.size = 3) +
+  track_anno    (txdb, "anno", anno.exon.size = 3,
+                                anno.arrow.spacing = 300) +
   track_scalebar(track.name = NULL) +
   track_coords  (track.name = "chr1:", rel.size = 0.5)
 plot_tracks(tg, track.name.rel.width = 0.18)
@@ -157,11 +158,12 @@ plot_tracks(tg, track.name.rel.width = 0.18)
 
 The highlight stripes (khaki and light green) carry through every panel
 *and* through the `vspace()` gap. `track_anno()` draws skinny UTR tails
-flanking the thick CDS portions. The `overlay` row uses `overlay()` to
-layer two independent signals (a sine and a cosine here, but in real
-work you'd compare e.g. two ChIP-seq samples) in the same panel; the
-blue and red `track_area` are drawn with `alpha = 0.4` so both stay
-visible where they intersect.
+flanking the thick CDS portions, and `anno.arrow.spacing = 300` adds
+strand-direction chevrons every 300 bp along each gene. The `overlay`
+row uses `overlay()` to layer two independent signals (a sine and a
+cosine here, but in real work you'd compare e.g. two ChIP-seq samples)
+in the same panel; the blue and red `track_area` are drawn with
+`alpha = 0.4` so both stay visible where they intersect.
 
 `track_logo()` and `track_dynseq()` aren't shown here: at 10 kb the
 nucleotide letters would be ≤ 1 pixel wide, so they're better demonstrated
