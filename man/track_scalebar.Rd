@@ -23,7 +23,8 @@ track_scalebar(
 \item{rel.size}{Numeric height of the track relative to others.}
 
 \item{scalebar.width}{Numeric. Bar width in bp. If \code{NULL} (default), a
-"nice" 10ⁿ value covering ~10\% of the plot range is chosen automatically.}
+"nice" power-of-ten value covering ~10\% of the plot range is chosen
+automatically.}
 
 \item{scalebar.label}{Character. Override the label (e.g. \code{"5 kb"}). If
 \code{NULL}, the label is generated from the chosen width using \code{bp}, \code{kb},

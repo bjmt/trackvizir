@@ -21,9 +21,9 @@ any other track constructor.
 }
 \description{
 Combine two or more tracks into one row of the figure, all sharing the
-same panel (x and y limits). Useful for direct visual comparison of
-independent signals — e.g. a forward-strand vs. reverse-strand coverage
-overlay, or a smoothed vs. raw signal pair.
+same panel (the same x and y limits). Useful when you want to compare
+independent signals directly, say a forward-strand against a
+reverse-strand coverage overlay, or a smoothed signal against the raw one.
 }
 \details{
 The first track passed in is the \emph{base}: its y axis, theme, and labels

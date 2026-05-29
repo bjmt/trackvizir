@@ -1,8 +1,10 @@
 # trackvizir
 
-Plot sequence-track data (ChIP-seq, methylation, RNA-seq, gene annotations,
-etc.) with [ggplot2]. Tracks are composed with `+` in the same style as
-ggplot layers, then rendered or saved as a stacked, aligned figure.
+`trackvizir` plots sequence-track data (ChIP-seq, methylation, RNA-seq, gene
+annotations, and so on) with [ggplot2]. The idea is that you compose tracks
+with `+`, the same way you'd layer a ggplot, and then render or save the
+result as a single stacked, aligned figure. If you've used ggplot2 before, the
+pattern should feel familiar.
 
 ## Install
 
@@ -23,7 +25,7 @@ Dependencies (Bioconductor): `GenomicRanges`, `GenomicFeatures`, `IRanges`,
 library(trackvizir)
 library(GenomicRanges)
 
-# Synthetic data — replace with your bigWigs via read_bw() / read_bg().
+# Synthetic data (replace with your own bigWigs via read_bw() / read_bg()).
 set.seed(1)
 window <- GRanges("chr1", IRanges(1, 10000))
 GenomeInfoDb::seqlengths(window) <- c(chr1 = 10000)
@@ -48,7 +50,8 @@ plot_tracks(tg)
 # save_tracks(tg, "tracks.pdf", base_height = 6, base_width = 7)
 ```
 
-`ranges` also accepts a UCSC-style string for convenience:
+For convenience, `ranges` also accepts a UCSC-style string, so you don't have
+to build the GRanges by hand:
 
 ```r
 trackvizir("chr1:1,000-10,000") + track_bar(gr)
@@ -56,11 +59,12 @@ trackvizir("chr1:1,000-10,000") + track_bar(gr)
 
 ## Multiple windows (horizontal facets)
 
-Pass a length-N GRanges or character vector and every track expands to N
-horizontal panels side by side. Panel widths default to proportional to
-genomic width; override with `panel.rel.widths`, force equal sizing with
-`equal.panel.widths = TRUE`, or tune the spacer between panels with
-`panel.gap` (`0` for flush).
+If you pass a length-N GRanges (or character vector), every track expands into
+N horizontal panels side by side. Panel widths default to proportional to
+genomic width, which is usually what you want; you can override that with
+`panel.rel.widths`, force equal sizing with `equal.panel.widths = TRUE`, or
+tune the spacer between panels with `panel.gap` (set it to `0` for flush
+panels).
 
 ```r
 trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000")) +
@@ -69,9 +73,9 @@ trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000")) +
   track_coords()
 ```
 
-Each panel auto-scales its y-axis to its own slice of the data by
-default. Pass `ylims` as a list of length-2 pairs (one per panel) for
-explicit per-panel limits:
+By default each panel auto-scales its y-axis to its own slice of the data. If
+you'd rather set the limits yourself, pass `ylims` as a list of length-2 pairs
+(one per panel):
 
 ```r
 trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000"),
@@ -79,14 +83,14 @@ trackvizir(c("chr1:1-5,000", "chr1:8,000-10,000"),
   track_bar(gr)
 ```
 
-A track that supplies its own `ranges = ...` is rendered independently
-of the global ranges — useful for zooming one row to a different region.
-Column boundaries only align across rows whose ranges match.
+A track that supplies its own `ranges = ...` is rendered independently of the
+global ranges, which is handy when you want to zoom one row to a different
+region. Note that column boundaries only align across rows whose ranges match.
 
 ## Gene annotations
 
-Use `track_anno()` with a `TxDb` from `GenomicFeatures` or
-`txdbmaker::makeTxDbFromGFF()`:
+For gene models, use `track_anno()` with a `TxDb`, either one you already have
+from `GenomicFeatures` or one you build with `txdbmaker::makeTxDbFromGFF()`:
 
 ```r
 txdb <- txdbmaker::makeTxDbFromGFF("annotations.gff3")
@@ -98,10 +102,12 @@ plot_tracks(tg)
 
 ## Sequence and motif tracks
 
-`track_seq()` renders the underlying DNA letters at constant height;
-`track_dynseq()` scales each base by a numeric score (positive up,
-negative flipped down); `track_logo()` renders a numeric matrix as a
-sequence logo at a fixed position.
+There are three sequence-aware tracks. `track_seq()` renders the underlying
+DNA letters at a constant height; `track_dynseq()` scales each base by a
+numeric score (positive points up, negative is flipped down); and
+`track_logo()` draws a numeric matrix as a sequence logo at a fixed position.
+These only really make sense at small zooms, where individual letters are wide
+enough to read.
 
 ```r
 # `genome` accepts a BSgenome, an XStringSet, or a named character vector.
@@ -125,11 +131,11 @@ tg <- trackvizir(window, highlight.ranges = hl,
 plot_tracks(tg)
 ```
 
-`highlight.ranges` can also be set per track to shade a different region
-on one track only (the per-track value replaces the global for that
-track). For inline marks within a single track, `track_vline()` /
-`track_hline()` draw vertical and horizontal dashed lines, and
-`track_box()` draws rectangles, all typically via `overlay()`:
+`highlight.ranges` can also be set per track, so you can shade a different
+region on just one track (the per-track value replaces the global one for that
+track only). For inline marks within a single track, `track_vline()` and
+`track_hline()` draw vertical and horizontal dashed lines, and `track_box()`
+draws rectangles; you'll usually want these via `overlay()`:
 
 ```r
 sites <- GRanges("chr1", IRanges(c(2000, 5000, 7500), width = 1))
@@ -142,6 +148,10 @@ trackvizir(window) +
 
 ## Overlaying tracks in one row
 
+When you want two signals in the same panel (say a plus-strand and a
+minus-strand area, drawn with some transparency so both stay visible),
+`overlay()` collapses them into a single row:
+
 ```r
 tg <- trackvizir(window) +
   overlay(
@@ -153,10 +163,11 @@ tg <- trackvizir(window) +
 
 ## Rasterizing dense tracks
 
-Wide windows of `track_density()`, `track_logo()`, or `track_dynseq()`
-can produce huge PDFs / slow renders. Set `rasterize = TRUE` (globally
-or per-track) to render data layers as an in-memory PNG — highlights
-and `extra.ggplot` layers stay vector:
+Over wide windows, `track_density()`, `track_logo()`, or `track_dynseq()` can
+produce enormous PDFs (and slow renders). To get around that, set `rasterize =
+TRUE` (globally or per-track) and the data layers are rendered as an in-memory
+PNG instead; highlights and `extra.ggplot` layers stay vector, so only the
+heavy part is rasterized:
 
 ```r
 trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
@@ -164,7 +175,7 @@ trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
   track_coords()
 ```
 
-Requires the `png` package.
+(This requires the `png` package.)
 
 ## Track types
 
@@ -199,6 +210,9 @@ Requires the `png` package.
 
 ## Reading common file formats
 
+For real data, the import helpers read bigWig or bedGraph files straight into
+the GRanges objects the `track_*()` functions expect:
+
 ```r
 csrna <- read_bw("plus.bw", "minus.bw", ranges = window, minusIsNegative = TRUE)
 atac  <- read_bw("atac.bw", ranges = window)
@@ -207,6 +221,8 @@ bedgr <- read_bg("scores.bedGraph", ranges = window)
 
 ## Status
 
-`trackvizir` is under active development. `track_hiC()`, `track_pileup()`,
-and `track_sashimi()` are reserved placeholders that currently stop with
-a "not yet implemented" message; PRs welcome.
+`trackvizir` is still under active development, so a few things are not in
+place yet. `track_hiC()`, `track_pileup()`, and `track_sashimi()` are reserved
+placeholders for now, and currently just stop with a "not yet implemented"
+message. Contributions are very welcome if any of these would be useful to
+you.

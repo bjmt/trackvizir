@@ -14,6 +14,7 @@ A \code{trackvizir.trackGroupPlot}.
 }
 \description{
 Eagerly construct each track's ggplot and aggregate them into a
-\code{trackvizir.trackGroupPlot}. Useful when the same group will be rendered or
-saved multiple times — building once and reusing avoids rebinning the data.
+\code{trackvizir.trackGroupPlot}. This is useful when the same group will be
+rendered or saved several times, since building once and reusing the result
+avoids rebinning the data each time.
 }

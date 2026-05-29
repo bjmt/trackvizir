@@ -1,10 +1,10 @@
 #' Error-bar track
 #'
-#' Render scored ranges as error bars — vertical segments with caps at
-#' the lower and upper bound. The input `data` is a [GenomicRanges::GRanges]
-#' with two numeric metadata columns naming the lower and upper bounds
-#' for each range. No binning is performed; whatever ranges overlap the
-#' plot window are drawn.
+#' Render scored ranges as error bars: vertical segments with caps at the
+#' lower and upper bound. The input `data` is a [GenomicRanges::GRanges]
+#' with two numeric metadata columns naming the lower and upper bounds for
+#' each range. No binning is performed here; whatever ranges overlap the
+#' plot window are drawn as-is.
 #'
 #' @inheritParams track_bar
 #' @param low.col Character. Metadata column name for the lower bound.

@@ -50,7 +50,7 @@ rasterize_geom <- function(geomObj, png.dpi = 150, png.bg = NA,
 
 # Apply rasterize_geom to every layer of a ggplot in place. Called from
 # build_track() right after the track builder runs, before highlight
-# rects and extra.ggplot layers are appended — so highlights and user
+# rects and extra.ggplot layers are appended, so highlights and user
 # extras remain vector.
 apply_rasterize <- function(p, dpi) {
   if (is.null(p) || is.null(p$layers) || !length(p$layers)) return(p)

@@ -1,7 +1,7 @@
 #' Violin track (per-bin distribution across samples)
 #'
-#' Same input model as [track_boxplot()] — a named
-#' [GenomicRanges::GRangesList] of N samples — rendered with
+#' Same input model as [track_boxplot()] (a named
+#' [GenomicRanges::GRangesList] of N samples), but rendered with
 #' [ggplot2::geom_violin()] instead of a boxplot.
 #'
 #' @inheritParams track_boxplot

@@ -41,7 +41,8 @@ test_that("track_dynseq auto-switches to bars on a wide window", {
     track_dynseq(sc, "auto", genome = g)
   tp <- build_tracks(tg)
   # 1000 bp window on a 7-inch device, with threshold 4 bp / (1/72 inch) =
-  # 288 bp/inch → 1000/7 ≈ 143 bp/inch, so the auto path should pick letters.
+  # 288 bp/inch, vs 1000/7 (roughly 143) bp/inch, so the auto path should
+  # pick letters.
   # But just check the build succeeds with the auto default.
   expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
 })

@@ -9,8 +9,8 @@ vspace(rel.size = 0.2, ...)
 \arguments{
 \item{rel.size}{Numeric in \verb{[-1, 1]}. Height of the spacer relative to a
 default track. Negative values are accepted but currently behave the
-same as \code{0} — patchwork's row layout doesn't shrink rows past their
-contents. Use \code{\link[=overlay]{overlay()}} to render multiple tracks in a single panel.}
+same as \code{0} (patchwork's row layout doesn't shrink rows past their
+contents). To render multiple tracks in a single panel, use \code{\link[=overlay]{overlay()}}.}
 
 \item{...}{Additional parameters; currently unused.}
 }

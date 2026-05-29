@@ -275,16 +275,17 @@ per-track via \code{...}.}
 \item{rasterize.dpi}{Resolution (dots per inch) for \code{rasterize = TRUE}.}
 
 \item{...}{Additional parameters. Unknown names produce a warning and are
-ignored — useful for catching typos at construction time.}
+ignored (which is handy for catching typos at construction time).}
 }
 \value{
 A \code{trackvizir.trackGroup} object. Add tracks to it with \code{+}, then
 build with \code{\link[=build_tracks]{build_tracks()}} or render with \code{\link[=plot_tracks]{plot_tracks()}} / \code{\link[=save_tracks]{save_tracks()}}.
 }
 \description{
-Construct a \code{trackvizir.trackGroup} object that holds the global plotting
-range, default parameters, and a list of tracks. Tracks are added via the
-\code{+} operator (see \code{\link[=track_bar]{track_bar()}}, \code{\link[=track_area]{track_area()}}, etc.).
+Construct a \code{trackvizir.trackGroup} object, which holds the global plotting
+range, the default parameters, and the list of tracks. This is the starting
+point for any figure: tracks are added to it with the \code{+} operator (see
+\code{\link[=track_bar]{track_bar()}}, \code{\link[=track_area]{track_area()}}, and the other \verb{track_*()} constructors).
 }
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {

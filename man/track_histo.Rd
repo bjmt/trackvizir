@@ -20,6 +20,7 @@ override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for th
 A \code{trackvizir.trackData} object.
 }
 \description{
-Like \code{\link[=track_bar]{track_bar()}} but always treats data as a single strand — useful for
-non-stranded coverage where you want a histogram-of-bin-values view.
+Like \code{\link[=track_bar]{track_bar()}}, but always treats the data as a single strand. Useful
+for non-stranded coverage, where what you want is a histogram-of-bin-values
+view.
 }

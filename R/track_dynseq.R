@@ -14,8 +14,8 @@
 #'   - a named character vector keyed by chromosome.
 #' @param bar `"auto"`, `TRUE`, or `FALSE`. With `"auto"` (default), letters
 #'   render when the window has fewer than `bar.threshold.bp` bp per inch /
-#'   72 (≈ a legible letter size); otherwise bars are used. `TRUE` / `FALSE`
-#'   force the corresponding mode.
+#'   72 (roughly a legible letter size); otherwise bars are used. `TRUE` /
+#'   `FALSE` force the corresponding mode.
 #' @param bar.threshold.bp Auto-switch threshold; see `bar`.
 #' @param colour.scheme Named character vector mapping each letter to a
 #'   colour. Defaults to the universalmotif DNA palette.
@@ -53,7 +53,7 @@ fetch_genome_seq <- function(genome, ranges) {
         chr, "'", call. = FALSE)
     return(substr(genome[[chr]], s, e))
   }
-  # Anything else (BSgenome / XStringSet / etc.) — route through Biostrings.
+  # Anything else (BSgenome / XStringSet / etc.): route through Biostrings.
   if (!requireNamespace("Biostrings", quietly = TRUE))
     stop("[track_dynseq] non-character `genome` requires the Biostrings ",
       "package; install it or pass a named character vector", call. = FALSE)
@@ -64,7 +64,7 @@ fetch_genome_seq <- function(genome, ranges) {
 .resolve_bar_mode <- function(bar, bar.threshold.bp, width_bp) {
   if (isTRUE(bar))  return(TRUE)
   if (isFALSE(bar)) return(FALSE)
-  # "auto" — base on bp per device inch.
+  # "auto": base on bp per device inch.
   dev_in <- if (is.null(dev.list())) 7 else dev.size("in")[1]
   bp_per_inch <- width_bp / dev_in
   bp_per_inch > (bar.threshold.bp * 72)

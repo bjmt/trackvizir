@@ -27,8 +27,8 @@ track_coords(
 \item{style}{One of \code{"bracket"} (default) or \code{"ticks"}. \code{"bracket"}
 draws a span line with start / midpoint / end coordinate labels.
 \code{"ticks"} draws two end ticks plus the seqname (e.g. \code{chr1})
-centered between them — a leaner option for small panels or
-multi-range plots where the coords would otherwise dominate.}
+centred between them (a leaner option for small panels, or for
+multi-range plots where the coords would otherwise dominate).}
 
 \item{zero.line.size, zero.line.colour}{Style of the coordinate bar.}
 

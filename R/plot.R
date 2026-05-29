@@ -31,15 +31,15 @@ get_textGrob_width <- function(x) {
 #' When the underlying [trackvizir()] was built with a length-N `ranges`,
 #' each track row is composed as N panels side by side. Panel widths
 #' default to proportional to genomic width; the global `panel.rel.widths`
-#' / `equal.panel.widths` / `panel.gap` parameters override the
-#' default. A track that supplies its own per-track `ranges` is rendered
-#' independently — column boundaries only align across rows whose ranges
-#' match.
+#' / `equal.panel.widths` / `panel.gap` parameters override that default.
+#' A track that supplies its own per-track `ranges` is rendered
+#' independently (note that column boundaries only align across rows whose
+#' ranges match).
 #'
 #' @param x A `trackvizir.trackGroup` or `trackvizir.trackGroupPlot`.
 #' @param track.name.rel.width Numeric, or `"auto"` to size by the widest
 #'   track-name label. Width of the track-name column relative to the plots.
-#' @param track.name.position `"left"` or `"right"` — which side to put the
+#' @param track.name.position `"left"` or `"right"`: which side to put the
 #'   track names on.
 #' @param highlight.ontop Currently always `TRUE`. Highlights are rendered as
 #'   per-track rectangle layers spanning each panel's full height; with the
@@ -121,7 +121,7 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
     patchwork::wrap_plots(panels, nrow = 1, widths = widths)
   }
   # When compact = TRUE, force every sub-plot of this row to a zero
-  # plot.margin so adjacent rows stack flush vertically — the wrap_plots
+  # plot.margin so adjacent rows stack flush vertically; the wrap_plots
   # wrapper otherwise inherits ggplot2's default 5.5pt margin on each
   # contained panel even if the panels' own theme already set margin = 0.
   if (isTRUE(params$compact)) row <- row & theme(plot.margin = margin())

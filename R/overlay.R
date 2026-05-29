@@ -1,9 +1,9 @@
 #' Overlay multiple tracks in a single row
 #'
 #' Combine two or more tracks into one row of the figure, all sharing the
-#' same panel (x and y limits). Useful for direct visual comparison of
-#' independent signals — e.g. a forward-strand vs. reverse-strand coverage
-#' overlay, or a smoothed vs. raw signal pair.
+#' same panel (the same x and y limits). Useful when you want to compare
+#' independent signals directly, say a forward-strand against a
+#' reverse-strand coverage overlay, or a smoothed signal against the raw one.
 #'
 #' The first track passed in is the *base*: its y axis, theme, and labels
 #' are kept. Every subsequent track is rendered with a transparent
@@ -66,7 +66,7 @@ build_overlay <- function(data, ranges, params) {
   sub_params$highlight.ranges <- NULL
   built <- vector("list", length(sub))
   for (i in seq_along(sub)) {
-    # Sub-tracks always render at the outer panel's range — strip any
+    # Sub-tracks always render at the outer panel's range, so strip any
     # per-sub-track Ranges so they can't override the slice the outer
     # build_plot already picked.
     sub_i <- sub[[i]]

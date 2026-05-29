@@ -35,7 +35,7 @@ A \code{trackvizir.trackData} object.
 }
 \description{
 A single-row band of coloured nucleotide letters covering the plot
-window — like \code{\link[=track_dynseq]{track_dynseq()}} but with every letter rendered at the
-same fixed height (no scoring). Useful as a reference strip at small
-genomic zooms where the underlying DNA matters.
+window. Like \code{\link[=track_dynseq]{track_dynseq()}}, but with every letter rendered at the same
+fixed height (no scoring). Useful as a reference strip at small genomic
+zooms, where the underlying DNA is what matters.
 }

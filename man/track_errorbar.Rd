@@ -42,9 +42,9 @@ override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for th
 A \code{trackvizir.trackData} object.
 }
 \description{
-Render scored ranges as error bars — vertical segments with caps at
-the lower and upper bound. The input \code{data} is a \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges}
-with two numeric metadata columns naming the lower and upper bounds
-for each range. No binning is performed; whatever ranges overlap the
-plot window are drawn.
+Render scored ranges as error bars: vertical segments with caps at the
+lower and upper bound. The input \code{data} is a \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges}
+with two numeric metadata columns naming the lower and upper bounds for
+each range. No binning is performed here; whatever ranges overlap the
+plot window are drawn as-is.
 }

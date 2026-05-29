@@ -21,7 +21,7 @@ track_logo(
 )
 }
 \arguments{
-\item{motif}{A numeric matrix with row names (the alphabet — e.g. \code{A},
+\item{motif}{A numeric matrix with row names (the alphabet, e.g. \code{A},
 \code{C}, \code{G}, \code{T} for DNA). Row names may include multi-character entries
 (e.g. \code{"AA"}).}
 
@@ -46,8 +46,8 @@ alphabet has no built-in palette. Defaults to \code{"black"}.}
 letters; fractions of column width / total height.}
 
 \item{sort.positions}{Sort letters within each column by height. Defaults
-to \code{TRUE} — the standard logo presentation with the tallest letter
-stacked on top.}
+to \code{TRUE} (the standard logo presentation, with the tallest letter
+stacked on top).}
 
 \item{sort.positions.decreasing}{Direction of \code{sort.positions}.}
 
@@ -55,8 +55,8 @@ stacked on top.}
 column's height is its own \code{sum()}.}
 
 \item{flip.neg}{If \code{TRUE}, negative-height letters are rendered rotated
-180° (the \code{view_motifs()} "flipped" convention). If \code{FALSE}, they
-simply extend downward.}
+180 degrees (the \code{view_motifs()} "flipped" convention). If \code{FALSE},
+they simply extend downward.}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} to override for this
 track only.}
@@ -65,16 +65,16 @@ track only.}
 A \code{trackvizir.trackData} object.
 }
 \description{
-Render a sequence logo (à la \code{universalmotif::view_logo()}) at a fixed
-position on the plot window. Each column of \code{motif} is drawn at exactly
-1 bp width starting from \code{start(position)}, so logo letters line up with
-actual base positions on the genome.
+Render a sequence logo (in the style of \code{universalmotif::view_logo()}) at
+a fixed position on the plot window. Each column of \code{motif} is drawn at
+exactly 1 bp width starting from \code{start(position)}, so the logo letters
+line up with actual base positions on the genome.
 }
 \details{
-The matrix is rendered verbatim — pass an ICM, PPM, CWM, or any other
-numeric matrix; trackvizir does not transform the values. Use
-\code{flip.neg = TRUE} to invert negative-height letters
-(\code{view_motifs()} "flipped" convention) when plotting signed matrices.
+The matrix is rendered verbatim, so you can pass an ICM, PPM, CWM, or any
+other numeric matrix; trackvizir does not transform the values for you.
+Use \code{flip.neg = TRUE} to invert negative-height letters (the
+\code{view_motifs()} "flipped" convention) when plotting signed matrices.
 }
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {

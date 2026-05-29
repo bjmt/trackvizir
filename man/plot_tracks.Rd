@@ -17,7 +17,7 @@ plot_tracks(
 \item{track.name.rel.width}{Numeric, or \code{"auto"} to size by the widest
 track-name label. Width of the track-name column relative to the plots.}
 
-\item{track.name.position}{\code{"left"} or \code{"right"} — which side to put the
+\item{track.name.position}{\code{"left"} or \code{"right"}: which side to put the
 track names on.}
 
 \item{highlight.ontop}{Currently always \code{TRUE}. Highlights are rendered as
@@ -35,10 +35,10 @@ as a stacked, aligned ggplot.
 When the underlying \code{\link[=trackvizir]{trackvizir()}} was built with a length-N \code{ranges},
 each track row is composed as N panels side by side. Panel widths
 default to proportional to genomic width; the global \code{panel.rel.widths}
-/ \code{equal.panel.widths} / \code{panel.gap} parameters override the
-default. A track that supplies its own per-track \code{ranges} is rendered
-independently — column boundaries only align across rows whose ranges
-match.
+/ \code{equal.panel.widths} / \code{panel.gap} parameters override that default.
+A track that supplies its own per-track \code{ranges} is rendered
+independently (note that column boundaries only align across rows whose
+ranges match).
 }
 \examples{
 \dontrun{

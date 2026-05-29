@@ -35,7 +35,7 @@ override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for th
 A \code{trackvizir.trackData} object.
 }
 \description{
-Like \code{\link[=track_errorbar]{track_errorbar()}} but without the caps — a vertical segment from
-\code{low.col} to \code{high.col} at each position. Useful when the bounds are
-more important than precise endpoint readouts.
+Like \code{\link[=track_errorbar]{track_errorbar()}} but without the caps: just a vertical segment from
+\code{low.col} to \code{high.col} at each position. Useful when the bounds matter
+more than reading off precise endpoints.
 }

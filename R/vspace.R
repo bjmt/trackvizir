@@ -6,8 +6,8 @@
 #'
 #' @param rel.size Numeric in `[-1, 1]`. Height of the spacer relative to a
 #'   default track. Negative values are accepted but currently behave the
-#'   same as `0` — patchwork's row layout doesn't shrink rows past their
-#'   contents. Use [overlay()] to render multiple tracks in a single panel.
+#'   same as `0` (patchwork's row layout doesn't shrink rows past their
+#'   contents). To render multiple tracks in a single panel, use [overlay()].
 #' @param ... Additional parameters; currently unused.
 #'
 #' @return A `trackvizir.vspace` / `trackvizir.trackData` object.

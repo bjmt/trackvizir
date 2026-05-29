@@ -11,8 +11,8 @@
 #' @param style One of `"bracket"` (default) or `"ticks"`. `"bracket"`
 #'   draws a span line with start / midpoint / end coordinate labels.
 #'   `"ticks"` draws two end ticks plus the seqname (e.g. `chr1`)
-#'   centered between them — a leaner option for small panels or
-#'   multi-range plots where the coords would otherwise dominate.
+#'   centred between them (a leaner option for small panels, or for
+#'   multi-range plots where the coords would otherwise dominate).
 #' @param zero.line.size,zero.line.colour Style of the coordinate bar.
 #' @param compact Whether to remove plot margins (default `TRUE`).
 #' @param track.name.vjust Vertical alignment of `track.name`; defaults to 1

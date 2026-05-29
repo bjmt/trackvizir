@@ -43,6 +43,6 @@ A \code{trackvizir.trackData} object.
 }
 \description{
 Render a point at \code{mid.col} with a vertical range from \code{low.col} to
-\code{high.col} — i.e. a point estimate plus its confidence interval, per
-range. Like \code{\link[=track_errorbar]{track_errorbar()}} but with the midpoint emphasized.
+\code{high.col}, i.e. a point estimate plus its confidence interval, one per
+range. Like \code{\link[=track_errorbar]{track_errorbar()}}, but with the midpoint emphasized.
 }

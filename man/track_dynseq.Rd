@@ -29,8 +29,8 @@ track_dynseq(
 
 \item{bar}{\code{"auto"}, \code{TRUE}, or \code{FALSE}. With \code{"auto"} (default), letters
 render when the window has fewer than \code{bar.threshold.bp} bp per inch /
-72 (≈ a legible letter size); otherwise bars are used. \code{TRUE} / \code{FALSE}
-force the corresponding mode.}
+72 (roughly a legible letter size); otherwise bars are used. \code{TRUE} /
+\code{FALSE} force the corresponding mode.}
 
 \item{bar.threshold.bp}{Auto-switch threshold; see \code{bar}.}
 

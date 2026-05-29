@@ -1,16 +1,16 @@
 #' Sequence-logo track
 #'
-#' Render a sequence logo (à la `universalmotif::view_logo()`) at a fixed
-#' position on the plot window. Each column of `motif` is drawn at exactly
-#' 1 bp width starting from `start(position)`, so logo letters line up with
-#' actual base positions on the genome.
+#' Render a sequence logo (in the style of `universalmotif::view_logo()`) at
+#' a fixed position on the plot window. Each column of `motif` is drawn at
+#' exactly 1 bp width starting from `start(position)`, so the logo letters
+#' line up with actual base positions on the genome.
 #'
-#' The matrix is rendered verbatim — pass an ICM, PPM, CWM, or any other
-#' numeric matrix; trackvizir does not transform the values. Use
-#' `flip.neg = TRUE` to invert negative-height letters
-#' (`view_motifs()` "flipped" convention) when plotting signed matrices.
+#' The matrix is rendered verbatim, so you can pass an ICM, PPM, CWM, or any
+#' other numeric matrix; trackvizir does not transform the values for you.
+#' Use `flip.neg = TRUE` to invert negative-height letters (the
+#' `view_motifs()` "flipped" convention) when plotting signed matrices.
 #'
-#' @param motif A numeric matrix with row names (the alphabet — e.g. `A`,
+#' @param motif A numeric matrix with row names (the alphabet, e.g. `A`,
 #'   `C`, `G`, `T` for DNA). Row names may include multi-character entries
 #'   (e.g. `"AA"`).
 #' @param track.name Optional label.
@@ -28,14 +28,14 @@
 #' @param x.spacer,y.spacer Horizontal / vertical padding between adjacent
 #'   letters; fractions of column width / total height.
 #' @param sort.positions Sort letters within each column by height. Defaults
-#'   to `TRUE` — the standard logo presentation with the tallest letter
-#'   stacked on top.
+#'   to `TRUE` (the standard logo presentation, with the tallest letter
+#'   stacked on top).
 #' @param sort.positions.decreasing Direction of `sort.positions`.
 #' @param fit.to.height Optional uniform per-column height. If `NULL`, each
 #'   column's height is its own `sum()`.
 #' @param flip.neg If `TRUE`, negative-height letters are rendered rotated
-#'   180° (the `view_motifs()` "flipped" convention). If `FALSE`, they
-#'   simply extend downward.
+#'   180 degrees (the `view_motifs()` "flipped" convention). If `FALSE`,
+#'   they simply extend downward.
 #' @param ... Any global parameter from [trackvizir()] to override for this
 #'   track only.
 #'
@@ -94,7 +94,7 @@ build_logo <- function(data, ranges, params) {
 
   # Polygon x is in roughly [0.5, ncol+0.5] with column i centered at i.
   # Shift so column i occupies the half-open interval [x_start + i - 1,
-  # x_start + i) — the first column sits fully inside the panel even when
+  # x_start + i): the first column sits fully inside the panel even when
   # x_start equals the panel's left edge, so no half-letter clipping.
   pdat$x <- pdat$x + x_start - 0.5
 

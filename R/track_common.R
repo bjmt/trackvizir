@@ -63,8 +63,9 @@ check_data <- function(d, where = "trackvizir", is.vspace = FALSE) {
 #' Pre-build a track group into a renderable plot object
 #'
 #' Eagerly construct each track's ggplot and aggregate them into a
-#' `trackvizir.trackGroupPlot`. Useful when the same group will be rendered or
-#' saved multiple times — building once and reusing avoids rebinning the data.
+#' `trackvizir.trackGroupPlot`. This is useful when the same group will be
+#' rendered or saved several times, since building once and reusing the result
+#' avoids rebinning the data each time.
 #'
 #' @param x A `trackvizir.trackGroup`.
 #' @return A `trackvizir.trackGroupPlot`.
@@ -87,7 +88,7 @@ build_plot <- function(x) {
     n <- max(1L, length(track_ranges))
     panels <- vector("list", n)
     panel_params <- vector("list", n)
-    # Strip the track's own ranges before passing in — the loop has
+    # Strip the track's own ranges before passing in; the loop has
     # already picked the per-panel slice and we pass it as global.ranges
     # so get_ranges() inside build_track resolves to that single window.
     track_for_panel <- track
@@ -135,7 +136,7 @@ build_plot <- function(x) {
 resolve_track_ranges <- function(track, global.ranges) {
   if (is(track, "trackvizir.vspace") || identical(track$Track.type, "overlay"))
     return(global.ranges)
-  # get_ranges() also handles the "no global, no local → derive from data"
+  # get_ranges() also handles the "no global, no local, derive from data"
   # path. With NULL data (anno, coords, scalebar, seq, logo) it falls
   # through to the local/global precedence.
   get_ranges(track$Data, track$Ranges, global.ranges, FALSE)
@@ -183,7 +184,7 @@ build_track <- function(track, global.params, global.ranges,
   }
   # In multi-panel layouts, only the leftmost panel keeps the y axis
   # (line / ticks / outside labels). Non-leftmost panels still get the
-  # inside-label "[min, max]" if it's enabled — it's anchored to the
+  # inside-label "[min, max]" if it's enabled; it's anchored to the
   # panel's own x range so each window can show its own range.
   if (isTRUE(column_index > 1L)) {
     params$y.axis.line.hide <- TRUE
@@ -220,7 +221,7 @@ build_track <- function(track, global.params, global.ranges,
     stop("[track #", track_num, "] Unknown Track.type: ", track$Track.type, call. = FALSE)
   p <- builder(track$Data, ranges, params)
   # Rasterize data layers before highlights / extras are appended so those
-  # stay vector. Skip for "overlay" — its sub-tracks already had this
+  # stay vector. Skip for "overlay": its sub-tracks already had this
   # applied inside their own build_track() calls.
   if (isTRUE(params$rasterize) && !identical(track$Track.type, "overlay")) {
     p <- apply_rasterize(p, params$rasterize.dpi %||% 150)
@@ -237,7 +238,7 @@ build_track <- function(track, global.params, global.ranges,
     if (!is.null(params$extra.ggplot)) {
       extras <- params$extra.ggplot
       # In ggplot2 4.x layers/labels/themes are S7 objects that are
-      # is.list()==TRUE — so detect "list of layers" by the absence of a
+      # is.list()==TRUE, so detect "list of layers" by the absence of a
       # ggplot class on the container itself.
       is_single_layer <- inherits(extras,
         c("gg", "ggproto", "Layer", "labels", "theme")) ||
@@ -253,8 +254,8 @@ build_track <- function(track, global.params, global.ranges,
 # specified by `track.name.rel.x` / `track.name.rel.y`. We use a grid
 # textGrob in panel-viewport NPC space (independent of the y axis
 # scale, so it works for [0, 1], [-2, 2], anno's [-1, 1], etc.) and
-# wrap it in `annotation_custom` with infinite bounds — patchwork +
-# ggplot2 interpret that as "fill the panel viewport".
+# wrap it in `annotation_custom` with infinite bounds, which patchwork +
+# ggplot2 interpret as "fill the panel viewport".
 add_inside_trackname <- function(ranges, params) {
   rx <- params$track.name.rel.x %||% 0.02
   ry <- params$track.name.rel.y %||% 0.95
@@ -397,8 +398,8 @@ bin_track_data <- function(data, ranges, params, where) {
 }
 
 # Per-bin distribution helper used by track_boxplot / track_violin /
-# track_quantile. Loops over a GRangesList (or list of GRanges) — one
-# element per sample — bins each independently via bin_track_data(),
+# track_quantile. Loops over a GRangesList (or list of GRanges), one
+# element per sample, binning each independently via bin_track_data(),
 # and stitches the rows together with a `sample` column. The result is
 # long-format: each row is (bin centre x, sample's score y, strand,
 # bin width, sample id).

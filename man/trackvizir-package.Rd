@@ -5,10 +5,10 @@
 \alias{trackvizir-package}
 \title{trackvizir: Sequence track data plotter}
 \description{
-Plot sequence-track data (ChIP-seq, methylation, RNA-seq, annotations,
-etc.) using ggplot2. Tracks are composed with the \code{+} operator the same
-way ggplot2 layers are; the result is rendered with \code{\link[=plot_tracks]{plot_tracks()}} or
-saved with \code{\link[=save_tracks]{save_tracks()}}.
+Plots sequence-track data (ChIP-seq, methylation, RNA-seq, annotations,
+and so on) using ggplot2. Tracks are composed with the \code{+} operator, the
+same way you'd layer a ggplot; once the group is assembled, it is rendered
+with \code{\link[=plot_tracks]{plot_tracks()}} or saved with \code{\link[=save_tracks]{save_tracks()}}.
 }
 \author{
 \strong{Maintainer}: Benjamin Jean-Marie Tremblay \email{benjmtremblay@gmail.com} (\href{https://orcid.org/0000-0002-7441-2951}{ORCID})

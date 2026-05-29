@@ -1,8 +1,9 @@
 #' Create a track group
 #'
-#' Construct a `trackvizir.trackGroup` object that holds the global plotting
-#' range, default parameters, and a list of tracks. Tracks are added via the
-#' `+` operator (see [track_bar()], [track_area()], etc.).
+#' Construct a `trackvizir.trackGroup` object, which holds the global plotting
+#' range, the default parameters, and the list of tracks. This is the starting
+#' point for any figure: tracks are added to it with the `+` operator (see
+#' [track_bar()], [track_area()], and the other `track_*()` constructors).
 #'
 #' @param ranges One or more genomic windows to plot. Accepts
 #'   - a [GenomicRanges::GRanges] of length N (one element per panel),
@@ -137,7 +138,7 @@
 #'   per-track via `...`.
 #' @param rasterize.dpi Resolution (dots per inch) for `rasterize = TRUE`.
 #' @param ... Additional parameters. Unknown names produce a warning and are
-#'   ignored — useful for catching typos at construction time.
+#'   ignored (which is handy for catching typos at construction time).
 #'
 #' @return A `trackvizir.trackGroup` object. Add tracks to it with `+`, then
 #'   build with [build_tracks()] or render with [plot_tracks()] / [save_tracks()].

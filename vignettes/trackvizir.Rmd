@@ -22,14 +22,15 @@ knitr::opts_chunk$set(
 )
 ```
 
-`trackvizir` plots genomic track data (ChIP-seq, methylation, RNA-seq,
-gene annotations) as stacked, aligned ggplot2 panels. Tracks are composed
-with the `+` operator in the same style as ggplot2 layers.
+`trackvizir` plots genomic track data (ChIP-seq, methylation, RNA-seq, gene
+annotations) as stacked, aligned ggplot2 panels. Tracks are composed with the
+`+` operator, in the same style as ggplot2 layers, so if you've used ggplot2
+the pattern should already feel familiar.
 
 This vignette walks through every implemented track type against small
-synthetic datasets, so the rendered figures match what you'd get from
-`misc/render_smoketest.R` in the source repo without needing any external
-BigWig or GFF files.
+synthetic datasets. The point of using synthetic data is that the figures here
+match what you'd get from `misc/render_smoketest.R` in the source repo, without
+needing any external BigWig or GFF files of your own to follow along.
 
 # Synthetic data
 
@@ -122,9 +123,10 @@ txdb <- txdbmaker::makeTxDbFromGRanges(feat)
 
 # Wide-window figure (10 kb)
 
-The composition pattern: `trackvizir()` holds the window and global
-defaults; tracks are appended with `+`; spacing comes from `vspace()`;
-per-track parameters override the globals just for that panel.
+The composition pattern is the same throughout: `trackvizir()` holds the
+window and the global defaults, tracks are appended with `+`, spacing comes
+from `vspace()`, and any per-track parameter overrides the global one just for
+that panel.
 
 ```{r build}
 tg <- trackvizir(window,
@@ -157,24 +159,24 @@ tg <- trackvizir(window,
 plot_tracks(tg, track.name.rel.width = 0.18)
 ```
 
-The highlight stripes (khaki and light green) carry through every panel
-*and* through the `vspace()` gap. `track_anno()` draws skinny UTR tails
-flanking the thick CDS portions, and `anno.arrow.spacing = 300` adds
-strand-direction chevrons every 300 bp along each gene. The `overlay`
-row uses `overlay()` to layer two independent signals (a sine and a
-cosine here, but in real work you'd compare e.g. two ChIP-seq samples)
-in the same panel; the blue and red `track_area` are drawn with
-`alpha = 0.4` so both stay visible where they intersect.
+A few things to notice here. The highlight stripes (khaki and light green)
+carry through every panel *and* through the `vspace()` gap. `track_anno()`
+draws skinny UTR tails flanking the thick CDS portions, and `anno.arrow.spacing
+= 300` adds strand-direction chevrons every 300 bp along each gene. The
+`overlay` row layers two independent signals in the same panel (a sine and a
+cosine here, though in real work you'd more likely compare, say, two ChIP-seq
+samples); the blue and red `track_area` are drawn with `alpha = 0.4` so both
+stay visible where they intersect.
 
-`track_logo()` and `track_dynseq()` aren't shown here: at 10 kb the
-nucleotide letters would be ≤ 1 pixel wide, so they're better demonstrated
-at a smaller zoom.
+`track_logo()` and `track_dynseq()` aren't shown here. At 10 kb the nucleotide
+letters would be a pixel or less wide, so they're better demonstrated at a
+smaller zoom (which is what the next two figures do).
 
 # Medium-zoom figure (200 bp): dynseq
 
-For per-base nucleotide tracks the window needs to be small enough that
-letters can render at a readable size. A 200 bp window overlapping the
-end of the first synthetic gene exercises `track_dynseq` in letter mode
+For the per-base nucleotide tracks, the window needs to be small enough that
+the letters can render at a readable size. Here a 200 bp window overlapping
+the end of the first synthetic gene exercises `track_dynseq` in letter mode,
 alongside `track_bar`, `track_anno`, and `track_coords`:
 
 ```{r zoom-dynseq, fig.height = 3.2}
@@ -191,16 +193,16 @@ tg2 <- trackvizir(zoom2,
 plot_tracks(tg2, track.name.rel.width = 0.16)
 ```
 
-`bar = "auto"` keeps `track_dynseq` in letter mode at this zoom. Negative
-scores render flipped underneath the zero line (`view_motifs()`
-`flip.neg = TRUE` convention).
+At this zoom, `bar = "auto"` keeps `track_dynseq` in letter mode. Negative
+scores render flipped underneath the zero line (the `view_motifs()` `flip.neg
+= TRUE` convention, for anyone coming from universalmotif).
 
 # Tight-zoom figure (40 bp): logo
 
-A motif logo's columns sit at exactly 1 bp each, so the plot window must
-be wide enough to contain all `ncol(motif)` columns plus context. The 40
-bp window below shows the 8-column motif placed at `chr1:1810-1817`;
-each letter aligns to a real base in the underlying sequence:
+A motif logo's columns sit at exactly 1 bp each, so the plot window has to be
+wide enough to hold all `ncol(motif)` columns plus a bit of context. The 40 bp
+window below places the 8-column motif at `chr1:1810-1817`, with each letter
+aligned to a real base in the underlying sequence:
 
 ```{r zoom-logo, fig.height = 3.5}
 zoom3 <- GRanges("chr1", IRanges(1800, 1840))
@@ -218,19 +220,20 @@ tg3 <- trackvizir(zoom3,
 plot_tracks(tg3, track.name.rel.width = 0.16)
 ```
 
-The matrix passed in is already in information-content units;
-trackvizir draws the heights as given. `sort.positions = TRUE` (the default) stacks
-the tallest letter on top of each column. `track_seq()` underneath shows
-the actual nucleotides in the reference: notice that the motif's first
-column (`A`) sits directly above whatever base happens to occur at
-bp 1810.
+The matrix passed in is already in information-content units, and trackvizir
+draws the heights exactly as given (it does no conversion of its own, so
+convert your own PPM/PCM/PWM upstream if needed). `sort.positions = TRUE`, the
+default, stacks the tallest letter on top of each column. `track_seq()`
+underneath shows the actual nucleotides in the reference. (Note that the
+motif's first column, `A`, sits directly above whatever base happens to occur
+at bp 1810.)
 
 # Multiple windows (horizontal facets)
 
-Pass a length-N GRanges (or a character vector of `"chr:start-end"`
-strings) and every track expands to N panels side by side. Each panel
-has its own x-scale; the y axis (line / ticks / outside labels) is
-drawn only on the leftmost panel. Highlights clip naturally to each
+Pass a length-N GRanges (or a character vector of `"chr:start-end"` strings)
+and every track expands to N panels side by side. Each panel gets its own
+x-scale; the y axis (line, ticks, outside labels) is drawn only on the
+leftmost panel, to avoid repeating it. Highlights clip naturally to each
 panel's window.
 
 ```{r fig-multi, fig.width = 7, fig.height = 4}
@@ -246,13 +249,13 @@ tg_multi <- trackvizir(c("chr1:4,000-6,000", "chr1:7,000-9,000"),
 plot_tracks(tg_multi, track.name.rel.width = 0.18)
 ```
 
-Panel widths default to proportional to genomic width. Override with
-`panel.rel.widths = c(1, 2)`, force equal widths with
-`equal.panel.widths = TRUE`, or close the spacer between panels with
-`panel.gap = 0`. Y limits are uniform by default but each panel can be
-sized independently by passing `ylims` as a list of length-2 pairs
-(one per panel). The figure below pins panel two at three times the
-width of panel one and gives each its own y range:
+Panel widths default to proportional to genomic width. You can override that
+with `panel.rel.widths = c(1, 2)`, force equal widths with `equal.panel.widths
+= TRUE`, or close the spacer between panels with `panel.gap = 0`. Y limits are
+uniform by default, but each panel can be sized independently by passing
+`ylims` as a list of length-2 pairs (one per panel). The figure below pins
+panel two at three times the width of panel one, and gives each its own y
+range:
 
 ```{r fig-multi-layout, fig.width = 7, fig.height = 2.5}
 tg_multi2 <- trackvizir(c("chr1:1,000-3,000", "chr1:4,000-9,000"),
@@ -265,24 +268,24 @@ tg_multi2 <- trackvizir(c("chr1:1,000-3,000", "chr1:4,000-9,000"),
 plot_tracks(tg_multi2, track.name.rel.width = 0.18)
 ```
 
-A track may also pass its own `ranges = ...` to render itself across
-windows independent of the global ranges, which is useful for zooming
-one row to a different region. Column boundaries only align across rows
-whose ranges match.
+A track may also pass its own `ranges = ...` to render itself across windows
+independent of the global ranges, which is useful when you want to zoom one
+row to a different region. (Note that column boundaries only align across rows
+whose ranges actually match.)
 
 # Inline annotations and labels
 
-`track_text()`, `track_vline()`, `track_hline()` and `track_box()` are
-small decorator tracks. Use them on their own rows, or layer them on
-top of data tracks with `overlay()`.
+`track_text()`, `track_vline()`, `track_hline()` and `track_box()` are small
+decorator tracks. You can use them on their own rows, or layer them on top of
+data tracks with `overlay()`, whichever reads better.
 
-`track_vline()` takes a GRanges and draws one vertical line per
-`start()`; `track_hline()` takes a numeric vector and draws one
-horizontal line per value. `track_box()` spans the full panel height
-by default; pass `ymin` / `ymax` (in the overlay's `[0, 1]` y-space,
-which maps to the host panel's full vertical range) to clip the box
-vertically. The figure also flips on `track.name.inside = TRUE` so
-labels render inside each panel instead of in a side column.
+`track_vline()` takes a GRanges and draws one vertical line per `start()`;
+`track_hline()` takes a numeric vector and draws one horizontal line per
+value. `track_box()` spans the full panel height by default; to clip the box
+vertically, pass `ymin` / `ymax` in the overlay's `[0, 1]` y-space (which maps
+to the host panel's full vertical range). The figure below also flips on
+`track.name.inside = TRUE`, so labels render inside each panel rather than in
+a side column.
 
 ```{r fig-inline, fig.width = 7, fig.height = 3}
 sites <- GRanges("chr1", IRanges(c(2500, 5500, 8500), width = 1),
@@ -311,8 +314,9 @@ plot_tracks(tg_inline)
 
 # Saving to a file
 
-`save_tracks()` is a thin wrapper around `ggplot2::ggsave()` that accepts
-the same trackvizir objects directly:
+`save_tracks()` is a thin wrapper around `ggplot2::ggsave()`, except that it
+accepts the trackvizir objects directly, so you don't have to build the plot
+yourself first:
 
 ```{r save, eval = FALSE}
 save_tracks(tg,  "tracks-wide.pdf",   base_height = 7,   base_width = 7)
@@ -321,12 +325,12 @@ save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
 
 # Distributional and uncertainty tracks
 
-For per-bin distributions across replicates or precomputed uncertainty
-intervals, the stats track family fills in. Two synthetic sources feed
-the figure: a six-sample `GRangesList` (boxplot / violin / quantile
-aggregate across samples per bin) and a per-bp `GRanges` carrying
-precomputed `low` / `score` / `high` columns (errorbar / linerange /
-pointrange draw symmetric bounds at each midpoint).
+For per-bin distributions across replicates, or for precomputed uncertainty
+intervals, there is a family of stats tracks. Two synthetic sources feed the
+figure below: a six-sample `GRangesList` (which boxplot, violin, and quantile
+aggregate across samples, per bin) and a per-bp `GRanges` carrying precomputed
+`low` / `score` / `high` columns (which errorbar, linerange, and pointrange
+draw as bounds at each midpoint).
 
 ```{r fig-dist, fig.width = 7, fig.height = 6}
 # Six-sample synthetic GRangesList: noisy variants on the same sin signal.
@@ -358,26 +362,25 @@ tg_dist <- trackvizir(window, y.axis.hide = TRUE,
 plot_tracks(tg_dist, track.name.rel.width = 0.18)
 ```
 
-The `GRangesList` family (boxplot, violin, quartiles) reads one signal
-per sample and aggregates per bin: boxplot draws Tukey whiskers, violin
-shows the density envelope, quartile fills the interquartile ribbon
-and overlays the median. The low/high family (errorbar, linerange,
-pointrange) reads precomputed bounds verbatim and differs only in what
-sits at each tick: errorbar adds horizontal caps (auto-sized to 0.5%
-of the panel by default; pass `errorbar.width = 0` to suppress them or
-a bp value to set them explicitly), linerange leaves the vertical
-segment bare, and pointrange marks the midpoint at `mid.col`
-(defaulting to `score`). `track_smooth()` rounds out the panel with a
-loess fit plus its confidence ribbon.
+The `GRangesList` family (boxplot, violin, quartiles) reads one signal per
+sample and aggregates per bin: boxplot draws Tukey whiskers, violin shows the
+density envelope, and quartile fills the interquartile ribbon with the median
+overlaid. The low/high family (errorbar, linerange, pointrange) reads the
+precomputed bounds verbatim, and the three differ only in what sits at each
+tick. Errorbar adds horizontal caps (auto-sized to 0.5% of the panel by
+default; pass `errorbar.width = 0` to suppress them, or a bp value to set them
+explicitly), linerange leaves the vertical segment bare, and pointrange marks
+the midpoint at `mid.col` (which defaults to `score`). `track_smooth()` rounds
+out the panel with a loess fit plus its confidence ribbon.
 
 # Arc connections (loops)
 
-`track_loop()` draws an arc between each pair of anchor positions,
-useful for Hi-C / ChIA-PET loops or enhancer-promoter links. Each
-element of the input GRanges is one loop: `start()` and `end()` are
-the two anchor x-positions. Arcs anchor to the bottom or top of the
-panel via `loop.anchor`; thickness, alpha, colour, and linetype are
-all configurable, with optional per-loop overrides via mcols columns.
+`track_loop()` draws an arc between each pair of anchor positions, which is
+useful for Hi-C / ChIA-PET loops or enhancer-promoter links. Each element of
+the input GRanges is one loop: its `start()` and `end()` are the two anchor
+x-positions. Arcs anchor to the bottom or top of the panel via `loop.anchor`,
+and thickness, alpha, colour, and linetype are all configurable, either
+globally or per-loop via mcols columns.
 
 ```{r fig-loop, fig.width = 7, fig.height = 3}
 loops <- GRanges("chr1",
@@ -433,8 +436,9 @@ plot_tracks(tg_loops, track.name.rel.width = 0.18)
 
 # Loading real data
 
-For real workflows, use the import helpers to read BigWig or bedGraph
-files into the GRanges objects that the `track_*()` functions expect:
+For real workflows, the import helpers read BigWig or bedGraph files into the
+GRanges objects that the `track_*()` functions expect, so you rarely have to
+assemble those by hand:
 
 ```{r read, eval = FALSE}
 csrna <- read_bw("plus.bw", "minus.bw",
@@ -443,7 +447,8 @@ atac  <- read_bw("atac.bw", ranges = window)
 bedgr <- read_bg("scores.bedGraph", ranges = window)
 ```
 
-For real gene annotations, build a `TxDb` from a GFF file the same way:
+For real gene annotations, you can build a `TxDb` from a GFF file in much the
+same way:
 
 ```{r anno, eval = FALSE}
 txdb <- txdbmaker::makeTxDbFromGFF("annotations.gff3")
@@ -454,10 +459,10 @@ trackvizir(window) +
 
 # Parameter reference
 
-Every option `trackvizir()` accepts can also be overridden per track:
-`track_bar(gr, "bar", ylims = c(0, 1))` is equivalent to setting `ylims`
-globally but only for that one panel. Run `?trackvizir` for the full list,
-or `trackvizir_defaults()` to print the current defaults.
+Every option `trackvizir()` accepts can also be overridden per track. So
+`track_bar(gr, "bar", ylims = c(0, 1))` does the same thing as setting `ylims`
+globally, but only for that one panel. For the full list, run `?trackvizir`,
+or call `trackvizir_defaults()` to print the current defaults.
 
 ```{r defaults, eval = FALSE}
 trackvizir_defaults()

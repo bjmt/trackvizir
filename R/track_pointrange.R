@@ -1,8 +1,8 @@
 #' Point-range track
 #'
 #' Render a point at `mid.col` with a vertical range from `low.col` to
-#' `high.col` — i.e. a point estimate plus its confidence interval, per
-#' range. Like [track_errorbar()] but with the midpoint emphasized.
+#' `high.col`, i.e. a point estimate plus its confidence interval, one per
+#' range. Like [track_errorbar()], but with the midpoint emphasized.
 #'
 #' @inheritParams track_errorbar
 #' @param mid.col Character. Metadata column name for the point

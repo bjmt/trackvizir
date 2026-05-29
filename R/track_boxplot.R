@@ -5,13 +5,13 @@
 #' summarising the per-sample scores at that position. Useful for
 #' showing per-condition variability over the plot window.
 #'
-#' Without binning (the default), boxplots are drawn at each raw
-#' scored position — typically much too dense, so set `nbins` or
-#' `bin.size` to aggregate first.
+#' Without binning (the default), boxplots are drawn at each raw scored
+#' position, which is typically much too dense to read, so you'll usually
+#' want to set `nbins` or `bin.size` to aggregate first.
 #'
 #' @param data A named [GenomicRanges::GRangesList] (or list of
 #'   GRanges), one element per sample. Unnamed elements are auto-named
-#'   `sample_1`, `sample_2`, …
+#'   `sample_1`, `sample_2`, and so on.
 #' @param track.name Optional label.
 #' @param boxplot.width Numeric. Width of each box in bp (passed to
 #'   [ggplot2::geom_boxplot()] via `width`). Defaults to `NULL`

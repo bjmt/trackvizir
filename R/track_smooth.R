@@ -1,9 +1,9 @@
 #' Smoothed line track
 #'
 #' Render binned scores as a smoothed regression line via
-#' [ggplot2::geom_smooth()] — a loess fit by default, with the usual
+#' [ggplot2::geom_smooth()]: a loess fit by default, with the usual
 #' confidence ribbon. Per-strand splitting works the same way as
-#' [track_line()]: with `ignore.strand = FALSE`, `+` and `-` strands
+#' [track_line()]: with `ignore.strand = FALSE`, the `+` and `-` strands
 #' fit independent curves coloured by `colour.pos` / `colour.neg`.
 #'
 #' @inheritParams track_bar

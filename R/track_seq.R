@@ -1,9 +1,9 @@
 #' Plain sequence track
 #'
 #' A single-row band of coloured nucleotide letters covering the plot
-#' window — like [track_dynseq()] but with every letter rendered at the
-#' same fixed height (no scoring). Useful as a reference strip at small
-#' genomic zooms where the underlying DNA matters.
+#' window. Like [track_dynseq()], but with every letter rendered at the same
+#' fixed height (no scoring). Useful as a reference strip at small genomic
+#' zooms, where the underlying DNA is what matters.
 #'
 #' @param genome The reference sequence. One of:
 #'   - a `BSgenome` object (from the BSgenome package),
@@ -48,7 +48,7 @@ build_seq <- function(data, ranges, params) {
 
   if (!nrow(pdat)) return(.empty_logo_panel(ranges, params))
 
-  # Shift polygons so column i occupies [bp_x[i], bp_x[i] + 1) — keeps the
+  # Shift polygons so column i occupies [bp_x[i], bp_x[i] + 1): keeps the
   # first and last letters inside the panel x scale (no edge clipping).
   pdat$x <- pdat$x + bp_x[1] - 0.5
 

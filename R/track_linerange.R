@@ -1,8 +1,8 @@
 #' Line-range track
 #'
-#' Like [track_errorbar()] but without the caps — a vertical segment from
-#' `low.col` to `high.col` at each position. Useful when the bounds are
-#' more important than precise endpoint readouts.
+#' Like [track_errorbar()] but without the caps: just a vertical segment from
+#' `low.col` to `high.col` at each position. Useful when the bounds matter
+#' more than reading off precise endpoints.
 #'
 #' @inheritParams track_errorbar
 #' @return A `trackvizir.trackData` object.

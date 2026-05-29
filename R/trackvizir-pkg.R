@@ -1,10 +1,10 @@
 #' trackvizir: Sequence track data plotter
 #'
 #' @description
-#' Plot sequence-track data (ChIP-seq, methylation, RNA-seq, annotations,
-#' etc.) using ggplot2. Tracks are composed with the `+` operator the same
-#' way ggplot2 layers are; the result is rendered with [plot_tracks()] or
-#' saved with [save_tracks()].
+#' Plots sequence-track data (ChIP-seq, methylation, RNA-seq, annotations,
+#' and so on) using ggplot2. Tracks are composed with the `+` operator, the
+#' same way you'd layer a ggplot; once the group is assembled, it is rendered
+#' with [plot_tracks()] or saved with [save_tracks()].
 #'
 #' @keywords internal
 #' @aliases trackvizir-package

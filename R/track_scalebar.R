@@ -7,7 +7,8 @@
 #' @param track.name Optional label.
 #' @param rel.size Numeric height of the track relative to others.
 #' @param scalebar.width Numeric. Bar width in bp. If `NULL` (default), a
-#'   "nice" 10ⁿ value covering ~10% of the plot range is chosen automatically.
+#'   "nice" power-of-ten value covering ~10% of the plot range is chosen
+#'   automatically.
 #' @param scalebar.label Character. Override the label (e.g. `"5 kb"`). If
 #'   `NULL`, the label is generated from the chosen width using `bp`, `kb`,
 #'   or `Mb` units.

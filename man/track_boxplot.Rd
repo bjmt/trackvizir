@@ -9,7 +9,7 @@ track_boxplot(data, track.name = NULL, boxplot.width = NULL, ...)
 \arguments{
 \item{data}{A named \link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} (or list of
 GRanges), one element per sample. Unnamed elements are auto-named
-\code{sample_1}, \code{sample_2}, …}
+\code{sample_1}, \code{sample_2}, and so on.}
 
 \item{track.name}{Optional label.}
 
@@ -30,7 +30,7 @@ summarising the per-sample scores at that position. Useful for
 showing per-condition variability over the plot window.
 }
 \details{
-Without binning (the default), boxplots are drawn at each raw
-scored position — typically much too dense, so set \code{nbins} or
-\code{bin.size} to aggregate first.
+Without binning (the default), boxplots are drawn at each raw scored
+position, which is typically much too dense to read, so you'll usually
+want to set \code{nbins} or \code{bin.size} to aggregate first.
 }

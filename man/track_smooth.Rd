@@ -38,8 +38,8 @@ A \code{trackvizir.trackData} object.
 }
 \description{
 Render binned scores as a smoothed regression line via
-\code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}} — a loess fit by default, with the usual
+\code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}}: a loess fit by default, with the usual
 confidence ribbon. Per-strand splitting works the same way as
-\code{\link[=track_line]{track_line()}}: with \code{ignore.strand = FALSE}, \code{+} and \code{-} strands
+\code{\link[=track_line]{track_line()}}: with \code{ignore.strand = FALSE}, the \code{+} and \code{-} strands
 fit independent curves coloured by \code{colour.pos} / \code{colour.neg}.
 }

@@ -1,7 +1,8 @@
 #' Histogram track
 #'
-#' Like [track_bar()] but always treats data as a single strand — useful for
-#' non-stranded coverage where you want a histogram-of-bin-values view.
+#' Like [track_bar()], but always treats the data as a single strand. Useful
+#' for non-stranded coverage, where what you want is a histogram-of-bin-values
+#' view.
 #'
 #' @inheritParams track_bar
 #' @return A `trackvizir.trackData` object.

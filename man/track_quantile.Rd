@@ -9,7 +9,7 @@ track_quantile(data, track.name = NULL, quantiles = c(0.25, 0.5, 0.75), ...)
 \arguments{
 \item{data}{A named \link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} (or list of
 GRanges), one element per sample. Unnamed elements are auto-named
-\code{sample_1}, \code{sample_2}, …}
+\code{sample_1}, \code{sample_2}, and so on.}
 
 \item{track.name}{Optional label.}
 

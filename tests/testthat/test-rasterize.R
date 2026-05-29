@@ -21,7 +21,7 @@ test_that("rasterize=TRUE swaps each builder layer for a raster proxy", {
   raw <- build_tracks(tg_raw)$Plots[[1]][[1]]
   ras <- build_tracks(tg_ras)$Plots[[1]][[1]]
   # Same number of layers, but rasterized layers carry a NULL Stat field
-  # on the wrapped ggproto, so we can't easily diff structurally — just
+  # on the wrapped ggproto, so we can't easily diff structurally; just
   # check that the rasterized geom's draw_panel signature changed.
   expect_equal(length(raw$layers), length(ras$layers))
   raw_fn <- raw$layers[[1]]$geom$draw_panel

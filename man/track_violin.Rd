@@ -9,7 +9,7 @@ track_violin(data, track.name = NULL, violin.width = NULL, ...)
 \arguments{
 \item{data}{A named \link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} (or list of
 GRanges), one element per sample. Unnamed elements are auto-named
-\code{sample_1}, \code{sample_2}, …}
+\code{sample_1}, \code{sample_2}, and so on.}
 
 \item{track.name}{Optional label.}
 
@@ -23,7 +23,7 @@ this track only.}
 A \code{trackvizir.trackData} object.
 }
 \description{
-Same input model as \code{\link[=track_boxplot]{track_boxplot()}} — a named
-\link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} of N samples — rendered with
+Same input model as \code{\link[=track_boxplot]{track_boxplot()}} (a named
+\link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} of N samples), but rendered with
 \code{\link[ggplot2:geom_violin]{ggplot2::geom_violin()}} instead of a boxplot.
 }
