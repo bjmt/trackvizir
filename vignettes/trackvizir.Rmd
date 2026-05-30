@@ -327,51 +327,73 @@ save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
 
 For per-bin distributions across replicates, or for precomputed uncertainty
 intervals, there is a family of stats tracks. Two synthetic sources feed the
-figure below: a six-sample `GRangesList` (which boxplot, violin, and quantile
-aggregate across samples, per bin) and a per-bp `GRanges` carrying precomputed
-`low` / `score` / `high` columns (which errorbar, linerange, and pointrange
-draw as bounds at each midpoint).
+figure below: a ten-sample `GRangesList` (which boxplot, violin, and quantile
+aggregate across samples, per bin) and a second `GRanges` carrying precomputed
+`low` / `score` / `high` columns at evenly spaced positions (which errorbar,
+linerange, and pointrange draw as an interval around each estimate). Here the
+estimate traces a smooth sine and the interval half-width is made to swing
+between roughly 0.2 and 0.7, so you can actually see the bounds widen and
+narrow along the window.
 
 ```{r fig-dist, fig.width = 7, fig.height = 6}
-# Six-sample synthetic GRangesList: noisy variants on the same sin signal.
+# Ten synthetic samples. Each one gets its own amplitude and baseline offset
+# (plus light per-bp noise), so that after binning the samples genuinely
+# spread out at each bin rather than collapsing onto the same value. The
+# spread comes out widest near the peaks and troughs, where the amplitude
+# differences bite most, and tightest at the zero crossings.
 sim_sample <- function(seed) {
   set.seed(seed)
+  amp   <- runif(1, 0.6, 1.2)
+  shift <- rnorm(1, 0, 0.2)
   GRanges("chr1", IRanges(starts, starts + 9),
-    score = sin(starts / 500) + rnorm(length(starts), sd = 0.4))
+    score = amp * sin(starts / 500) + shift + rnorm(length(starts), sd = 0.1))
 }
+n_samp  <- 10
 gr_list <- GenomicRanges::GRangesList(setNames(
-  lapply(seq_len(6), sim_sample), paste0("s", seq_len(6))))
+  lapply(seq_len(n_samp), sim_sample), paste0("s", seq_len(n_samp))))
 GenomeInfoDb::seqlengths(gr_list) <- c(chr1 = 10000)
 
-# Per-bp signal as a precomputed mean +/- 0.4 confidence band.
-bp_unc <- bp_scores
-GenomicRanges::mcols(bp_unc)$low  <- bp_unc$score - 0.4
-GenomicRanges::mcols(bp_unc)$high <- bp_unc$score + 0.4
-bp_thin <- bp_unc[seq(1, length(bp_unc), 80)]
+# A precomputed estimate + interval at evenly spaced positions. The midpoint
+# (score) traces a smooth curve, and the interval half-width varies along the
+# window, so the dots and the bounds are easy to read off rather than aliasing
+# into noise.
+unc_pos <- seq(250, 9750, by = 250)
+unc_mid <- sin(unc_pos / 1500)
+unc_hw  <- 0.2 + 0.5 * cos(unc_pos / 1000)^2   # half-width swings 0.2 .. 0.7
+bp_int  <- GRanges("chr1", IRanges(unc_pos, unc_pos),
+  score = unc_mid, low = unc_mid - unc_hw, high = unc_mid + unc_hw)
+GenomeInfoDb::seqlengths(bp_int) <- c(chr1 = 10000)
 
 tg_dist <- trackvizir(window, y.axis.hide = TRUE,
     y.ticks.labels.inside.hide = FALSE) +
-  track_boxplot   (gr_list, "boxplot",    nbins = 25,  ylims = c(-2, 2)) +
-  track_violin    (gr_list, "violin",     nbins = 25,  ylims = c(-2, 2)) +
+  track_boxplot   (gr_list, "boxplot",    nbins = 20,  ylims = c(-2, 2)) +
+  track_violin    (gr_list, "violin",     nbins = 20,  ylims = c(-2, 2)) +
   track_quantile  (gr_list, "quartiles",  nbins = 100, ylims = c(-2, 2)) +
-  track_errorbar  (bp_thin, "errorbar",   nbins = NULL, ylims = c(-3, 3)) +
-  track_linerange (bp_thin, "linerange",  nbins = NULL, ylims = c(-3, 3)) +
-  track_pointrange(bp_thin, "pointrange", nbins = NULL, ylims = c(-3, 3)) +
+  track_errorbar  (bp_int,  "errorbar",   nbins = NULL, ylims = c(-2, 2)) +
+  track_linerange (bp_int,  "linerange",  nbins = NULL, ylims = c(-2, 2)) +
+  track_pointrange(bp_int,  "pointrange", nbins = NULL, ylims = c(-2, 2)) +
   track_smooth    (gr,      "smooth",     nbins = 200, ylims = c(-2, 2)) +
   track_coords    (style = "ticks", rel.size = 0.5)
 plot_tracks(tg_dist, track.name.rel.width = 0.18)
 ```
 
 The `GRangesList` family (boxplot, violin, quartiles) reads one signal per
-sample and aggregates per bin: boxplot draws Tukey whiskers, violin shows the
-density envelope, and quartile fills the interquartile ribbon with the median
-overlaid. The low/high family (errorbar, linerange, pointrange) reads the
+sample and aggregates per bin, so each glyph summarises the ten samples'
+values at that bin: boxplot draws Tukey whiskers, violin shows the density
+envelope, and quartile fills the interquartile ribbon with the median
+overlaid. Because each sample carries its own amplitude and offset, the boxes
+and violins are taller (and the quartile ribbon wider) near the peaks and
+troughs, and pinch in at the zero crossings. The low/high family (errorbar, linerange, pointrange) reads the
 precomputed bounds verbatim, and the three differ only in what sits at each
 tick. Errorbar adds horizontal caps (auto-sized to 0.5% of the panel by
 default; pass `errorbar.width = 0` to suppress them, or a bp value to set them
-explicitly), linerange leaves the vertical segment bare, and pointrange marks
-the midpoint at `mid.col` (which defaults to `score`). `track_smooth()` rounds
-out the panel with a loess fit plus its confidence ribbon.
+explicitly), linerange leaves the vertical segment bare, and pointrange adds a
+dot at the midpoint `mid.col` (which defaults to `score`). All three share the
+same `bp_int`, so the three rows draw the identical estimates and intervals
+and differ only in glyph: the dot in the pointrange row is the score, and the
+segment above and below it is the `low`/`high` interval, which you can watch
+widen and narrow across the window. `track_smooth()` rounds out the panel with
+a loess fit plus its confidence ribbon.
 
 # Arc connections (loops)
 
