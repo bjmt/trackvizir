@@ -5,6 +5,13 @@
 #' respectively. CDS regions are drawn at `anno.exon.size`, UTRs and the
 #' connecting introns at the thinner `anno.gene.size`.
 #'
+#' Each gene is labelled with its `gene_id` by default. Where the label sits
+#' is controlled by `anno.text.position` (strand-aware by default, so
+#' plus-strand names sit above their line and minus-strand names below), with
+#' `anno.text.vjust` / `anno.text.hjust` for fine alignment and
+#' `anno.text.hide = TRUE` to turn the labels off. See [trackvizir()] for the
+#' full set of `anno.text.*` styling options.
+#'
 #' @param data A [GenomicFeatures::TxDb] object.
 #' @param track.name Optional label.
 #' @param ... Any global parameter from [trackvizir()] to override for this
@@ -70,7 +77,10 @@ build_anno <- function(data, ranges, params) {
   if (nrow(g_p)) g_p$ypos <- g_p$ypos - 0.5
   if (nrow(g_m)) g_m$ypos <- -(g_m$ypos - 0.5)
   g_pm <- rbind(g_p, g_m)
-  if (nrow(g_pm)) g_pm$ypos <- norm_fun(g_pm$ypos, -0.75, 0.75)
+  # The gene stack occupies a band [-h, h] of the [-1, 1] panel; the
+  # leftover [-1, -h] / [h, 1] margin is headroom for above / below labels.
+  h <- params$anno.stack.rel.height %||% 0.6
+  if (nrow(g_pm)) g_pm$ypos <- norm_fun(g_pm$ypos, -h, h)
   e_df$ypos <- structure(g_pm$ypos, names = g_pm$gene_id)[e_df$group_name]
 
   # Build CDS data frame: for each gene's exons, intersect with that gene's
@@ -206,17 +216,84 @@ build_anno <- function(data, ranges, params) {
           lineend = "round")
     }
   }
+  # Gene-name labels. Drawn on by default; `anno.text.hide = TRUE` skips
+  # them. Placement is justification-driven, so labels never clip awkwardly
+  # near the panel edges. `anno.text.position` chooses the x anchor and a
+  # natural vjust/hjust; `anno.text.vjust` / `anno.text.hjust` override that
+  # alignment, and `anno.text.offset` adds a gap between the label and the
+  # gene (fraction of panel height for above/below, of window width for
+  # left/right).
+  if (!isTRUE(params$anno.text.hide) && nrow(g_pm)) {
+    g_pm$anno_label <- .anno_labels(data, g_pm$gene_id,
+      params$anno.text.column %||% "gene_id")
+    y_ext <- 1                              # centre line to panel edge
+    x_ext <- end(ranges) - start(ranges)
+    off   <- params$anno.text.offset %||% 0
+    add_labels <- function(p, df, place) {
+      if (!nrow(df)) return(p)
+      mid <- (df$start + df$end) / 2
+      df$lx <- switch(place,
+        above = mid, below = mid,
+        left  = df$start - off * x_ext,
+        right = df$end   + off * x_ext)
+      df$ly <- switch(place,
+        above = df$ypos + off * y_ext,
+        below = df$ypos - off * y_ext,
+        left  = df$ypos, right = df$ypos)
+      def_vjust <- switch(place, above = 0, below = 1, left = 0.5, right = 0.5)
+      def_hjust <- switch(place, above = 0.5, below = 0.5, left = 1, right = 0)
+      p + geom_text(aes(x = .data$lx, y = .data$ly, label = .data$anno_label),
+        data = df,
+        size = params$anno.text.size %||% 2,
+        colour = params$anno.text.colour %||% "black",
+        family = params$anno.text.family %||% "sans",
+        fontface = params$anno.text.fontface %||% "plain",
+        vjust = params$anno.text.vjust %||% def_vjust,
+        hjust = params$anno.text.hjust %||% def_hjust,
+        alpha = params$alpha, na.rm = TRUE)
+    }
+    pos <- params$anno.text.position %||% "strand"
+    if (identical(pos, "strand")) {
+      p <- add_labels(p, g_pm[g_pm$strand == "+", , drop = FALSE], "above")
+      p <- add_labels(p, g_pm[g_pm$strand == "-", , drop = FALSE], "below")
+    } else {
+      p <- add_labels(p, g_pm, pos)
+    }
+  }
   p <- p +
     scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
-      limits = c(-1, 1), labels = c(NA, NA)) +
+      limits = c(-1, 1), labels = c(NA, NA), oob = scales::oob_keep) +
     ylab(NULL) +
     scale_x_continuous(expand = expansion(params$x.scale.expansion),
       limits = c(start(ranges), end(ranges))) +
     theme_bw() +
-    build_theme(params)
+    build_theme(params) +
+    # Let labels nudged past the gene band draw into the margin instead of
+    # being clipped at the panel edge (paired with oob_keep above so the
+    # scale does not censor them first).
+    coord_cartesian(clip = "off")
   if (!is.null(params$aspect.ratio))
     p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
+}
+
+# Resolve the per-gene label text. `column = "gene_id"` (the default) uses
+# the gene id verbatim; any other value is looked up against the TxDb via
+# AnnotationDbi::mapIds() (keyed on GENEID, first value per gene). Genes
+# with no value for the column fall back to their gene_id.
+.anno_labels <- function(txdb, gene_ids, column) {
+  gene_ids <- as.character(gene_ids)
+  if (identical(column, "gene_id")) return(gene_ids)
+  mapped <- tryCatch(
+    suppressMessages(AnnotationDbi::mapIds(txdb, keys = gene_ids,
+      column = column, keytype = "GENEID", multiVals = "first")),
+    error = function(e)
+      stop("[anno] could not use anno.text.column '", column, "': ",
+        conditionMessage(e), call. = FALSE))
+  mapped <- unname(mapped[gene_ids])
+  fallback <- is.na(mapped) | !nzchar(mapped)
+  mapped[fallback] <- gene_ids[fallback]
+  mapped
 }
 
 # For each gene in `g_pm`, generate chevron tick positions every

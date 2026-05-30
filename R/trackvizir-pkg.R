@@ -10,6 +10,7 @@
 #' @aliases trackvizir-package
 "_PACKAGE"
 
+#' @importFrom AnnotationDbi mapIds
 #' @importFrom grDevices dev.list dev.size dev.cur dev.set dev.off png rgb
 #' @importFrom GenomicRanges GRanges GRangesList strand "strand<-" mcols
 #'   "mcols<-" countOverlaps coverage makeGRangesFromDataFrame binnedAverage

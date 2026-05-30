@@ -22,9 +22,40 @@
 #'   non-coding), `anno.exon.size` for CDS. The default `anno.utr.size
 #'   = NULL` picks a midpoint between gene and exon so UTRs render
 #'   thicker than introns but thinner than CDS.
-#' @param anno.text.hide Logical. If `TRUE`, hide gene-name labels.
+#' @param anno.stack.rel.height Numeric in `(0, 1]`. Fraction of the
+#'   half-panel height that the stacked gene rows occupy. The leftover margin
+#'   between the gene band and the panel edge is headroom for `"above"` /
+#'   `"below"` labels. Default `0.6`; lower it for more label room, raise it
+#'   (towards `1`) to spread the genes across more of the panel.
+#' @param anno.text.hide Logical. Gene-name labels are drawn by default; set
+#'   `TRUE` to hide them.
 #' @param anno.text.size,anno.text.colour,anno.text.fontface,anno.text.family
-#'   Text styling for annotation labels.
+#'   Text styling for the gene-name labels.
+#' @param anno.text.position One of `"strand"` (the default), `"above"`,
+#'   `"below"`, `"left"`, or `"right"`. Where each gene-name label sits
+#'   relative to its gene body. `"strand"` is strand-aware: plus-strand
+#'   labels sit above their line and minus-strand labels below, so each
+#'   name stays in its own half of the panel. `"above"` / `"below"` centre
+#'   the label horizontally over the gene; `"left"` / `"right"` place it at
+#'   the gene's start / end, off to the side.
+#' @param anno.text.vjust,anno.text.hjust Override the vertical / horizontal
+#'   justification that `anno.text.position` would otherwise pick. `NULL`
+#'   (the default) keeps the position's natural alignment.
+#' @param anno.text.offset Numeric. Gap between the label and the gene. For
+#'   `"above"` / `"below"` (and the strand-aware default) it is a fraction
+#'   of the distance from the centre line to the panel edge; for `"left"` /
+#'   `"right"` it is a fraction of the window width. Default `0.06`, a small
+#'   gap; use `0` for a flush label, or a negative value to pull the label
+#'   back toward (or over) the gene. Labels nudged past the panel edge draw
+#'   into the margin
+#'   rather than being clipped, though a very large offset may overlap a
+#'   neighbouring track; `anno.stack.rel.height` controls how much headroom
+#'   there is before that happens.
+#' @param anno.text.column Character. Which TxDb column supplies the label
+#'   text, looked up per gene via [AnnotationDbi::mapIds()]. Default
+#'   `"gene_id"` uses the gene identifier directly; any other value must be
+#'   one of the TxDb's columns (e.g. `"TXNAME"`). Genes with no value for
+#'   the column fall back to their `gene_id`.
 #' @param anno.arrow.spacing,anno.arrow.size Direction-arrow controls
 #'   for [track_anno()]. `anno.arrow.spacing` is the spacing (in bp)
 #'   between chevrons drawn along each gene line; `NULL` (default)
@@ -156,11 +187,17 @@ trackvizir <- function(ranges = NULL,
   anno.exon.size = 5,
   anno.gene.size = 0.4,
   anno.utr.size = NULL,
+  anno.stack.rel.height = 0.6,
   anno.text.hide = FALSE,
   anno.text.size = 2,
   anno.text.colour = "black",
   anno.text.fontface = "plain",
   anno.text.family = "sans",
+  anno.text.position = "strand",
+  anno.text.vjust = NULL,
+  anno.text.hjust = NULL,
+  anno.text.offset = 0.06,
+  anno.text.column = "gene_id",
   anno.arrow.spacing = NULL,
   anno.arrow.size = 0.4,
   aspect.ratio = NULL,
@@ -295,6 +332,13 @@ PARAM_VALIDATORS <- function() list(
   rasterize.dpi   = .v_positive_numeric(),
   track.name.inside  = .v_logical_scalar(),
   track.name.rel.y   = .v_numeric_scalar(),
+  anno.stack.rel.height = .v_numeric_range(0, 1),
+  anno.text.hide     = .v_logical_scalar(),
+  anno.text.position = .v_choices(c("strand", "above", "below", "left", "right")),
+  anno.text.vjust    = .v_numeric_scalar_or_null(),
+  anno.text.hjust    = .v_numeric_scalar_or_null(),
+  anno.text.offset   = .v_numeric_scalar(),
+  anno.text.column   = .v_string_or_null(),
   anno.arrow.spacing = .v_positive_scalar_or_null(),
   anno.arrow.size    = .v_positive_numeric(),
   loop.anchor        = .v_choices(c("bottom", "top")),
@@ -333,6 +377,11 @@ PARAM_VALIDATORS <- function() list(
   if (is.null(x)) return(NULL)
   if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0)
     "must be NULL or a single positive numeric"
+}
+.v_numeric_scalar_or_null <- function() function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.numeric(x) || length(x) != 1 || is.na(x))
+    "must be NULL or a single non-NA numeric"
 }
 .v_finite_numeric <- function() function(x) {
   if (!is.numeric(x) || length(x) != 1 || !is.finite(x))

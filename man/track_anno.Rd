@@ -23,3 +23,11 @@ Plus- and minus-strand genes are stacked above and below the centre line
 respectively. CDS regions are drawn at \code{anno.exon.size}, UTRs and the
 connecting introns at the thinner \code{anno.gene.size}.
 }
+\details{
+Each gene is labelled with its \code{gene_id} by default. Where the label sits
+is controlled by \code{anno.text.position} (strand-aware by default, so
+plus-strand names sit above their line and minus-strand names below), with
+\code{anno.text.vjust} / \code{anno.text.hjust} for fine alignment and
+\code{anno.text.hide = TRUE} to turn the labels off. See \code{\link[=trackvizir]{trackvizir()}} for the
+full set of \verb{anno.text.*} styling options.
+}

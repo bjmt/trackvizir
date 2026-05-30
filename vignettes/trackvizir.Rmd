@@ -161,12 +161,17 @@ plot_tracks(tg, track.name.rel.width = 0.18)
 
 A few things to notice here. The highlight stripes (khaki and light green)
 carry through every panel *and* through the `vspace()` gap. `track_anno()`
-draws skinny UTR tails flanking the thick CDS portions, and `anno.arrow.spacing
-= 300` adds strand-direction chevrons every 300 bp along each gene. The
-`overlay` row layers two independent signals in the same panel (a sine and a
-cosine here, though in real work you'd more likely compare, say, two ChIP-seq
-samples); the blue and red `track_area` are drawn with `alpha = 0.4` so both
-stay visible where they intersect.
+draws skinny UTR tails flanking the thick CDS portions, labels each gene with
+its `gene_id` (`g1` and `g2` above their plus-strand lines, `g3` and `g4`
+below their minus-strand lines, which is the strand-aware default), and
+`anno.arrow.spacing = 300` adds strand-direction chevrons every 300 bp along
+each gene. If the labels get in the way you can move them with
+`anno.text.position` (try `"left"` or `"right"`), space them off the gene
+with `anno.text.offset`, label by a different `TxDb` column via
+`anno.text.column`, or drop them with `anno.text.hide = TRUE`. The `overlay` row layers two independent signals in
+the same panel (a sine and a cosine here, though in real work you'd more
+likely compare, say, two ChIP-seq samples); the blue and red `track_area` are
+drawn with `alpha = 0.4` so both stay visible where they intersect.
 
 `track_logo()` and `track_dynseq()` aren't shown here. At 10 kb the nucleotide
 letters would be a pixel or less wide, so they're better demonstrated at a

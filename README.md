@@ -100,6 +100,26 @@ tg <- trackvizir(window) +
 plot_tracks(tg)
 ```
 
+Each gene is labelled with its `gene_id` by default. The labels are
+strand-aware out of the box (plus-strand names sit above their line,
+minus-strand names below), but you can move them with `anno.text.position`
+(`"strand"`, `"above"`, `"below"`, `"left"`, or `"right"`), add a gap between
+the label and the gene with `anno.text.offset` (labels that spill past the
+panel edge draw into the margin rather than clipping, and
+`anno.stack.rel.height` controls how much headroom the gene band leaves for
+them), nudge the alignment with
+`anno.text.vjust` / `anno.text.hjust`, restyle them with the other
+`anno.text.*` options, or turn them off entirely with `anno.text.hide = TRUE`.
+If you'd rather label genes by something other than their `gene_id`, point
+`anno.text.column` at any column of the `TxDb` (for example `"TXNAME"`):
+
+```r
+trackvizir(window) +
+  track_anno(txdb, anno.text.position = "left", anno.text.offset = 0.03,
+             anno.text.column = "TXNAME") +
+  track_coords()
+```
+
 ## Sequence and motif tracks
 
 There are three sequence-aware tracks. `track_seq()` renders the underlying
