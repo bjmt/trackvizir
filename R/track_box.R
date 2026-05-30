@@ -46,12 +46,18 @@ build_box <- function(data, ranges, params) {
   y_hi <- params$ymax %||% Inf
   p <- ggplot()
   if (length(sub)) {
-    p <- p + annotate("rect",
-      xmin = start(sub), xmax = end(sub),
-      ymin = y_lo, ymax = y_hi,
-      fill = params$fill %||% "khaki",
-      colour = params$colour %||% NA,
-      alpha = params$alpha %||% 0.3)
+    # Clamp each box to the window so a box that straddles an edge stops at
+    # the boundary instead of bleeding into the x-scale expansion margin.
+    xmin <- pmax(start(sub), x1)
+    xmax <- pmin(end(sub), x2)
+    keep <- xmin < xmax
+    if (any(keep))
+      p <- p + annotate("rect",
+        xmin = xmin[keep], xmax = xmax[keep],
+        ymin = y_lo, ymax = y_hi,
+        fill = params$fill %||% "khaki",
+        colour = params$colour %||% NA,
+        alpha = params$alpha %||% 0.3)
   }
   params$y.axis.line.hide <- TRUE
   params$y.ticks.lines.hide <- TRUE

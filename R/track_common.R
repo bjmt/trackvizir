@@ -274,16 +274,22 @@ add_inside_trackname <- function(ranges, params) {
 
 # Append a per-track highlight layer that spans the full panel height via
 # +/-Inf. Each rectangle in highlight.ranges becomes a vertical band; the
-# fill cycles through highlight.colour (recycled to match).
+# fill cycles through highlight.colour (recycled to match). Bands are clamped
+# to the panel window so a highlight that straddles an edge stops at the
+# window boundary instead of bleeding into the x-scale expansion margin.
 add_highlight_layer <- function(p, ranges, params) {
   if (isTRUE(params$highlight.hide)) return(p)
   hl <- params$highlight.ranges
   if (is.null(hl) || !length(hl)) return(p)
   cols <- rep_len(params$highlight.colour, length(hl))
+  xmin <- pmax(start(hl), start(ranges)[1])
+  xmax <- pmin(end(hl), end(ranges)[1])
+  keep <- xmin <= xmax
+  if (!any(keep)) return(p)
   p + annotate("rect",
-    xmin = start(hl), xmax = end(hl),
+    xmin = xmin[keep], xmax = xmax[keep],
     ymin = -Inf, ymax = Inf,
-    fill = cols, alpha = params$highlight.alpha)
+    fill = cols[keep], alpha = params$highlight.alpha)
 }
 
 build_plot_shell <- function(p, final, params, ranges) {
@@ -365,7 +371,7 @@ build_theme <- function(params) {
 # is set, returns raw scored ranges (no rebinning).
 bin_track_data <- function(data, ranges, params, where) {
   if (is.null(params$nbins) && is.null(params$bin.size)) {
-    binScores <- subsetByOverlaps(data, ranges, type = "within")
+    binScores <- subsetByOverlaps(data, ranges)
     binScoresDF <- as.data.frame(binScores)
     score_col <- params$score.col
     if (is.null(score_col)) {
@@ -385,7 +391,7 @@ bin_track_data <- function(data, ranges, params, where) {
     ))
   }
   bins <- bin_ranges(ranges, params$nbins, params$bin.size, where)
-  binScores <- subsetByOverlaps(data, ranges, type = "within")
+  binScores <- subsetByOverlaps(data, ranges)
   binScores <- bins_fun(bins, binScores, params$score.col, params$bin.strat, where,
     params$ignore.strand)
   binScoresDF <- as.data.frame(binScores)

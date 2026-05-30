@@ -57,7 +57,7 @@ build_errorbar <- function(data, ranges, params) {
   low_col, high_col, mid_col = NULL) {
   if (!is(data, "GRanges"))
     stop("[", where, "] `data` must be a GRanges", call. = FALSE)
-  sub <- subsetByOverlaps(data, ranges, type = "within")
+  sub <- subsetByOverlaps(data, ranges)
   mc <- colnames(mcols(sub))
   for (col in c(low_col, high_col, mid_col)) {
     if (!is.null(col) && !col %in% mc)

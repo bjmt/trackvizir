@@ -265,7 +265,7 @@ build_anno <- function(data, ranges, params) {
       limits = c(-1, 1), labels = c(NA, NA), oob = scales::oob_keep) +
     ylab(NULL) +
     scale_x_continuous(expand = expansion(params$x.scale.expansion),
-      limits = c(start(ranges), end(ranges))) +
+      limits = c(start(ranges), end(ranges)), oob = scales::oob_keep) +
     theme_bw() +
     build_theme(params) +
     # Let labels nudged past the gene band draw into the margin instead of
@@ -364,10 +364,10 @@ build_anno <- function(data, ranges, params) {
 .empty_anno_panel <- function(ranges, params) {
   ggplot() +
     scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
-      limits = c(-1, 1), labels = c(NA, NA)) +
+      limits = c(-1, 1), labels = c(NA, NA), oob = scales::oob_keep) +
     ylab(NULL) +
     scale_x_continuous(expand = expansion(params$x.scale.expansion),
-      limits = c(start(ranges), end(ranges))) +
+      limits = c(start(ranges), end(ranges)), oob = scales::oob_keep) +
     theme_bw() +
     build_theme(params)
 }

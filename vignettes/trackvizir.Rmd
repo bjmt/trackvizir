@@ -233,6 +233,37 @@ underneath shows the actual nucleotides in the reference. (Note that the
 motif's first column, `A`, sits directly above whatever base happens to occur
 at bp 1810.)
 
+# Features at the window edge
+
+When the window opens or closes partway through a feature, trackvizir keeps
+that feature and clips it at the boundary rather than dropping it, so the
+signal runs right up to the panel edge instead of leaving a gap. A
+`highlight.ranges` band that overruns the window is trimmed the same way. For
+example, this 1,550 bp window both starts and ends in the middle of a feature,
+and `track_area()` in unbinned mode (`nbins = NULL`) fills right up to each
+edge (the positive blue and negative red signal each reach the boundary):
+
+```{r fig-edges, fig.height = 1.8}
+edge_win <- GRanges("chr1", IRanges(805, 2355))
+GenomeInfoDb::seqlengths(edge_win) <- c(chr1 = 10000)
+
+tg_edges <- trackvizir(edge_win,
+    highlight.ranges = GRanges("chr1", IRanges(c(700, 2150), c(1000, 2450))),
+    highlight.colour = c("khaki", "lightgreen"),
+    y.axis.hide = TRUE) +
+  track_area  (gr, "area", nbins = NULL, ylims = c(-2, 2)) +
+  track_coords(track.name = "chr1:", rel.size = 0.5)
+plot_tracks(tg_edges, track.name.rel.width = 0.16)
+```
+
+(Note that the khaki band really spans 700-1,000, so only its right portion
+falls inside the window, and the green band spans 2,150-2,450, so only its left
+portion shows; both stop cleanly at the window bounds.) The binned area tracks
+elsewhere in this vignette never run into this, since binning lands every point
+at a midpoint inside the window, so the clipping only matters in unbinned mode
+(and, likewise, for the `bar`, `box`, and `highlight` regions whenever one
+happens to cross an edge).
+
 # Multiple windows (horizontal facets)
 
 Pass a length-N GRanges (or a character vector of `"chr:start-end"` strings)

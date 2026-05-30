@@ -19,14 +19,21 @@ track_bar <- function(data, track.name = NULL, ...) {
 build_bar <- function(data, ranges, params) {
   final <- prep_track_data(data, ranges, params, "track_bar")
   final <- final[final$y != 0, ]
+  # Clamp each bar's horizontal extent to the window so a bar that straddles
+  # an edge is cut at the boundary rather than drawn into the x-scale
+  # expansion margin. Bars left wholly outside drop out.
+  final$xmin <- pmax(final$x - final$width / 2, start(ranges)[1])
+  final$xmax <- pmin(final$x + final$width / 2, end(ranges)[1])
+  final <- final[final$xmin < final$xmax, ]
   p <- ggplot(final, aes(.data$x, .data$y))
   if (params$zero.line) {
     p <- p + zero_line_layer(ranges, params)
   }
   barcols <- strand_fill_colours(params)
   p <- p +
-    geom_bar(aes(fill = .data$y < 0), stat = "identity", na.rm = TRUE,
-      width = final$width, alpha = params$alpha) +
+    geom_rect(aes(xmin = .data$xmin, xmax = .data$xmax, ymin = 0,
+        ymax = .data$y, fill = .data$y < 0), na.rm = TRUE,
+      alpha = params$alpha) +
     scale_fill_manual(values = barcols, guide = "none") +
     scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion))
