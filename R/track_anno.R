@@ -2,8 +2,14 @@
 #'
 #' Draw a gene / exon model track from a [GenomicFeatures::TxDb] object.
 #' Plus- and minus-strand genes are stacked above and below the centre line
-#' respectively. CDS regions are drawn at `anno.exon.size`, UTRs and the
-#' connecting introns at the thinner `anno.gene.size`.
+#' respectively. Genes are sorted by genomic start and packed into the lowest
+#' free row, so overlapping genes never collide; `anno.max.rows` caps the
+#' stack in dense windows. CDS regions are drawn at `anno.exon.size`, UTRs and
+#' the connecting introns at the thinner `anno.gene.size`.
+#'
+#' Direction chevrons (`>` / `<`) are drawn along each gene line by default,
+#' spaced automatically from the track's x range; tune them with the
+#' `anno.arrow.*` options or turn them off with `anno.arrow.hide = TRUE`.
 #'
 #' Each gene is labelled with its `gene_id` by default. Where the label sits
 #' is controlled by `anno.text.position` (strand-aware by default, so
@@ -21,6 +27,11 @@
 track_anno <- function(data, track.name = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "anno")
 }
+
+# Horizontal label gap (left / right positions) is this fraction of the
+# vertical above / below gap implied by the same anno.text.offset, so one
+# default reads well on both the short y axis and the wide x axis.
+.SIDE_LABEL_OFFSET_SCALE <- 0.07
 
 build_anno <- function(data, ranges, params) {
   if (!is(data, "TxDb"))
@@ -55,38 +66,64 @@ build_anno <- function(data, ranges, params) {
   e_df$strand <- as.character(e_df$strand)
   e_df <- e_df[e_df$end >= start(ranges) & e_df$start <= end(ranges), ]
 
-  # Stacked y positions per strand (genes get vertical slots so overlapping
-  # genes don't collide).
-  g_p <- g_df[g_df$strand == "+", ]
-  g_m <- g_df[g_df$strand == "-", ]
-  g_p$ypos <- rep(1, nrow(g_p))
-  g_m$ypos <- rep(1, nrow(g_m))
+  # Stacked y positions per strand. Genes are sorted by genomic start and
+  # packed into the lowest free lane, so overlapping genes never share a row
+  # (see .assign_lanes).
   buff <- (end(ranges) - start(ranges)) * params$anno.buffer
-  for (g in list("p", "m")) {
-    gdat <- if (g == "p") g_p else g_m
-    if (nrow(gdat) > 1) {
-      for (i in seq(2, nrow(gdat))) {
-        for (j in seq_len(i - 1)) {
-          if ((gdat$start[i] - buff) < gdat$end[j])
-            gdat$ypos[i] <- gdat$ypos[j] + 1
-        }
-      }
-    }
-    if (g == "p") g_p <- gdat else g_m <- gdat
+  g_p <- g_df[g_df$strand == "+", , drop = FALSE]
+  g_m <- g_df[g_df$strand == "-", , drop = FALSE]
+  g_p$lane <- .assign_lanes(g_p, buff)
+  g_m$lane <- .assign_lanes(g_m, buff)
+
+  # Optional per-strand row cap: drop genes whose lane exceeds anno.max.rows so
+  # the visible rows stay readable in dense windows. NULL keeps every row.
+  cap <- params$anno.max.rows
+  if (!is.null(cap)) {
+    n_before <- nrow(g_p) + nrow(g_m)
+    g_p <- g_p[g_p$lane <= cap, , drop = FALSE]
+    g_m <- g_m[g_m$lane <= cap, , drop = FALSE]
+    n_hidden <- n_before - (nrow(g_p) + nrow(g_m))
+    if (n_hidden > 0)
+      message("[anno] ", n_hidden, " gene", if (n_hidden != 1) "s" else "",
+        " hidden (exceeded anno.max.rows = ", cap, "); raise anno.max.rows ",
+        "or narrow the window to show them.")
   }
-  if (nrow(g_p)) g_p$ypos <- g_p$ypos - 0.5
-  if (nrow(g_m)) g_m$ypos <- -(g_m$ypos - 0.5)
-  g_pm <- rbind(g_p, g_m)
-  # The gene stack occupies a band [-h, h] of the [-1, 1] panel; the
-  # leftover [-1, -h] / [h, 1] margin is headroom for above / below labels.
+
+  # The gene stack occupies a band [-h, h] of the [-1, 1] panel; the leftover
+  # [-1, -h] / [h, 1] margin is headroom for above / below labels. To keep
+  # every row the same height *and* evenly spaced regardless of how the genes
+  # split between strands, treat all N = Lp + Lm rows as one evenly-spaced
+  # sequence across [-h, h]: minus lanes fill the lower positions, plus lanes
+  # the upper ones, with no extra gap straddling the centre. The outermost
+  # lane of each strand still lands on +/- h (so a lone gene stays at +/- h),
+  # and the strand separator floats wherever the two groups meet.
   h <- params$anno.stack.rel.height %||% 0.6
-  if (nrow(g_pm)) g_pm$ypos <- norm_fun(g_pm$ypos, -h, h)
+  Lp <- if (nrow(g_p)) max(g_p$lane) else 0L
+  Lm <- if (nrow(g_m)) max(g_m$lane) else 0L
+  N  <- Lp + Lm
+  if (N > 1L) {
+    step <- (2 * h) / (N - 1)
+    g_p$ypos <- -h + (Lm + g_p$lane - 1) * step
+    g_m$ypos <- -h + (Lm - g_m$lane) * step
+  } else {
+    # Single row: a lone plus gene sits at +h, a lone minus gene at -h.
+    step <- 2 * h
+    g_p$ypos <- rep( h, nrow(g_p))
+    g_m$ypos <- rep(-h, nrow(g_m))
+  }
+  g_p$nlane <- rep(Lp, nrow(g_p)); g_p$rowh <- rep(step, nrow(g_p))
+  g_m$nlane <- rep(Lm, nrow(g_m)); g_m$rowh <- rep(step, nrow(g_m))
+  g_pm <- rbind(g_p, g_m)
   e_df$ypos <- structure(g_pm$ypos, names = g_pm$gene_id)[e_df$group_name]
+  # Drop exons whose gene was hidden by the row cap (their ypos lookup is NA).
+  e_df <- e_df[!is.na(e_df$ypos), , drop = FALSE]
 
   # Build CDS data frame: for each gene's exons, intersect with that gene's
   # CDS to get the thick portions.
   cds_df_list <- lapply(seq_len(nrow(g_df)), function(i) {
     gid <- g_df$gene_id[i]
+    # Skip genes dropped by the row cap (absent from g_pm).
+    if (is.na(match(gid, g_pm$gene_id))) return(NULL)
     g_exons <- e_df[e_df$group_name == gid, , drop = FALSE]
     if (!nrow(g_exons)) return(NULL)
     cds <- cds_per_gene[[gid]]
@@ -142,21 +179,28 @@ build_anno <- function(data, ranges, params) {
   }
   # Direction chevrons along the whole-gene line. Each chevron is two
   # short geom_segment strokes forming a ">" (+ strand) or "<" (-).
-  # `anno.arrow.spacing` is in bp; NULL keeps the default look.
+  # Drawn by default; `anno.arrow.hide = TRUE` turns them off. Spacing is in
+  # bp: `anno.arrow.spacing = NULL` (the default) derives it from the track's
+  # x range via .auto_arrow_spacing(); a numeric value sets it explicitly.
   # Chevrons that fall inside an exon are classified as `exonic` so the
   # exonic batch can render in white *after* the CDS overlay (otherwise
   # the same-strand-color exon / CDS body hides them).
-  if (!is.null(params$anno.arrow.spacing) && nrow(g_pm)) {
-    chev <- .anno_chevrons(g_pm, params$anno.arrow.spacing, e_df)
+  if (!isTRUE(params$anno.arrow.hide) && nrow(g_pm)) {
+    spacing <- params$anno.arrow.spacing %||% .auto_arrow_spacing(ranges)
+    chev <- .anno_chevrons(g_pm, spacing, e_df)
   } else {
     chev <- NULL
   }
   asize <- params$anno.arrow.size %||% 0.4
   # Intronic chevrons: drawn now (over the thin gene line, under the
-  # CDS overlay) in strand colour.
+  # CDS overlay) in strand colour. Shrunk to the same vertical extent as the
+  # exonic chevrons below so the arrows match the gene-body height instead of
+  # towering over it (shrink the open end `y1` toward the convergence point
+  # `y2 = y0`; see the exonic block for why both ends are not scaled).
   if (!is.null(chev) && nrow(chev)) {
     intronic <- chev[!chev$exonic, , drop = FALSE]
     if (nrow(intronic)) {
+      intronic$y1 <- intronic$y2 + (intronic$y1 - intronic$y2) * 0.5
       p <- p +
         geom_segment(aes(x = .data$x1, y = .data$y1,
             xend = .data$x2, yend = .data$y2),
@@ -229,16 +273,29 @@ build_anno <- function(data, ranges, params) {
     y_ext <- 1                              # centre line to panel edge
     x_ext <- end(ranges) - start(ranges)
     off   <- params$anno.text.offset %||% 0
+    # Side (left / right) labels sit on the wide x axis, where the same offset
+    # fraction reads far larger than the vertical above / below gap. Scale the
+    # horizontal gap down so a single anno.text.offset default looks right for
+    # both axes.
+    off_x <- off * .SIDE_LABEL_OFFSET_SCALE
+    gap_frac <- 0.45  # share of a lane's gap an inner label may use
     add_labels <- function(p, df, place) {
       if (!nrow(df)) return(p)
       mid <- (df$start + df$end) / 2
+      # Above/below labels on an inner lane are clamped to a fraction of the
+      # gap up to the next line out, so they never overdraw the row above /
+      # below. The outermost lane (lane == nlane) keeps the full offset and
+      # draws into the [-1, -h] / [h, 1] headroom.
+      gap     <- df$rowh
+      is_outer <- df$lane == df$nlane
+      eff     <- ifelse(is_outer, off * y_ext, pmin(off * y_ext, gap_frac * gap))
       df$lx <- switch(place,
         above = mid, below = mid,
-        left  = df$start - off * x_ext,
-        right = df$end   + off * x_ext)
+        left  = df$start - off_x * x_ext,
+        right = df$end   + off_x * x_ext)
       df$ly <- switch(place,
-        above = df$ypos + off * y_ext,
-        below = df$ypos - off * y_ext,
+        above = df$ypos + eff,
+        below = df$ypos - eff,
         left  = df$ypos, right = df$ypos)
       def_vjust <- switch(place, above = 0, below = 1, left = 0.5, right = 0.5)
       def_hjust <- switch(place, above = 0.5, below = 0.5, left = 1, right = 0)
@@ -277,6 +334,26 @@ build_anno <- function(data, ranges, params) {
   p
 }
 
+# Pack intervals (rows of `df`, each with `$start` / `$end`) into the lowest
+# free lane. Genes are processed in genomic-start order; a lane is free for a
+# gene when the gene starts at least `buff` bp past that lane's current right
+# edge. Returns an integer lane per row (1 = innermost), in `df`'s original
+# row order. This is the standard interval-graph lane assignment, so
+# overlapping genes are guaranteed distinct lanes.
+.assign_lanes <- function(df, buff) {
+  n <- nrow(df)
+  if (!n) return(integer(0))
+  lane <- integer(n)
+  lane_end <- numeric(0)   # current right edge per open lane
+  for (i in order(df$start, df$end)) {
+    free <- which((df$start[i] - buff) >= lane_end)
+    k <- if (length(free)) free[1] else length(lane_end) + 1L
+    lane[i] <- k
+    lane_end[k] <- df$end[i]
+  }
+  lane
+}
+
 # Resolve the per-gene label text. `column = "gene_id"` (the default) uses
 # the gene id verbatim; any other value is looked up against the TxDb via
 # AnnotationDbi::mapIds() (keyed on GENEID, first value per gene). Genes
@@ -296,6 +373,15 @@ build_anno <- function(data, ranges, params) {
   mapped
 }
 
+# Default chevron spacing (bp) when `anno.arrow.spacing` is NULL: derived from
+# the visible window so the arrow cadence is roughly constant on screen
+# regardless of zoom. Targets about ARROWS_PER_WINDOW chevrons across the full
+# x range; a manual `anno.arrow.spacing` overrides this.
+.auto_arrow_spacing <- function(ranges) {
+  ARROWS_PER_WINDOW <- 50
+  (end(ranges) - start(ranges) + 1) / ARROWS_PER_WINDOW
+}
+
 # For each gene in `g_pm`, generate chevron tick positions every
 # `spacing` bp and emit two short segments per chevron. The result is a
 # long-format data.frame with one row per stroke:
@@ -312,10 +398,16 @@ build_anno <- function(data, ranges, params) {
     e   <- g_pm$end[i]
     str <- g_pm$strand[i]
     y0  <- g_pm$ypos[i]
-    if (e - s < spacing) next
-    centres <- seq(s + spacing / 2, e - spacing / 2, by = spacing)
-    if (!length(centres)) next
     hw <- spacing * 0.25  # horizontal half-width in bp
+    if (e - s < spacing) {
+      # Gene narrower than the spacing: still show its direction with one
+      # centred chevron, as long as a whole chevron fits (width = 2 * hw).
+      if (e - s < 2 * hw) next
+      centres <- (s + e) / 2
+    } else {
+      centres <- seq(s + spacing / 2, e - spacing / 2, by = spacing)
+    }
+    if (!length(centres)) next
     is_exonic <- .points_in_exons(centres, str, e_df)
     # ">" for + strand: two strokes meeting at the right point.
     # "<" for - strand: two strokes meeting at the left point.

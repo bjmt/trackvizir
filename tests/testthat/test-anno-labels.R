@@ -118,8 +118,10 @@ test_that("anno.stack.rel.height sets the gene band, off-panel labels draw", {
     sort(unique(round(unlist(lapply(segs,
       function(i) ggplot2::layer_data(p, i)$y)), 3)))
   }
-  p_def <- anno_panel(make_anno_txdb())
-  p_05  <- anno_panel(make_anno_txdb(), anno.stack.rel.height = 0.5)
+  # Hide the direction chevrons so only the gene-line segments are measured.
+  p_def <- anno_panel(make_anno_txdb(), anno.arrow.hide = TRUE)
+  p_05  <- anno_panel(make_anno_txdb(), anno.arrow.hide = TRUE,
+    anno.stack.rel.height = 0.5)
   expect_equal(gene_seg_ys(p_def), c(-0.6, 0.6))
   expect_equal(gene_seg_ys(p_05),  c(-0.5, 0.5))
   # off-panel drawing is enabled so nudged labels are not clipped
@@ -136,8 +138,10 @@ test_that("anno.text.offset shifts left/right labels in x", {
   p <- anno_panel(make_anno_txdb(),
     anno.text.position = "right", anno.text.offset = 0.05)
   d <- ggplot2::layer_data(p, text_layers(p)[[1]])
-  # gene ends 4000 / 9000, pushed right by 0.05 * window width (9999)
-  expect_equal(unname(sort(d$x)), c(4000, 9000) + 0.05 * 9999)
+  # gene ends 4000 / 9000, pushed right by offset * window width, scaled by
+  # the side-label factor so left/right gaps read like the above/below ones.
+  scl <- trackvizir:::.SIDE_LABEL_OFFSET_SCALE
+  expect_equal(unname(sort(d$x)), c(4000, 9000) + 0.05 * scl * 9999)
 })
 
 test_that("anno.text.column selects the label source", {

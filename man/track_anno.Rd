@@ -20,10 +20,16 @@ A \code{trackvizir.trackData} object.
 \description{
 Draw a gene / exon model track from a \link[GenomicFeatures:TxDb-class]{GenomicFeatures::TxDb} object.
 Plus- and minus-strand genes are stacked above and below the centre line
-respectively. CDS regions are drawn at \code{anno.exon.size}, UTRs and the
-connecting introns at the thinner \code{anno.gene.size}.
+respectively. Genes are sorted by genomic start and packed into the lowest
+free row, so overlapping genes never collide; \code{anno.max.rows} caps the
+stack in dense windows. CDS regions are drawn at \code{anno.exon.size}, UTRs and
+the connecting introns at the thinner \code{anno.gene.size}.
 }
 \details{
+Direction chevrons (\code{>} / \code{<}) are drawn along each gene line by default,
+spaced automatically from the track's x range; tune them with the
+\verb{anno.arrow.*} options or turn them off with \code{anno.arrow.hide = TRUE}.
+
 Each gene is labelled with its \code{gene_id} by default. Where the label sits
 is controlled by \code{anno.text.position} (strand-aware by default, so
 plus-strand names sit above their line and minus-strand names below), with

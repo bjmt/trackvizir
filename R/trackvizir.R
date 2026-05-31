@@ -15,7 +15,10 @@
 #'   `panel.rel.widths`, `panel.gap`, `equal.panel.widths`).
 #' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
 #' @param anno.buffer Numeric. Fraction of the plot range used as spacing
-#'   between adjacent annotated genes on the same row.
+#'   between adjacent annotated genes on the same row. Genes are sorted by
+#'   genomic start and packed into the lowest free row, so two genes share a
+#'   row only when they are at least this far apart; overlapping genes always
+#'   land on separate rows.
 #' @param anno.exon.size,anno.gene.size,anno.utr.size Numeric. Line widths
 #'   for [track_anno()] segments: `anno.gene.size` for introns (the
 #'   spanning gene line), `anno.utr.size` for UTRs (exonic but
@@ -27,6 +30,12 @@
 #'   between the gene band and the panel edge is headroom for `"above"` /
 #'   `"below"` labels. Default `0.6`; lower it for more label room, raise it
 #'   (towards `1`) to spread the genes across more of the panel.
+#' @param anno.max.rows Integer or `NULL`. Cap on the number of stacked rows
+#'   per strand. In a dense window the rows pack tighter while the gene lines
+#'   keep their (absolute) thickness, so beyond a point they crowd together;
+#'   set `anno.max.rows` to keep only the innermost rows and drop the overflow
+#'   genes, with a message reporting how many were hidden. Default `NULL` keeps
+#'   every row.
 #' @param anno.text.hide Logical. Gene-name labels are drawn by default; set
 #'   `TRUE` to hide them.
 #' @param anno.text.size,anno.text.colour,anno.text.fontface,anno.text.family
@@ -44,8 +53,10 @@
 #' @param anno.text.offset Numeric. Gap between the label and the gene. For
 #'   `"above"` / `"below"` (and the strand-aware default) it is a fraction
 #'   of the distance from the centre line to the panel edge; for `"left"` /
-#'   `"right"` it is a fraction of the window width. Default `0.06`, a small
-#'   gap; use `0` for a flush label, or a negative value to pull the label
+#'   `"right"` it is a fraction of the window width, scaled down internally so
+#'   the same value reads as a comparable gap on the much wider x axis.
+#'   Default `0.12`; use `0`
+#'   for a flush label, or a negative value to pull the label
 #'   back toward (or over) the gene. Labels nudged past the panel edge draw
 #'   into the margin
 #'   rather than being clipped, though a very large offset may overlap a
@@ -56,11 +67,17 @@
 #'   `"gene_id"` uses the gene identifier directly; any other value must be
 #'   one of the TxDb's columns (e.g. `"TXNAME"`). Genes with no value for
 #'   the column fall back to their `gene_id`.
+#' @param anno.arrow.hide Logical. Direction chevrons are drawn along each
+#'   gene line by default (`>` for plus-strand genes, `<` for minus); set
+#'   `TRUE` to hide them.
 #' @param anno.arrow.spacing,anno.arrow.size Direction-arrow controls
 #'   for [track_anno()]. `anno.arrow.spacing` is the spacing (in bp)
-#'   between chevrons drawn along each gene line; `NULL` (default)
-#'   disables. `anno.arrow.size` sets the line width of each chevron
-#'   stroke.
+#'   between chevrons drawn along each gene line. `NULL` (the default) picks
+#'   the spacing automatically from the track's x range, so the arrow cadence
+#'   stays roughly constant on screen as you zoom; pass a number to set the
+#'   bp spacing explicitly. A gene narrower than one spacing still gets a
+#'   single centred chevron when it can fit one. `anno.arrow.size` sets the
+#'   line width of each chevron stroke.
 #' @param aspect.ratio Numeric or `NULL`. Optional fixed aspect ratio per track.
 #' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
 #'   exclusive; if neither is set, raw scored ranges are used as-is.
@@ -188,6 +205,7 @@ trackvizir <- function(ranges = NULL,
   anno.gene.size = 0.4,
   anno.utr.size = NULL,
   anno.stack.rel.height = 0.6,
+  anno.max.rows = NULL,
   anno.text.hide = FALSE,
   anno.text.size = 2,
   anno.text.colour = "black",
@@ -196,8 +214,9 @@ trackvizir <- function(ranges = NULL,
   anno.text.position = "strand",
   anno.text.vjust = NULL,
   anno.text.hjust = NULL,
-  anno.text.offset = 0.06,
+  anno.text.offset = 0.12,
   anno.text.column = "gene_id",
+  anno.arrow.hide = FALSE,
   anno.arrow.spacing = NULL,
   anno.arrow.size = 0.4,
   aspect.ratio = NULL,
@@ -333,12 +352,14 @@ PARAM_VALIDATORS <- function() list(
   track.name.inside  = .v_logical_scalar(),
   track.name.rel.y   = .v_numeric_scalar(),
   anno.stack.rel.height = .v_numeric_range(0, 1),
+  anno.max.rows      = .v_positive_int_or_null(),
   anno.text.hide     = .v_logical_scalar(),
   anno.text.position = .v_choices(c("strand", "above", "below", "left", "right")),
   anno.text.vjust    = .v_numeric_scalar_or_null(),
   anno.text.hjust    = .v_numeric_scalar_or_null(),
   anno.text.offset   = .v_numeric_scalar(),
   anno.text.column   = .v_string_or_null(),
+  anno.arrow.hide    = .v_logical_scalar(),
   anno.arrow.spacing = .v_positive_scalar_or_null(),
   anno.arrow.size    = .v_positive_numeric(),
   loop.anchor        = .v_choices(c("bottom", "top")),
