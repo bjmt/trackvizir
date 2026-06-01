@@ -135,7 +135,9 @@ build_plot <- function(x) {
   side <- .build_side_column(x$Tracks, built, x$Params)
   list(Plots = trackPlots, Heights = h, Track.names = trackNames,
     Track.ranges = trackRanges, Ranges = x$Ranges, Params = x$Params,
-    Highlights = NULL, Side = side)
+    Highlights = NULL,
+    Side = if (is.null(side)) NULL else side$cells,
+    Side.footer = if (is.null(side)) NULL else side$footer)
 }
 
 # Pull the per-track effective ranges before we loop. Mirrors the same

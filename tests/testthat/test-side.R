@@ -90,6 +90,12 @@ test_that("non-signal tracks without side.data stay blank", {
   expect_equal(geom_of(s[[3]]), "GeomViolin")
 })
 
+# TRUE when a cell still renders its x-axis text (i.e. did not hide it).
+.cell_shows_x_axis <- function(cell) {
+  if (is.null(cell)) return(FALSE)
+  !inherits(cell$theme$axis.text.x, "element_blank")
+}
+
 xr_of <- function(cell) ggplot2::ggplot_build(cell)$layout$panel_params[[1]]$x.range
 yr_of <- function(cell) ggplot2::ggplot_build(cell)$layout$panel_params[[1]]$y.range
 
@@ -116,6 +122,18 @@ test_that("side.scale = 'own' lets each cell scale to its own values", {
     side.flip = TRUE, side.scale = "own") +
     track_line(side_gr(0)) + track_area(side_gr(6)))
   expect_false(isTRUE(all.equal(yr_of(s[[1]]), yr_of(s[[2]]))))
+})
+
+test_that("horizontal side columns get a shared-axis footer, flipped ones do not", {
+  horiz <- build_tracks(trackvizir("chr1:1-10000", side.plot = "violin") +
+    track_line(side_gr(0)) + track_area(side_gr(5)))
+  expect_s3_class(horiz$Side.footer, "ggplot")        # axis lives in the footer
+  expect_false(any(vapply(horiz$Side, function(c)
+    isTRUE(.cell_shows_x_axis(c)), logical(1))))       # cells keep full panels
+
+  vert <- build_tracks(trackvizir("chr1:1-10000", side.plot = "violin",
+    side.flip = TRUE) + track_line(side_gr(0)))
+  expect_null(vert$Side.footer)
 })
 
 test_that("an invalid side.plot or side.scale is rejected", {

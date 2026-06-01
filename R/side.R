@@ -29,17 +29,16 @@
   if (!length(eligible)) return(NULL)
 
   shared <- range(unlist(values[eligible]), finite = TRUE)
-  bottom <- max(eligible)
   cells <- vector("list", n)
   for (i in eligible) {
     params <- built[[i]]$params
     flip  <- isTRUE(params$side.flip)
     scale <- params$side.scale %||% "shared"
     if (!flip) {
-      # Horizontal cells always share one pooled axis, drawn once at the
-      # bottom-most cell. side.scale only varies the flipped (vertical) layout.
-      limits <- shared; exact <- FALSE
-      show_axis <- identical(i, bottom)
+      # Every horizontal cell keeps a full-height panel (no axis) so it stays
+      # vertically centred with its track; the shared axis goes in a footer
+      # row below the column (see .side_footer / plot_tracks).
+      limits <- shared; exact <- FALSE; show_axis <- FALSE
     } else {
       limits <- switch(scale, own = NULL, track = .track_yrange(built[[i]]),
         shared)
@@ -50,7 +49,26 @@
     cells[[i]] <- build_side_cell(values[[i]], types[i], limits, params,
       flip = flip, exact = exact, show_axis = show_axis)
   }
-  cells
+  # Horizontal layout: one shared value axis as a footer strip at the bottom.
+  footer <- if (!isTRUE(global.params$side.flip))
+    .side_footer(shared, global.params) else NULL
+  list(cells = cells, footer = footer)
+}
+
+# A thin axis-only strip carrying the shared horizontal value axis, drawn below
+# the side column so the cells above keep full-height (centred) panels.
+.side_footer <- function(xlim, params) {
+  ggplot(data.frame(x = xlim, y = 0)) +
+    scale_x_continuous(name = NULL, limits = xlim, oob = scales::oob_keep,
+      expand = expansion(params$x.scale.expansion)) +
+    scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
+    ylab(NULL) +
+    theme_bw() +
+    theme(panel.grid = element_blank(), panel.border = element_blank(),
+      panel.background = element_blank(),
+      axis.title = element_blank(),
+      axis.text.y = element_blank(), axis.ticks.y = element_blank()) +
+    if (isTRUE(params$compact)) theme(plot.margin = margin()) else theme()
 }
 
 # Resolve the values for one track's side cell. `side.data` (a numeric vector
