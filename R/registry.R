@@ -39,9 +39,10 @@ TRACK_BUILDERS <- list(
 # Track types that skip the standard GRanges data check in prep_track().
 # - coords, scalebar: take no data
 # - anno: takes a TxDb, not a GRanges
+# - hic: takes a GInteractions, not a GRanges (validated in build_hic)
 # - vspace: handled separately
 TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
-  "logo", "seq", "overlay", "zoom", "sideaxis",
+  "logo", "seq", "overlay", "zoom", "sideaxis", "hic",
   # Distribution tracks take a GRangesList, not a GRanges - validated
   # inside their constructors.
   "boxplot", "violin", "quantile",

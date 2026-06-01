@@ -121,6 +121,21 @@
 #'   global shading.
 #' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
 #'   a single value per bin.
+#' @param hic.colour.low,hic.colour.high Endpoint colours for a two-colour
+#'   [track_hic()] fill. Both default to `NULL`, in which case the track uses
+#'   a viridis scale; set either one to switch to a `low`-to-`high` gradient
+#'   instead. Ignored when `colour.lut` is supplied.
+#' @param hic.limits Numeric length-2 vector or `NULL`. Limits for the
+#'   [track_hic()] colour scale; defaults to the (possibly transformed) data
+#'   range.
+#' @param hic.trans One of `"log10"`, `"log2"`, `"log"`, or `NULL`. Optional
+#'   transform applied to [track_hic()] contact values before they are mapped
+#'   to colour. Hi-C counts are heavy-tailed, so a log scale is often clearer.
+#' @param hic.trans.pseudo Numeric >= 0. Pseudocount added before `hic.trans`
+#'   so zero contacts survive the log.
+#' @param hic.max.dist Numeric > 0 or `NULL`. Cap on the genomic distance
+#'   between anchors (the triangle height); contacts farther apart than this
+#'   are dropped. `NULL` keeps every contact in the window.
 #' @param loop.anchor One of `"bottom"` or `"top"`. Which edge of the
 #'   [track_loop()] panel each arc springs from.
 #' @param loop.colour,loop.size,loop.alpha,loop.linetype Default arc
@@ -279,6 +294,12 @@ trackvizir <- function(ranges = NULL,
   highlight.alpha = 0.3,
   highlight.colour = "khaki",
   highlight.hide = FALSE,
+  hic.colour.low = NULL,
+  hic.colour.high = NULL,
+  hic.limits = NULL,
+  hic.trans = NULL,
+  hic.trans.pseudo = 1,
+  hic.max.dist = NULL,
   ignore.strand = FALSE,
   loop.anchor = "bottom",
   loop.colour = "grey30",
@@ -428,6 +449,10 @@ PARAM_VALIDATORS <- function() list(
   anno.arrow.hide    = .v_logical_scalar(),
   anno.arrow.spacing = .v_positive_scalar_or_null(),
   anno.arrow.size    = .v_positive_numeric(),
+  hic.limits         = .v_length2_numeric_or_null(),
+  hic.trans          = .v_choices(c("log10", "log2", "log")),
+  hic.trans.pseudo   = .v_nonneg_numeric(),
+  hic.max.dist       = .v_positive_scalar_or_null(),
   loop.anchor        = .v_choices(c("bottom", "top")),
   loop.size          = .v_positive_numeric(),
   loop.alpha         = .v_numeric_range(0, 1),
@@ -523,6 +548,11 @@ PARAM_VALIDATORS <- function() list(
 }
 .v_length2_charNA <- function() function(x) {
   if (length(x) != 2) "must be length 2"
+}
+.v_length2_numeric_or_null <- function() function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.numeric(x) || length(x) != 2 || anyNA(x))
+    "must be NULL or a length-2 numeric vector"
 }
 .v_function_or_null <- function() function(x) {
   if (!is.null(x) && !is.function(x))

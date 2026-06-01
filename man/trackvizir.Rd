@@ -47,6 +47,12 @@ trackvizir(
   highlight.alpha = 0.3,
   highlight.colour = "khaki",
   highlight.hide = FALSE,
+  hic.colour.low = NULL,
+  hic.colour.high = NULL,
+  hic.limits = NULL,
+  hic.trans = NULL,
+  hic.trans.pseudo = 1,
+  hic.max.dist = NULL,
   ignore.strand = FALSE,
   loop.anchor = "bottom",
   loop.colour = "grey30",
@@ -262,6 +268,26 @@ the per-track value replaces the global for that track only.}
 \code{highlight.ranges} layer. Useful as a per-track override (pass via
 \code{...} to any \verb{track_*()} constructor) to opt a single track out of the
 global shading.}
+
+\item{hic.colour.low, hic.colour.high}{Endpoint colours for a two-colour
+\code{\link[=track_hic]{track_hic()}} fill. Both default to \code{NULL}, in which case the track uses
+a viridis scale; set either one to switch to a \code{low}-to-\code{high} gradient
+instead. Ignored when \code{colour.lut} is supplied.}
+
+\item{hic.limits}{Numeric length-2 vector or \code{NULL}. Limits for the
+\code{\link[=track_hic]{track_hic()}} colour scale; defaults to the (possibly transformed) data
+range.}
+
+\item{hic.trans}{One of \code{"log10"}, \code{"log2"}, \code{"log"}, or \code{NULL}. Optional
+transform applied to \code{\link[=track_hic]{track_hic()}} contact values before they are mapped
+to colour. Hi-C counts are heavy-tailed, so a log scale is often clearer.}
+
+\item{hic.trans.pseudo}{Numeric >= 0. Pseudocount added before \code{hic.trans}
+so zero contacts survive the log.}
+
+\item{hic.max.dist}{Numeric > 0 or \code{NULL}. Cap on the genomic distance
+between anchors (the triangle height); contacts farther apart than this
+are dropped. \code{NULL} keeps every contact in the window.}
 
 \item{ignore.strand}{Logical. If \code{TRUE}, collapse \code{+}/\code{-}/\code{*} strands into
 a single value per bin.}

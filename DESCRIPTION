@@ -33,6 +33,7 @@ Imports:
     stats
 Suggests:
     Biostrings,
+    InteractionSet,
     knitr,
     png,
     rmarkdown,

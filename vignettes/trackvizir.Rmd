@@ -460,6 +460,40 @@ tg_loops <- trackvizir(window, y.axis.hide = TRUE) +
 plot_tracks(tg_loops, track.name.rel.width = 0.18)
 ```
 
+# Hi-C contact matrices
+
+`track_hic()` draws a Hi-C contact matrix as the familiar 45-degree triangle:
+each interaction becomes a diamond placed at the midpoint of its two anchors,
+with a height set by the genomic distance between them and a fill set by the
+contact value. The input is an `InteractionSet::GInteractions`, where each
+element pairs two anchor bins; the value comes from the `mcols()` column named
+by `score.col`. Counts are heavy-tailed, so `hic.trans = "log10"` is often the
+clearer scale, and `hic.max.dist` caps how tall the triangle climbs.
+
+This track needs the InteractionSet package, so the chunk below only runs when
+it is installed.
+
+```{r fig-hic, fig.width = 7, fig.height = 3, eval = requireNamespace("InteractionSet", quietly = TRUE)}
+library(InteractionSet)
+
+# Bin chr1 into 250-bp anchors, then keep the upper-triangle contacts whose
+# counts decay with distance (the usual Hi-C pattern).
+bins <- GRanges("chr1", IRanges(seq(1, 9751, by = 250), width = 250))
+GenomeInfoDb::seqlengths(bins) <- c(chr1 = 10000)
+gi_grid <- expand.grid(i = seq_along(bins), j = seq_along(bins))
+gi_grid <- gi_grid[gi_grid$i <= gi_grid$j & gi_grid$j - gi_grid$i <= 12, ]
+contacts <- GInteractions(bins[gi_grid$i], bins[gi_grid$j])
+set.seed(1)
+contacts$count <- rpois(length(contacts),
+  lambda = pmax(1, 40 - 3 * (gi_grid$j - gi_grid$i)))
+
+tg_hic <- trackvizir(window) +
+  track_coords(style = "ticks", rel.size = 0.5) +
+  track_hic(contacts, "Hi-C", score.col = "count",
+    hic.trans = "log10", rel.size = 2)
+plot_tracks(tg_hic, track.name.rel.width = 0.18)
+```
+
 # What each track does
 
 | Constructor          | Use                                              |
@@ -472,6 +506,7 @@ plot_tracks(tg_loops, track.name.rel.width = 0.18)
 | `track_lollipop()`   | Stick + dot at each bin                          |
 | `track_histo()`      | Single-strand histogram-style bars               |
 | `track_density()`    | Single-row coloured tile strip                   |
+| `track_hic()`        | Hi-C contact triangle from a `GInteractions`     |
 | `track_errorbar()`   | Vertical error bars (low/high columns)           |
 | `track_linerange()`  | Error bars without caps                          |
 | `track_pointrange()` | Point + range from low/mid/high columns          |
