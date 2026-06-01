@@ -243,6 +243,6 @@ bedgr <- read_bg("scores.bedGraph", ranges = window)
 ## Status
 
 `trackvizir` is still under active development, so a few things are not in
-place yet. `track_pileup()` and `track_sashimi()` are reserved placeholders for
-now, and currently just stop with a "not yet implemented" message.
-Contributions are very welcome if either of these would be useful to you.
+place yet. `track_pileup()` is a reserved placeholder for now, and currently
+just stops with a "not yet implemented" message. Contributions are very welcome
+if it would be useful to you.

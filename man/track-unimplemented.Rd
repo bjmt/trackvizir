@@ -3,12 +3,9 @@
 \name{track-unimplemented}
 \alias{track-unimplemented}
 \alias{track_pileup}
-\alias{track_sashimi}
 \title{Placeholder for an unimplemented track type}
 \usage{
 track_pileup(data, track.name = NULL, ...)
-
-track_sashimi(data, track.name = NULL, ...)
 }
 \arguments{
 \item{data, track.name, ...}{Ignored.}

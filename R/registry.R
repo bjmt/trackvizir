@@ -25,7 +25,6 @@ TRACK_BUILDERS <- list(
   pointrange = function(...) build_pointrange(...),
   quantile   = function(...) build_quantile(...),
   scalebar   = function(...) build_scalebar(...),
-  sashimi    = function(...) build_sashimi(...),
   seq        = function(...) build_seq(...),
   smooth     = function(...) build_smooth(...),
   text       = function(...) build_text(...),
