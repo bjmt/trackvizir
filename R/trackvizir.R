@@ -192,6 +192,14 @@
 #'   once at the bottom. Set it globally and override per track (e.g.
 #'   `side.plot = "none"` on a single track to blank its cell). Tracks with no
 #'   signal (annotation, structural) are blank unless given `side.data`.
+#' @param side.flip Logical. Orient the side cells horizontally (`FALSE`, the
+#'   default: value runs left-to-right, one axis at the bottom) or vertically
+#'   (`TRUE`: value runs up-down, axis on the right).
+#' @param side.scale The value axis shared by the side cells. `"shared"` (the
+#'   default) pools one range across all cells so they are comparable;
+#'   `"track"` matches each cell to its own track's y-axis (best with
+#'   `side.flip = TRUE`, where the cell then reads as a marginal distribution
+#'   lined up with the track's signal); `"own"` lets each cell auto-scale.
 #' @param side.data Optional per-track values for the side cell: a numeric
 #'   vector, or a GRanges (binned like a signal track). When supplied it
 #'   replaces the derived signal and gives the track a side cell whatever its
@@ -326,6 +334,8 @@ trackvizir <- function(ranges = NULL,
   zoom.fill = NA,
   zoom.fill.alpha = 0.15,
   side.plot = "none",
+  side.flip = FALSE,
+  side.scale = "shared",
   side.data = NULL,
   side.fill = NULL,
   side.colour = "grey30",
@@ -394,6 +404,8 @@ PARAM_VALIDATORS <- function() list(
   zoom.line.type  = .v_string_or_null(),
   zoom.fill.alpha = .v_numeric_range(0, 1),
   side.plot       = .v_choices(c("none", "violin", "boxplot", "histogram")),
+  side.flip       = .v_logical_scalar(),
+  side.scale      = .v_choices(c("shared", "track", "own")),
   side.data       = .v_side_data(),
   side.bins       = .v_positive_int_or_null(),
   side.mean       = .v_logical_scalar(),

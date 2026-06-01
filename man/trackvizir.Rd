@@ -103,6 +103,8 @@ trackvizir(
   zoom.fill = NA,
   zoom.fill.alpha = 0.15,
   side.plot = "none",
+  side.flip = FALSE,
+  side.scale = "shared",
   side.data = NULL,
   side.fill = NULL,
   side.colour = "grey30",
@@ -357,6 +359,16 @@ track's binned signal, aligned to its row and sharing one value axis drawn
 once at the bottom. Set it globally and override per track (e.g.
 \code{side.plot = "none"} on a single track to blank its cell). Tracks with no
 signal (annotation, structural) are blank unless given \code{side.data}.}
+
+\item{side.flip}{Logical. Orient the side cells horizontally (\code{FALSE}, the
+default: value runs left-to-right, one axis at the bottom) or vertically
+(\code{TRUE}: value runs up-down, axis on the right).}
+
+\item{side.scale}{The value axis shared by the side cells. \code{"shared"} (the
+default) pools one range across all cells so they are comparable;
+\code{"track"} matches each cell to its own track's y-axis (best with
+\code{side.flip = TRUE}, where the cell then reads as a marginal distribution
+lined up with the track's signal); \code{"own"} lets each cell auto-scale.}
 
 \item{side.data}{Optional per-track values for the side cell: a numeric
 vector, or a GRanges (binned like a signal track). When supplied it

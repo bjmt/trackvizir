@@ -1,9 +1,12 @@
 # Build the optional per-track summary column drawn to the right of the
-# tracks. Each eligible track gets a horizontal distribution (violin, boxplot,
-# or histogram) of its binned signal (or of user-supplied `side.data`), aligned
-# to its row and sharing one value axis. Tracks with no signal and no
-# `side.data` get a NULL cell. Returns a per-track list of ggplots / NULLs, or
-# NULL when no track has a side cell.
+# tracks. Each eligible track gets a distribution (violin, boxplot, or
+# histogram) of its binned signal (or of user-supplied `side.data`), aligned to
+# its row. `side.flip` orients it horizontally (value on x, the default) or
+# vertically (value on y); `side.scale` sets the value axis: "shared" (one
+# pooled range across all cells), "track" (each cell matches its own track's
+# y-axis, so it reads as a marginal distribution), or "own" (each cell
+# auto-scales). Tracks with no signal and no `side.data` get a NULL cell.
+# Returns a per-track list of ggplots / NULLs, or NULL when no track has a cell.
 .build_side_column <- function(tracks, built, global.params) {
   n <- length(tracks)
   types  <- character(n)
@@ -25,12 +28,25 @@
   eligible <- which(nzchar(types))
   if (!length(eligible)) return(NULL)
 
-  xlim <- range(unlist(values[eligible]), finite = TRUE)
+  shared <- range(unlist(values[eligible]), finite = TRUE)
   bottom <- max(eligible)
   cells <- vector("list", n)
-  for (i in eligible)
-    cells[[i]] <- build_side_cell(values[[i]], types[i], xlim,
-      built[[i]]$params, show_axis = identical(i, bottom))
+  for (i in eligible) {
+    params <- built[[i]]$params
+    flip  <- isTRUE(params$side.flip)
+    scale <- params$side.scale %||% "shared"
+    limits <- switch(scale,
+      own   = NULL,
+      track = .track_yrange(built[[i]]),
+      shared)
+    # Axis: "track" mirrors the track's own axis so hide it; a horizontal
+    # shared axis is drawn once at the bottom; otherwise show it per cell.
+    show_axis <- if (identical(scale, "track")) FALSE
+      else if (!flip && identical(scale, "shared")) identical(i, bottom)
+      else TRUE
+    cells[[i]] <- build_side_cell(values[[i]], types[i], limits, params,
+      flip = flip, exact = identical(scale, "track"), show_axis = show_axis)
+  }
   cells
 }
 
@@ -57,39 +73,71 @@
   unlist(ys)
 }
 
-# Build one side cell: a horizontal distribution of `values` on a shared value
-# (x) axis. The value axis is hidden unless `show_axis` (the bottom-most cell).
-build_side_cell <- function(values, type, xlim, params, show_axis) {
+# The rendered y-range of a built track panel, used by the "track" scale so a
+# vertical side cell lines up with its track's signal axis.
+.track_yrange <- function(built_i) {
+  panel <- if (length(built_i$plots)) built_i$plots[[1]] else NULL
+  if (is.null(panel) || !inherits(panel, "ggplot")) return(NULL)
+  tryCatch(ggplot2::ggplot_build(panel)$layout$panel_params[[1]]$y.range,
+    error = function(e) NULL)
+}
+
+# Build one side cell. The value runs along x (`flip = FALSE`) or y
+# (`flip = TRUE`); `limits` fixes the value range (NULL = auto); `exact` drops
+# axis expansion so a "track"-scaled cell aligns precisely; `show_axis` keeps
+# the value axis (otherwise hidden).
+build_side_cell <- function(values, type, limits, params, flip, exact, show_axis) {
   fill   <- params$side.fill %||% params$colour.pos
   alpha  <- params$side.alpha %||% params$alpha
   colour <- params$side.colour %||% "grey30"
 
   if (identical(type, "histogram")) {
+    hist_aes <- if (flip) aes(y = .data$val) else aes(x = .data$val)
     p <- ggplot(data.frame(val = values)) +
-      ggplot2::geom_histogram(aes(x = .data$val), bins = params$side.bins %||% 30,
+      ggplot2::geom_histogram(hist_aes, bins = params$side.bins %||% 30,
         fill = fill, colour = colour, alpha = alpha, na.rm = TRUE)
   } else {
     df <- data.frame(val = values, grp = "")
-    gargs <- list(aes(y = .data$grp, x = .data$val), orientation = "y",
+    gargs <- list(
+      if (flip) aes(x = .data$grp, y = .data$val)
+        else aes(y = .data$grp, x = .data$val),
+      orientation = if (flip) "x" else "y",
       fill = fill, colour = colour, alpha = alpha, na.rm = TRUE)
     if (!is.null(params$side.width)) gargs$width <- params$side.width
     geom <- do.call(if (identical(type, "boxplot")) geom_boxplot else geom_violin,
       gargs)
     p <- ggplot(df) + geom
-    if (isTRUE(params$side.mean))
-      p <- p + annotate("point", x = mean(values, na.rm = TRUE), y = "",
-        colour = colour, size = 1)
+    if (isTRUE(params$side.mean)) {
+      m <- mean(values, na.rm = TRUE)
+      p <- p + if (flip) annotate("point", x = "", y = m, colour = colour, size = 1)
+        else annotate("point", x = m, y = "", colour = colour, size = 1)
+    }
   }
 
-  p <- p +
-    scale_x_continuous(name = NULL, limits = xlim, oob = scales::oob_keep,
-      expand = expansion(params$x.scale.expansion)) +
-    ylab(NULL) +
-    theme_bw() +
+  expand <- if (isTRUE(exact)) c(0, 0) else expansion(params$x.scale.expansion)
+  vargs <- list(name = NULL, oob = scales::oob_keep, expand = expand)
+  if (!is.null(limits)) vargs$limits <- limits
+  if (flip) {
+    vargs$position <- "right"                  # value axis on the right edge
+    p <- p + do.call(scale_y_continuous, vargs)
+  } else {
+    p <- p + do.call(scale_x_continuous, vargs)
+  }
+
+  # Hide the category (non-value) axis always; hide the value axis unless asked.
+  blank_cat <- if (flip)
+    theme(axis.title.x = element_blank(), axis.text.x = element_blank(),
+      axis.ticks.x = element_blank())
+  else
     theme(axis.title.y = element_blank(), axis.text.y = element_blank(),
-      axis.ticks.y = element_blank(), panel.grid = element_blank())
-  if (!isTRUE(show_axis))
-    p <- p + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+      axis.ticks.y = element_blank())
+  p <- p + theme_bw() + theme(panel.grid = element_blank()) + blank_cat
+  if (!isTRUE(show_axis)) {
+    p <- p + if (flip)
+      theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+    else
+      theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+  }
   if (isTRUE(params$compact)) p <- p + theme(plot.margin = margin())
   if (!is.null(params$aspect.ratio)) p <- p + theme(aspect.ratio = params$aspect.ratio)
   p

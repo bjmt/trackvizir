@@ -90,8 +90,37 @@ test_that("non-signal tracks without side.data stay blank", {
   expect_equal(geom_of(s[[3]]), "GeomViolin")
 })
 
-test_that("an invalid side.plot is rejected", {
+xr_of <- function(cell) ggplot2::ggplot_build(cell)$layout$panel_params[[1]]$x.range
+yr_of <- function(cell) ggplot2::ggplot_build(cell)$layout$panel_params[[1]]$y.range
+
+test_that("side.flip puts the value on the vertical axis", {
+  s <- side_of(trackvizir("chr1:1-10000", side.plot = "violin",
+    side.flip = TRUE) + track_line(side_gr(0)))
+  # vertical: the value spread is on y, the narrow category band on x.
+  expect_gt(diff(yr_of(s[[1]])), diff(xr_of(s[[1]])))
+})
+
+test_that("side.scale = 'track' matches each cell to its track's y-axis", {
+  tp <- build_tracks(trackvizir("chr1:1-10000", side.plot = "violin",
+    side.flip = TRUE, side.scale = "track") +
+    track_line(side_gr(0)) + track_area(side_gr(6)))
+  track_yr <- function(i)
+    ggplot2::ggplot_build(tp$Plots[[i]][[1]])$layout$panel_params[[1]]$y.range
+  expect_equal(yr_of(tp$Side[[1]]), track_yr(1))
+  expect_equal(yr_of(tp$Side[[2]]), track_yr(2))
+  expect_false(isTRUE(all.equal(yr_of(tp$Side[[1]]), yr_of(tp$Side[[2]]))))
+})
+
+test_that("side.scale = 'own' lets each cell scale to its own values", {
+  s <- side_of(trackvizir("chr1:1-10000", side.plot = "violin",
+    side.flip = TRUE, side.scale = "own") +
+    track_line(side_gr(0)) + track_area(side_gr(6)))
+  expect_false(isTRUE(all.equal(yr_of(s[[1]]), yr_of(s[[2]]))))
+})
+
+test_that("an invalid side.plot or side.scale is rejected", {
   expect_error(trackvizir("chr1:1-10000", side.plot = "swarm"), "side.plot")
+  expect_error(trackvizir("chr1:1-10000", side.scale = "nope"), "side.scale")
 })
 
 test_that("plot_tracks composes a figure with a side column", {
