@@ -132,9 +132,10 @@ build_plot <- function(x) {
   trackPlots <- lapply(built, function(y) y$plots)
   trackRanges <- lapply(built, function(y) y$ranges)
   h <- vapply(built, function(y) y$params$rel.size, numeric(1))
+  side <- .build_side_column(x$Tracks, built, x$Params)
   list(Plots = trackPlots, Heights = h, Track.names = trackNames,
     Track.ranges = trackRanges, Ranges = x$Ranges, Params = x$Params,
-    Highlights = NULL)
+    Highlights = NULL, Side = side)
 }
 
 # Pull the per-track effective ranges before we loop. Mirrors the same

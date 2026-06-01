@@ -185,6 +185,22 @@
 #' @param zoom.fill,zoom.fill.alpha Optional shaded funnel between the two
 #'   [zoom_lines()] connectors. `zoom.fill = NA` (the default) draws lines
 #'   only; set a colour to fill the trapezoid, at opacity `zoom.fill.alpha`.
+#' @param side.plot Adds a per-track summary column to the right of the
+#'   tracks. One of `"none"` (the default, no column), `"violin"`, `"boxplot"`,
+#'   or `"histogram"`: each track's cell is a horizontal distribution of that
+#'   track's binned signal, aligned to its row and sharing one value axis drawn
+#'   once at the bottom. Set it globally and override per track (e.g.
+#'   `side.plot = "none"` on a single track to blank its cell). Tracks with no
+#'   signal (annotation, structural) are blank unless given `side.data`.
+#' @param side.data Optional per-track values for the side cell: a numeric
+#'   vector, or a GRanges (binned like a signal track). When supplied it
+#'   replaces the derived signal and gives the track a side cell whatever its
+#'   type, so a summary can sit beside an annotation track too.
+#' @param side.fill,side.colour,side.width,side.bins,side.mean,side.alpha
+#'   Styling for the side cells: fill colour (default `colour.pos`) and outline
+#'   `side.colour`; `side.width` for the violin/box width; `side.bins` for the
+#'   histogram; `side.mean` overlays a mean point on violins/boxplots; and
+#'   `side.alpha` the fill opacity (default the global `alpha`).
 #' @param motif.colour.scheme Optional named character vector mapping letters
 #'   to colours; used by [track_logo()] and [track_dynseq()] when no per-track
 #'   `colour.scheme` is supplied.
@@ -309,6 +325,14 @@ trackvizir <- function(ranges = NULL,
   zoom.line.type = "dashed",
   zoom.fill = NA,
   zoom.fill.alpha = 0.15,
+  side.plot = "none",
+  side.data = NULL,
+  side.fill = NULL,
+  side.colour = "grey30",
+  side.width = NULL,
+  side.bins = 30,
+  side.mean = TRUE,
+  side.alpha = NULL,
   motif.colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
@@ -369,6 +393,11 @@ PARAM_VALIDATORS <- function() list(
   zoom.line.size  = .v_positive_numeric(),
   zoom.line.type  = .v_string_or_null(),
   zoom.fill.alpha = .v_numeric_range(0, 1),
+  side.plot       = .v_choices(c("none", "violin", "boxplot", "histogram")),
+  side.data       = .v_side_data(),
+  side.bins       = .v_positive_int_or_null(),
+  side.mean       = .v_logical_scalar(),
+  side.alpha      = .v_numeric_range_or_null(0, 1),
   compact         = .v_logical_scalar(),
   y.axis.hide     = .v_logical_scalar(),
   rasterize       = .v_logical_scalar(),
@@ -427,6 +456,16 @@ PARAM_VALIDATORS <- function() list(
   if (is.null(x)) return(NULL)
   if (!is.numeric(x) || length(x) != 1 || is.na(x))
     "must be NULL or a single non-NA numeric"
+}
+.v_numeric_range_or_null <- function(lo, hi) function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < lo || x > hi)
+    paste0("must be NULL or a single numeric in [", lo, ", ", hi, "]")
+}
+.v_side_data <- function() function(x) {
+  if (is.null(x) || is(x, "GRanges")) return(NULL)
+  if (is.numeric(x) && length(x) >= 1) return(NULL)
+  "must be NULL, a numeric vector, or a GRanges"
 }
 .v_finite_numeric <- function() function(x) {
   if (!is.numeric(x) || length(x) != 1 || !is.finite(x))

@@ -44,6 +44,9 @@ get_textGrob_width <- function(x) {
 #' @param highlight.ontop Currently always `TRUE`. Highlights are rendered as
 #'   per-track rectangle layers spanning each panel's full height; with the
 #'   default `highlight.alpha < 1` the data is visible through them.
+#' @param side.rel.width Width of the per-track summary column (when
+#'   `side.plot` is set) relative to the plots. Only used when a side column is
+#'   present.
 #'
 #' @return A patchwork / ggplot object suitable for printing or saving.
 #'
@@ -54,7 +57,8 @@ get_textGrob_width <- function(x) {
 #'
 #' @export
 plot_tracks <- function(x, track.name.rel.width = "auto",
-  track.name.position = c("left", "right"), highlight.ontop = TRUE
+  track.name.position = c("left", "right"), highlight.ontop = TRUE,
+  side.rel.width = 0.15
 ) {
   track.name.position <- match.arg(track.name.position)
   if (is(x, "trackvizir.trackGroup")) {
@@ -86,12 +90,24 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
   plots_col <- patchwork::wrap_plots(rows, ncol = 1,
     heights = trackPlots$Heights)
 
-  combined <- if (track.name.position == "left")
-    names_col | plots_col
+  cols <- if (track.name.position == "left")
+    list(names_col, plots_col)
   else
-    plots_col | names_col
+    list(plots_col, names_col)
+  widths <- rel_widths
 
-  combined + patchwork::plot_layout(widths = rel_widths)
+  # Optional per-track summary column, always the rightmost column.
+  has_side <- !is.null(trackPlots$Side) &&
+    any(!vapply(trackPlots$Side, is.null, logical(1)))
+  if (has_side) {
+    side_col <- patchwork::wrap_plots(lapply(trackPlots$Side, .wrap_plot),
+      ncol = 1, heights = trackPlots$Heights)
+    cols <- c(cols, list(side_col))
+    widths <- c(widths, side.rel.width)
+  }
+
+  combined <- Reduce(function(a, b) a | b, cols)
+  combined + patchwork::plot_layout(widths = widths)
 }
 
 # Compose one track's panels into a horizontal row, interleaved with
@@ -202,6 +218,7 @@ dev_size_in1 <- function() {
 #' @export
 save_tracks <- function(x, filename, track.name.rel.width = "auto",
   track.name.position = c("left", "right"), highlight.ontop = TRUE,
+  side.rel.width = 0.15,
   base_height = 3, base_width = 9, base_asp = NULL, units = "in", ...
 ) {
   if (is.null(base_height) && is.null(base_width))
@@ -233,7 +250,8 @@ save_tracks <- function(x, filename, track.name.rel.width = "auto",
       }
       message("Using track.name.rel.width = ", track.name.rel.width)
     }
-    x <- plot_tracks(x, track.name.rel.width, track.name.position, highlight.ontop)
+    x <- plot_tracks(x, track.name.rel.width, track.name.position,
+      highlight.ontop, side.rel.width)
   } else if (!is(x, "ggplot") && !inherits(x, "patchwork")) {
     stop("Expected a trackvizir.trackGroup, trackvizir.trackGroupPlot, ggplot, or patchwork object",
       call. = FALSE)

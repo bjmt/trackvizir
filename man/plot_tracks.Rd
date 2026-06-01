@@ -8,7 +8,8 @@ plot_tracks(
   x,
   track.name.rel.width = "auto",
   track.name.position = c("left", "right"),
-  highlight.ontop = TRUE
+  highlight.ontop = TRUE,
+  side.rel.width = 0.15
 )
 }
 \arguments{
@@ -23,6 +24,10 @@ track names on.}
 \item{highlight.ontop}{Currently always \code{TRUE}. Highlights are rendered as
 per-track rectangle layers spanning each panel's full height; with the
 default \code{highlight.alpha < 1} the data is visible through them.}
+
+\item{side.rel.width}{Width of the per-track summary column (when
+\code{side.plot} is set) relative to the plots. Only used when a side column is
+present.}
 }
 \value{
 A patchwork / ggplot object suitable for printing or saving.

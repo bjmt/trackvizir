@@ -10,6 +10,7 @@ save_tracks(
   track.name.rel.width = "auto",
   track.name.position = c("left", "right"),
   highlight.ontop = TRUE,
+  side.rel.width = 0.15,
   base_height = 3,
   base_width = 9,
   base_asp = NULL,

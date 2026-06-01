@@ -102,6 +102,14 @@ trackvizir(
   zoom.line.type = "dashed",
   zoom.fill = NA,
   zoom.fill.alpha = 0.15,
+  side.plot = "none",
+  side.data = NULL,
+  side.fill = NULL,
+  side.colour = "grey30",
+  side.width = NULL,
+  side.bins = 30,
+  side.mean = TRUE,
+  side.alpha = NULL,
   motif.colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
@@ -341,6 +349,24 @@ type (default a thin grey dashed line).}
 \item{zoom.fill, zoom.fill.alpha}{Optional shaded funnel between the two
 \code{\link[=zoom_lines]{zoom_lines()}} connectors. \code{zoom.fill = NA} (the default) draws lines
 only; set a colour to fill the trapezoid, at opacity \code{zoom.fill.alpha}.}
+
+\item{side.plot}{Adds a per-track summary column to the right of the
+tracks. One of \code{"none"} (the default, no column), \code{"violin"}, \code{"boxplot"},
+or \code{"histogram"}: each track's cell is a horizontal distribution of that
+track's binned signal, aligned to its row and sharing one value axis drawn
+once at the bottom. Set it globally and override per track (e.g.
+\code{side.plot = "none"} on a single track to blank its cell). Tracks with no
+signal (annotation, structural) are blank unless given \code{side.data}.}
+
+\item{side.data}{Optional per-track values for the side cell: a numeric
+vector, or a GRanges (binned like a signal track). When supplied it
+replaces the derived signal and gives the track a side cell whatever its
+type, so a summary can sit beside an annotation track too.}
+
+\item{side.fill, side.colour, side.width, side.bins, side.mean, side.alpha}{Styling for the side cells: fill colour (default \code{colour.pos}) and outline
+\code{side.colour}; \code{side.width} for the violin/box width; \code{side.bins} for the
+histogram; \code{side.mean} overlays a mean point on violins/boxplots; and
+\code{side.alpha} the fill opacity (default the global \code{alpha}).}
 
 \item{motif.colour.scheme}{Optional named character vector mapping letters
 to colours; used by \code{\link[=track_logo]{track_logo()}} and \code{\link[=track_dynseq]{track_dynseq()}} when no per-track

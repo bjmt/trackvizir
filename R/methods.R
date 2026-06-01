@@ -192,6 +192,13 @@ print.trackvizir.trackGroupPlot <- function(x, ...) {
   } else if (length(x$Highlights)) {
     cat("<ggplot>\n")
   }
+  cat("$Side\n")
+  if (is.null(x$Side)) {
+    cat("NULL\n")
+  } else {
+    nside <- sum(!vapply(x$Side, is.null, logical(1)))
+    cat("<", nside, " cell(s)>\n", sep = "")
+  }
   cat("\nTo plot the tracks, run plot_tracks(thisobject).\n")
   cat("To save the tracks as an image, run save_tracks(thisobject).\n")
   invisible(x)
