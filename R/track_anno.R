@@ -1,17 +1,20 @@
 #' Gene annotation track
 #'
 #' Draw a gene / exon model track from a [GenomicFeatures::TxDb] object.
-#' Plus- and minus-strand genes are stacked above and below the centre line
-#' respectively. Genes are sorted by genomic start and packed into the lowest
-#' free row, so overlapping genes never collide; `anno.max.rows` caps the
-#' stack in dense windows. CDS regions are drawn at `anno.exon.size`, UTRs and
-#' the connecting introns at the thinner `anno.gene.size`.
+#' Plus- and minus-strand features are stacked above and below the centre line
+#' respectively. By default one row is drawn per gene; set `anno.by = "tx"` to
+#' draw one row per transcript instead, each with its own exon / intron
+#' structure. Features are sorted by genomic start and packed into the lowest
+#' free row, so overlapping ones never collide; `anno.max.rows` caps the stack
+#' in dense windows. CDS regions are drawn at `anno.exon.size`, UTRs and the
+#' connecting introns at the thinner `anno.gene.size`.
 #'
-#' Direction chevrons (`>` / `<`) are drawn along each gene line by default,
+#' Direction chevrons (`>` / `<`) are drawn along each feature line by default,
 #' spaced automatically from the track's x range; tune them with the
 #' `anno.arrow.*` options or turn them off with `anno.arrow.hide = TRUE`.
 #'
-#' Each gene is labelled with its `gene_id` by default. Where the label sits
+#' Each feature is labelled by default (the gene id, or the transcript name in
+#' `"tx"` mode). Where the label sits
 #' is controlled by `anno.text.position` (strand-aware by default, so
 #' plus-strand names sit above their line and minus-strand names below), with
 #' `anno.text.vjust` / `anno.text.hjust` for fine alignment and
@@ -37,37 +40,31 @@ build_anno <- function(data, ranges, params) {
   if (!is(data, "TxDb"))
     stop("[anno] Expected a TxDb object", call. = FALSE)
 
-  data_g <- subsetByOverlaps(GenomicFeatures::genes(data), ranges)
-  if (!length(data_g)) {
-    # No genes in range: render an empty placeholder panel matching the
-    # other tracks' x scale.
-    return(.empty_anno_panel(ranges, params))
-  }
-  data_e <- GenomicFeatures::exonsBy(data, "gene")[data_g$gene_id]
-  data_cds <- GenomicFeatures::cdsBy(data, "tx", use.names = FALSE)
-  # CDS is keyed by tx_id; collapse per gene via a gene<-tx map.
-  tx_by_gene <- GenomicFeatures::transcriptsBy(data, "gene")[data_g$gene_id]
-  cds_per_gene <- lapply(tx_by_gene, function(tx) {
-    ids <- as.character(tx$tx_id)
-    have <- ids[ids %in% names(data_cds)]
-    if (!length(have)) GRanges()
-    else unlist(GRangesList(data_cds[have]), use.names = FALSE)
-  })
-
   clip <- function(df) {
     df$start[df$start < start(ranges)] <- start(ranges)
     df$end[df$end > end(ranges)] <- end(ranges)
     df
   }
 
-  g_df <- clip(as.data.frame(data_g))
-  g_df$strand <- as.character(g_df$strand)
-  e_df <- clip(as.data.frame(data_e))
-  e_df$strand <- as.character(e_df$strand)
+  # Load the features to draw, one row each: whole genes (default) or
+  # individual transcripts when anno.by = "tx". Either way we get a feature
+  # data frame keyed by `feat_id`, its exons (grouped by `feat_id`) and a CDS
+  # GRanges per feature, so the stacking / drawing below is level-agnostic.
+  loaded <- .anno_load(data, ranges, params)
+  if (is.null(loaded)) {
+    # Nothing in range: render an empty placeholder panel matching the
+    # other tracks' x scale.
+    return(.empty_anno_panel(ranges, params))
+  }
+  cds_per_feat <- loaded$cds_per_feat
+  noun <- loaded$noun
+
+  g_df <- clip(loaded$fdf)
+  e_df <- clip(loaded$edf)
   e_df <- e_df[e_df$end >= start(ranges) & e_df$start <= end(ranges), ]
 
-  # Stacked y positions per strand. Genes are sorted by genomic start and
-  # packed into the lowest free lane, so overlapping genes never share a row
+  # Stacked y positions per strand. Features are sorted by genomic start and
+  # packed into the lowest free lane, so overlapping ones never share a row
   # (see .assign_lanes).
   buff <- (end(ranges) - start(ranges)) * params$anno.buffer
   g_p <- g_df[g_df$strand == "+", , drop = FALSE]
@@ -75,8 +72,8 @@ build_anno <- function(data, ranges, params) {
   g_p$lane <- .assign_lanes(g_p, buff)
   g_m$lane <- .assign_lanes(g_m, buff)
 
-  # Optional per-strand row cap: drop genes whose lane exceeds anno.max.rows so
-  # the visible rows stay readable in dense windows. NULL keeps every row.
+  # Optional per-strand row cap: drop features whose lane exceeds anno.max.rows
+  # so the visible rows stay readable in dense windows. NULL keeps every row.
   cap <- params$anno.max.rows
   if (!is.null(cap)) {
     n_before <- nrow(g_p) + nrow(g_m)
@@ -84,7 +81,7 @@ build_anno <- function(data, ranges, params) {
     g_m <- g_m[g_m$lane <= cap, , drop = FALSE]
     n_hidden <- n_before - (nrow(g_p) + nrow(g_m))
     if (n_hidden > 0)
-      message("[anno] ", n_hidden, " gene", if (n_hidden != 1) "s" else "",
+      message("[anno] ", n_hidden, " ", noun, if (n_hidden != 1) "s" else "",
         " hidden (exceeded anno.max.rows = ", cap, "); raise anno.max.rows ",
         "or narrow the window to show them.")
   }
@@ -114,19 +111,19 @@ build_anno <- function(data, ranges, params) {
   g_p$nlane <- rep(Lp, nrow(g_p)); g_p$rowh <- rep(step, nrow(g_p))
   g_m$nlane <- rep(Lm, nrow(g_m)); g_m$rowh <- rep(step, nrow(g_m))
   g_pm <- rbind(g_p, g_m)
-  e_df$ypos <- structure(g_pm$ypos, names = g_pm$gene_id)[e_df$group_name]
-  # Drop exons whose gene was hidden by the row cap (their ypos lookup is NA).
+  e_df$ypos <- structure(g_pm$ypos, names = g_pm$feat_id)[e_df$group_name]
+  # Drop exons whose feature was hidden by the row cap (ypos lookup is NA).
   e_df <- e_df[!is.na(e_df$ypos), , drop = FALSE]
 
-  # Build CDS data frame: for each gene's exons, intersect with that gene's
-  # CDS to get the thick portions.
+  # Build CDS data frame: for each feature's exons, intersect with that
+  # feature's CDS to get the thick portions.
   cds_df_list <- lapply(seq_len(nrow(g_df)), function(i) {
-    gid <- g_df$gene_id[i]
-    # Skip genes dropped by the row cap (absent from g_pm).
-    if (is.na(match(gid, g_pm$gene_id))) return(NULL)
-    g_exons <- e_df[e_df$group_name == gid, , drop = FALSE]
+    fid <- g_df$feat_id[i]
+    # Skip features dropped by the row cap (absent from g_pm).
+    if (is.na(match(fid, g_pm$feat_id))) return(NULL)
+    g_exons <- e_df[e_df$group_name == fid, , drop = FALSE]
     if (!nrow(g_exons)) return(NULL)
-    cds <- cds_per_gene[[gid]]
+    cds <- cds_per_feat[[fid]]
     if (!length(cds)) return(NULL)
     e_gr <- GRanges(g_exons$seqnames, IRanges(g_exons$start, g_exons$end),
       strand = g_exons$strand)
@@ -134,9 +131,8 @@ build_anno <- function(data, ranges, params) {
     if (!length(inter)) return(NULL)
     inter_df <- as.data.frame(inter)
     inter_df <- clip(inter_df)
-    inter_df$ypos <- g_df$ypos_lookup[gid]
     inter_df$strand <- as.character(g_df$strand[i])
-    inter_df$ypos <- g_pm$ypos[match(gid, g_pm$gene_id)]
+    inter_df$ypos <- g_pm$ypos[match(fid, g_pm$feat_id)]
     inter_df
   })
   cds_df <- do.call(rbind, cds_df_list[!vapply(cds_df_list, is.null, logical(1))])
@@ -268,8 +264,9 @@ build_anno <- function(data, ranges, params) {
   # gene (fraction of panel height for above/below, of window width for
   # left/right).
   if (!isTRUE(params$anno.text.hide) && nrow(g_pm)) {
-    g_pm$anno_label <- .anno_labels(data, g_pm$gene_id,
-      params$anno.text.column %||% "gene_id")
+    # Label text was resolved per feature in .anno_load (gene id / transcript
+    # name by default, or the requested anno.text.column).
+    g_pm$anno_label <- g_pm$feat_label
     y_ext <- 1                              # centre line to panel edge
     x_ext <- end(ranges) - start(ranges)
     off   <- params$anno.text.offset %||% 0
@@ -354,22 +351,76 @@ build_anno <- function(data, ranges, params) {
   lane
 }
 
-# Resolve the per-gene label text. `column = "gene_id"` (the default) uses
-# the gene id verbatim; any other value is looked up against the TxDb via
-# AnnotationDbi::mapIds() (keyed on GENEID, first value per gene). Genes
-# with no value for the column fall back to their gene_id.
-.anno_labels <- function(txdb, gene_ids, column) {
-  gene_ids <- as.character(gene_ids)
-  if (identical(column, "gene_id")) return(gene_ids)
+# Load the features to draw at the level set by `anno.by`: whole genes (the
+# default) or individual transcripts ("tx" / "transcript"). Returns a list
+# with a feature data frame `fdf` (one row per feature, carrying `feat_id` and
+# the resolved `feat_label`), an exon data frame `edf` (grouped by `feat_id`
+# via `group_name`), a `cds_per_feat` list of CDS GRanges keyed by `feat_id`,
+# and the `noun` ("gene" / "transcript") used in messages. Returns NULL when
+# nothing overlaps the window.
+.anno_load <- function(data, ranges, params) {
+  by <- params$anno.by %||% "gene"
+  if (identical(by, "transcript")) by <- "tx"
+  if (identical(by, "tx")) {
+    feats <- subsetByOverlaps(
+      GenomicFeatures::transcripts(data, columns = c("tx_id", "tx_name")),
+      ranges)
+    if (!length(feats)) return(NULL)
+    fid <- as.character(feats$tx_id)
+    natural <- as.character(feats$tx_name)
+    blank <- is.na(natural) | !nzchar(natural)
+    natural[blank] <- fid[blank]                  # nameless tx -> its id
+    label <- .anno_labels(data, fid, params$anno.text.column,
+      keytype = "TXID", id_column = "tx_name", natural = natural)
+    exons <- GenomicFeatures::exonsBy(data, "tx")[fid]
+    cds_all <- GenomicFeatures::cdsBy(data, "tx", use.names = FALSE)
+    cds_per_feat <- setNames(lapply(fid, function(id)
+      if (id %in% names(cds_all)) cds_all[[id]] else GRanges()), fid)
+    noun <- "transcript"
+  } else {
+    feats <- subsetByOverlaps(GenomicFeatures::genes(data), ranges)
+    if (!length(feats)) return(NULL)
+    fid <- as.character(feats$gene_id)
+    label <- .anno_labels(data, fid, params$anno.text.column,
+      keytype = "GENEID", id_column = "gene_id", natural = fid)
+    exons <- GenomicFeatures::exonsBy(data, "gene")[fid]
+    # CDS is keyed by tx_id; collapse per gene via a gene <- tx map.
+    cds_tx <- GenomicFeatures::cdsBy(data, "tx", use.names = FALSE)
+    tx_by_gene <- GenomicFeatures::transcriptsBy(data, "gene")[fid]
+    cds_per_feat <- lapply(tx_by_gene, function(tx) {
+      ids <- as.character(tx$tx_id)
+      have <- ids[ids %in% names(cds_tx)]
+      if (!length(have)) GRanges()
+      else unlist(GRangesList(cds_tx[have]), use.names = FALSE)
+    })
+    names(cds_per_feat) <- fid
+    noun <- "gene"
+  }
+  fdf <- as.data.frame(feats)
+  fdf$strand <- as.character(fdf$strand)
+  fdf$feat_id <- fid
+  fdf$feat_label <- label
+  edf <- as.data.frame(exons)
+  edf$strand <- as.character(edf$strand)
+  list(fdf = fdf, edf = edf, cds_per_feat = cds_per_feat, noun = noun)
+}
+
+# Resolve the per-feature label text. `column = NULL` (or the level's natural
+# id column) uses the `natural` label verbatim (gene id, or transcript name);
+# any other value is looked up against the TxDb via AnnotationDbi::mapIds()
+# under `keytype`. Features with no value for the column fall back to natural.
+.anno_labels <- function(txdb, ids, column, keytype, id_column, natural) {
+  ids <- as.character(ids)
+  if (is.null(column) || identical(column, id_column)) return(natural)
   mapped <- tryCatch(
-    suppressMessages(AnnotationDbi::mapIds(txdb, keys = gene_ids,
-      column = column, keytype = "GENEID", multiVals = "first")),
+    suppressMessages(AnnotationDbi::mapIds(txdb, keys = ids,
+      column = column, keytype = keytype, multiVals = "first")),
     error = function(e)
       stop("[anno] could not use anno.text.column '", column, "': ",
         conditionMessage(e), call. = FALSE))
-  mapped <- unname(mapped[gene_ids])
+  mapped <- unname(mapped[ids])
   fallback <- is.na(mapped) | !nzchar(mapped)
-  mapped[fallback] <- gene_ids[fallback]
+  mapped[fallback] <- natural[fallback]
   mapped
 }
 

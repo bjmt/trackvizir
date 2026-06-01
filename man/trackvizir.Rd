@@ -7,6 +7,7 @@
 trackvizir(
   ranges = NULL,
   alpha = 1,
+  anno.by = "gene",
   anno.buffer = 0.001,
   anno.exon.size = 5,
   anno.gene.size = 0.4,
@@ -22,7 +23,7 @@ trackvizir(
   anno.text.vjust = NULL,
   anno.text.hjust = NULL,
   anno.text.offset = 0.12,
-  anno.text.column = "gene_id",
+  anno.text.column = NULL,
   anno.arrow.hide = FALSE,
   anno.arrow.spacing = NULL,
   anno.arrow.size = 0.4,
@@ -118,6 +119,13 @@ When N > 1 each track expands to N horizontal panels (see
 
 \item{alpha}{Numeric in \verb{[0, 1]}. Default opacity for filled geoms.}
 
+\item{anno.by}{One of \code{"gene"} (the default) or \code{"tx"} (equivalently
+\code{"transcript"}). What \code{\link[=track_anno]{track_anno()}} draws one row per: collapsed genes,
+or individual transcripts. In \code{"tx"} mode each transcript gets its own
+row with its own exon / intron structure, so a multi-transcript gene
+spreads across several rows (use \code{anno.max.rows} to cap dense loci), and
+labels default to the transcript name rather than the gene id.}
+
 \item{anno.buffer}{Numeric. Fraction of the plot range used as spacing
 between adjacent annotated genes on the same row. Genes are sorted by
 genomic start and packed into the lowest free row, so two genes share a
@@ -173,11 +181,13 @@ rather than being clipped, though a very large offset may overlap a
 neighbouring track; \code{anno.stack.rel.height} controls how much headroom
 there is before that happens.}
 
-\item{anno.text.column}{Character. Which TxDb column supplies the label
-text, looked up per gene via \code{\link[AnnotationDbi:AnnotationDb-class]{AnnotationDbi::mapIds()}}. Default
-\code{"gene_id"} uses the gene identifier directly; any other value must be
-one of the TxDb's columns (e.g. \code{"TXNAME"}). Genes with no value for
-the column fall back to their \code{gene_id}.}
+\item{anno.text.column}{Character or \code{NULL}. Which TxDb column supplies the
+label text, looked up per feature via \code{\link[AnnotationDbi:AnnotationDb-class]{AnnotationDbi::mapIds()}}. \code{NULL}
+(the default) uses the natural label for the level: the gene id when
+\code{anno.by = "gene"}, or the transcript name when \code{anno.by = "tx"}. Any
+other value must be one of the TxDb's columns (e.g. \code{"TXNAME"}, or
+\code{"GENEID"} to show the gene on each transcript row); features with no
+value for the column fall back to the natural label.}
 
 \item{anno.arrow.hide}{Logical. Direction chevrons are drawn along each
 gene line by default (\code{>} for plus-strand genes, \code{<} for minus); set

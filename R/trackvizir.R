@@ -14,6 +14,12 @@
 #'   When N > 1 each track expands to N horizontal panels (see
 #'   `panel.rel.widths`, `panel.gap`, `equal.panel.widths`).
 #' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
+#' @param anno.by One of `"gene"` (the default) or `"tx"` (equivalently
+#'   `"transcript"`). What [track_anno()] draws one row per: collapsed genes,
+#'   or individual transcripts. In `"tx"` mode each transcript gets its own
+#'   row with its own exon / intron structure, so a multi-transcript gene
+#'   spreads across several rows (use `anno.max.rows` to cap dense loci), and
+#'   labels default to the transcript name rather than the gene id.
 #' @param anno.buffer Numeric. Fraction of the plot range used as spacing
 #'   between adjacent annotated genes on the same row. Genes are sorted by
 #'   genomic start and packed into the lowest free row, so two genes share a
@@ -62,11 +68,13 @@
 #'   rather than being clipped, though a very large offset may overlap a
 #'   neighbouring track; `anno.stack.rel.height` controls how much headroom
 #'   there is before that happens.
-#' @param anno.text.column Character. Which TxDb column supplies the label
-#'   text, looked up per gene via [AnnotationDbi::mapIds()]. Default
-#'   `"gene_id"` uses the gene identifier directly; any other value must be
-#'   one of the TxDb's columns (e.g. `"TXNAME"`). Genes with no value for
-#'   the column fall back to their `gene_id`.
+#' @param anno.text.column Character or `NULL`. Which TxDb column supplies the
+#'   label text, looked up per feature via [AnnotationDbi::mapIds()]. `NULL`
+#'   (the default) uses the natural label for the level: the gene id when
+#'   `anno.by = "gene"`, or the transcript name when `anno.by = "tx"`. Any
+#'   other value must be one of the TxDb's columns (e.g. `"TXNAME"`, or
+#'   `"GENEID"` to show the gene on each transcript row); features with no
+#'   value for the column fall back to the natural label.
 #' @param anno.arrow.hide Logical. Direction chevrons are drawn along each
 #'   gene line by default (`>` for plus-strand genes, `<` for minus); set
 #'   `TRUE` to hide them.
@@ -200,6 +208,7 @@
 #' @export
 trackvizir <- function(ranges = NULL,
   alpha = 1,
+  anno.by = "gene",
   anno.buffer = 0.001,
   anno.exon.size = 5,
   anno.gene.size = 0.4,
@@ -215,7 +224,7 @@ trackvizir <- function(ranges = NULL,
   anno.text.vjust = NULL,
   anno.text.hjust = NULL,
   anno.text.offset = 0.12,
-  anno.text.column = "gene_id",
+  anno.text.column = NULL,
   anno.arrow.hide = FALSE,
   anno.arrow.spacing = NULL,
   anno.arrow.size = 0.4,
@@ -329,6 +338,7 @@ DEFAULT_ARGS <- function() {
 # predicate(value) returns NULL if OK, or an error message string.
 PARAM_VALIDATORS <- function() list(
   alpha           = .v_numeric_range(0, 1),
+  anno.by         = .v_choices(c("gene", "tx", "transcript")),
   anno.buffer     = .v_numeric_scalar(),
   bin.size        = .v_positive_int_or_null(),
   nbins           = .v_positive_int_or_null(),
