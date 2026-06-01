@@ -179,6 +179,12 @@
 #'   panel auto-scale to its own data.
 #' @param zero.line,zero.line.colour,zero.line.size Control the y = 0
 #'   reference line drawn under the data.
+#' @param zoom.line.colour,zoom.line.size,zoom.line.type Style of the
+#'   connector lines drawn by [zoom_lines()]: colour, line width, and line
+#'   type (default a thin grey dashed line).
+#' @param zoom.fill,zoom.fill.alpha Optional shaded funnel between the two
+#'   [zoom_lines()] connectors. `zoom.fill = NA` (the default) draws lines
+#'   only; set a colour to fill the trapezoid, at opacity `zoom.fill.alpha`.
 #' @param motif.colour.scheme Optional named character vector mapping letters
 #'   to colours; used by [track_logo()] and [track_dynseq()] when no per-track
 #'   `colour.scheme` is supplied.
@@ -298,6 +304,11 @@ trackvizir <- function(ranges = NULL,
   zero.line = TRUE,
   zero.line.colour = "grey50",
   zero.line.size = 0.25,
+  zoom.line.colour = "grey30",
+  zoom.line.size = 0.3,
+  zoom.line.type = "dashed",
+  zoom.fill = NA,
+  zoom.fill.alpha = 0.15,
   motif.colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
@@ -355,6 +366,9 @@ PARAM_VALIDATORS <- function() list(
   ylims           = .v_ylims(),
   y.ticks.labels  = .v_length2_charNA(),
   zero.line       = .v_logical_scalar(),
+  zoom.line.size  = .v_positive_numeric(),
+  zoom.line.type  = .v_string_or_null(),
+  zoom.fill.alpha = .v_numeric_range(0, 1),
   compact         = .v_logical_scalar(),
   y.axis.hide     = .v_logical_scalar(),
   rasterize       = .v_logical_scalar(),

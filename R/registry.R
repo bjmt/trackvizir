@@ -31,7 +31,8 @@ TRACK_BUILDERS <- list(
   text       = function(...) build_text(...),
   violin     = function(...) build_violin(...),
   vline      = function(...) build_vline(...),
-  vspace     = function(...) build_vspace(...)
+  vspace     = function(...) build_vspace(...),
+  zoom       = function(...) build_zoom(...)
 )
 
 # Track types that skip the standard GRanges data check in prep_track().
@@ -39,7 +40,7 @@ TRACK_BUILDERS <- list(
 # - anno: takes a TxDb, not a GRanges
 # - vspace: handled separately
 TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
-  "logo", "seq", "overlay",
+  "logo", "seq", "overlay", "zoom",
   # Distribution tracks take a GRangesList, not a GRanges - validated
   # inside their constructors.
   "boxplot", "violin", "quantile",

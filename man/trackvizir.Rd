@@ -97,6 +97,11 @@ trackvizir(
   zero.line = TRUE,
   zero.line.colour = "grey50",
   zero.line.size = 0.25,
+  zoom.line.colour = "grey30",
+  zoom.line.size = 0.3,
+  zoom.line.type = "dashed",
+  zoom.fill = NA,
+  zoom.fill.alpha = 0.15,
   motif.colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
@@ -328,6 +333,14 @@ panel auto-scale to its own data.}
 
 \item{zero.line, zero.line.colour, zero.line.size}{Control the y = 0
 reference line drawn under the data.}
+
+\item{zoom.line.colour, zoom.line.size, zoom.line.type}{Style of the
+connector lines drawn by \code{\link[=zoom_lines]{zoom_lines()}}: colour, line width, and line
+type (default a thin grey dashed line).}
+
+\item{zoom.fill, zoom.fill.alpha}{Optional shaded funnel between the two
+\code{\link[=zoom_lines]{zoom_lines()}} connectors. \code{zoom.fill = NA} (the default) draws lines
+only; set a colour to fill the trapezoid, at opacity \code{zoom.fill.alpha}.}
 
 \item{motif.colour.scheme}{Optional named character vector mapping letters
 to colours; used by \code{\link[=track_logo]{track_logo()}} and \code{\link[=track_dynseq]{track_dynseq()}} when no per-track

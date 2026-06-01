@@ -82,6 +82,13 @@ build_plot <- function(x) {
   # N panels stacked horizontally at composition time.
   built <- lapply(seq_along(x$Tracks), function(i) {
     track <- x$Tracks[[i]]
+    # A zoom connector draws from its neighbours' ranges, so stash the nearest
+    # data-track range on each side into its params before building.
+    if (identical(track$Track.type, "zoom")) {
+      nb <- .zoom_neighbours(x$Tracks, i, x$Ranges)
+      track$Params$.zoom.above <- nb$above
+      track$Params$.zoom.below <- nb$below
+    }
     # Resolve per-track ranges: vspace and overlay use the global ranges
     # exactly; data tracks consult their own ranges first via get_ranges.
     track_ranges <- resolve_track_ranges(track, x$Ranges)
@@ -134,12 +141,30 @@ build_plot <- function(x) {
 # precedence build_track() applies internally for overlay / vspace /
 # regular tracks.
 resolve_track_ranges <- function(track, global.ranges) {
-  if (is(track, "trackvizir.vspace") || identical(track$Track.type, "overlay"))
+  if (is(track, "trackvizir.vspace") ||
+      track$Track.type %in% c("overlay", "zoom"))
     return(global.ranges)
   # get_ranges() also handles the "no global, no local, derive from data"
   # path. With NULL data (anno, coords, scalebar, seq, logo) it falls
   # through to the local/global precedence.
   get_ranges(track$Data, track$Ranges, global.ranges, FALSE)
+}
+
+# For a zoom connector at index `i`, find the nearest non-spacer track on each
+# side and return its resolved ranges. Spacers (vspace and other zoom
+# connectors) are skipped. Either side is NULL when there is no such neighbour.
+.zoom_neighbours <- function(tracks, i, global.ranges) {
+  is_spacer <- function(tk)
+    is(tk, "trackvizir.vspace") || identical(tk$Track.type, "zoom")
+  find <- function(idx_seq) {
+    for (k in idx_seq)
+      if (!is_spacer(tracks[[k]]))
+        return(resolve_track_ranges(tracks[[k]], global.ranges))
+    NULL
+  }
+  list(
+    above = if (i > 1L) find(rev(seq_len(i - 1L))) else NULL,
+    below = if (i < length(tracks)) find(seq.int(i + 1L, length(tracks))) else NULL)
 }
 
 .first_or_null <- function(r) {
@@ -192,7 +217,7 @@ build_track <- function(track, global.params, global.ranges,
     params$y.ticks.lines.hide <- TRUE
   }
   if (is(track, "trackvizir.vspace") ||
-      identical(track$Track.type, "overlay")) {
+      track$Track.type %in% c("overlay", "zoom")) {
     ranges <- global.ranges
   } else {
     ranges <- get_ranges(track$Data, track$Ranges, global.ranges,
