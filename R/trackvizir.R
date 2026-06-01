@@ -195,11 +195,12 @@
 #' @param side.flip Logical. Orient the side cells horizontally (`FALSE`, the
 #'   default: value runs left-to-right, one axis at the bottom) or vertically
 #'   (`TRUE`: value runs up-down, axis on the right).
-#' @param side.scale The value axis shared by the side cells. `"shared"` (the
-#'   default) pools one range across all cells so they are comparable;
-#'   `"track"` matches each cell to its own track's y-axis (best with
-#'   `side.flip = TRUE`, where the cell then reads as a marginal distribution
-#'   lined up with the track's signal); `"own"` lets each cell auto-scale.
+#' @param side.scale The value axis for the side cells when `side.flip = TRUE`
+#'   (vertical). `"shared"` (the default) pools one range across all cells so
+#'   they are comparable; `"track"` matches each cell to its own track's y-axis,
+#'   so the cell reads as a marginal distribution lined up with the track's
+#'   signal; `"own"` lets each cell auto-scale. Horizontal cells
+#'   (`side.flip = FALSE`) always share one axis drawn at the bottom.
 #' @param side.data Optional per-track values for the side cell: a numeric
 #'   vector, or a GRanges (binned like a signal track). When supplied it
 #'   replaces the derived signal and gives the track a side cell whatever its

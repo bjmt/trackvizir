@@ -40,6 +40,12 @@ build_anno <- function(data, ranges, params) {
   if (!is(data, "TxDb"))
     stop("[anno] Expected a TxDb object", call. = FALSE)
 
+  # Annotation panels carry no meaningful y scale, so never show a y axis (its
+  # placeholder breaks would otherwise render as stray "NA" ticks).
+  params$y.axis.line.hide <- TRUE
+  params$y.ticks.lines.hide <- TRUE
+  params$y.ticks.labels.outside.hide <- TRUE
+
   clip <- function(df) {
     df$start[df$start < start(ranges)] <- start(ranges)
     df$end[df$end > end(ranges)] <- end(ranges)

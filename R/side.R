@@ -35,17 +35,20 @@
     params <- built[[i]]$params
     flip  <- isTRUE(params$side.flip)
     scale <- params$side.scale %||% "shared"
-    limits <- switch(scale,
-      own   = NULL,
-      track = .track_yrange(built[[i]]),
-      shared)
-    # Axis: "track" mirrors the track's own axis so hide it; a horizontal
-    # shared axis is drawn once at the bottom; otherwise show it per cell.
-    show_axis <- if (identical(scale, "track")) FALSE
-      else if (!flip && identical(scale, "shared")) identical(i, bottom)
-      else TRUE
+    if (!flip) {
+      # Horizontal cells always share one pooled axis, drawn once at the
+      # bottom-most cell. side.scale only varies the flipped (vertical) layout.
+      limits <- shared; exact <- FALSE
+      show_axis <- identical(i, bottom)
+    } else {
+      limits <- switch(scale, own = NULL, track = .track_yrange(built[[i]]),
+        shared)
+      exact <- identical(scale, "track")
+      # "track" mirrors the track's own axis, so hide it; else show per cell.
+      show_axis <- !identical(scale, "track")
+    }
     cells[[i]] <- build_side_cell(values[[i]], types[i], limits, params,
-      flip = flip, exact = identical(scale, "track"), show_axis = show_axis)
+      flip = flip, exact = exact, show_axis = show_axis)
   }
   cells
 }
@@ -131,7 +134,9 @@ build_side_cell <- function(values, type, limits, params, flip, exact, show_axis
   else
     theme(axis.title.y = element_blank(), axis.text.y = element_blank(),
       axis.ticks.y = element_blank())
-  p <- p + theme_bw() + theme(panel.grid = element_blank()) + blank_cat
+  p <- p + theme_bw() +
+    theme(panel.grid = element_blank(), panel.border = element_blank()) +
+    blank_cat
   if (!isTRUE(show_axis)) {
     p <- p + if (flip)
       theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())

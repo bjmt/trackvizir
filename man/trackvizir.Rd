@@ -364,11 +364,12 @@ signal (annotation, structural) are blank unless given \code{side.data}.}
 default: value runs left-to-right, one axis at the bottom) or vertically
 (\code{TRUE}: value runs up-down, axis on the right).}
 
-\item{side.scale}{The value axis shared by the side cells. \code{"shared"} (the
-default) pools one range across all cells so they are comparable;
-\code{"track"} matches each cell to its own track's y-axis (best with
-\code{side.flip = TRUE}, where the cell then reads as a marginal distribution
-lined up with the track's signal); \code{"own"} lets each cell auto-scale.}
+\item{side.scale}{The value axis for the side cells when \code{side.flip = TRUE}
+(vertical). \code{"shared"} (the default) pools one range across all cells so
+they are comparable; \code{"track"} matches each cell to its own track's y-axis,
+so the cell reads as a marginal distribution lined up with the track's
+signal; \code{"own"} lets each cell auto-scale. Horizontal cells
+(\code{side.flip = FALSE}) always share one axis drawn at the bottom.}
 
 \item{side.data}{Optional per-track values for the side cell: a numeric
 vector, or a GRanges (binned like a signal track). When supplied it
