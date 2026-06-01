@@ -135,9 +135,7 @@ build_plot <- function(x) {
   side <- .build_side_column(x$Tracks, built, x$Params)
   list(Plots = trackPlots, Heights = h, Track.names = trackNames,
     Track.ranges = trackRanges, Ranges = x$Ranges, Params = x$Params,
-    Highlights = NULL,
-    Side = if (is.null(side)) NULL else side$cells,
-    Side.footer = if (is.null(side)) NULL else side$footer)
+    Highlights = NULL, Side = side)
 }
 
 # Pull the per-track effective ranges before we loop. Mirrors the same
@@ -145,7 +143,7 @@ build_plot <- function(x) {
 # regular tracks.
 resolve_track_ranges <- function(track, global.ranges) {
   if (is(track, "trackvizir.vspace") ||
-      track$Track.type %in% c("overlay", "zoom"))
+      track$Track.type %in% c("overlay", "zoom", "sideaxis"))
     return(global.ranges)
   # get_ranges() also handles the "no global, no local, derive from data"
   # path. With NULL data (anno, coords, scalebar, seq, logo) it falls
@@ -220,7 +218,7 @@ build_track <- function(track, global.params, global.ranges,
     params$y.ticks.lines.hide <- TRUE
   }
   if (is(track, "trackvizir.vspace") ||
-      track$Track.type %in% c("overlay", "zoom")) {
+      track$Track.type %in% c("overlay", "zoom", "sideaxis")) {
     ranges <- global.ranges
   } else {
     ranges <- get_ranges(track$Data, track$Ranges, global.ranges,

@@ -1,7 +1,3 @@
-# Height of the side column's shared-axis footer strip, relative to a default
-# (rel.size = 1) track row.
-.SIDE_FOOTER_HEIGHT <- 0.3
-
 widthDetailsWithGP <- function(grob) {
   if (!is.null(grob$gp)) {
     pushViewport(viewport(gp = grob$gp))
@@ -83,28 +79,16 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
     track.name.rel.width, trackPlots$Track.names, dev_width = dev_size_in1(),
     position = track.name.position)
 
+  names_col <- patchwork::wrap_plots(
+    lapply(trackPlots$Track.names, .wrap_name),
+    ncol = 1, heights = trackPlots$Heights)
+
   rows <- lapply(seq_along(trackPlots$Plots), function(i) {
     .compose_track_row(trackPlots$Plots[[i]], trackPlots$Track.ranges[[i]],
       params)
   })
-  name_cells <- lapply(trackPlots$Track.names, .wrap_name)
-
-  # Optional per-track summary column, always the rightmost column. A
-  # horizontal side column carries its shared value axis in a footer strip, so
-  # every column gains one extra short row to keep the panels aligned.
-  has_side <- !is.null(trackPlots$Side) &&
-    any(!vapply(trackPlots$Side, is.null, logical(1)))
-  heights <- trackPlots$Heights
-  side_cells <- if (has_side) lapply(trackPlots$Side, .wrap_plot) else NULL
-  if (has_side && !is.null(trackPlots$Side.footer)) {
-    heights    <- c(heights, .SIDE_FOOTER_HEIGHT)
-    rows       <- c(rows, list(patchwork::plot_spacer()))
-    name_cells <- c(name_cells, list(patchwork::plot_spacer()))
-    side_cells <- c(side_cells, list(trackPlots$Side.footer))
-  }
-
-  names_col <- patchwork::wrap_plots(name_cells, ncol = 1, heights = heights)
-  plots_col <- patchwork::wrap_plots(rows, ncol = 1, heights = heights)
+  plots_col <- patchwork::wrap_plots(rows, ncol = 1,
+    heights = trackPlots$Heights)
 
   cols <- if (track.name.position == "left")
     list(names_col, plots_col)
@@ -112,8 +96,13 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
     list(plots_col, names_col)
   widths <- rel_widths
 
+  # Optional per-track summary column, always the rightmost column. Its shared
+  # value axis is drawn wherever the user places a side_axis() row.
+  has_side <- !is.null(trackPlots$Side) &&
+    any(!vapply(trackPlots$Side, is.null, logical(1)))
   if (has_side) {
-    side_col <- patchwork::wrap_plots(side_cells, ncol = 1, heights = heights)
+    side_col <- patchwork::wrap_plots(lapply(trackPlots$Side, .wrap_plot),
+      ncol = 1, heights = trackPlots$Heights)
     cols <- c(cols, list(side_col))
     widths <- c(widths, side.rel.width)
   }

@@ -124,16 +124,24 @@ test_that("side.scale = 'own' lets each cell scale to its own values", {
   expect_false(isTRUE(all.equal(yr_of(s[[1]]), yr_of(s[[2]]))))
 })
 
-test_that("horizontal side columns get a shared-axis footer, flipped ones do not", {
-  horiz <- build_tracks(trackvizir("chr1:1-10000", side.plot = "violin") +
-    track_line(side_gr(0)) + track_area(side_gr(5)))
-  expect_s3_class(horiz$Side.footer, "ggplot")        # axis lives in the footer
-  expect_false(any(vapply(horiz$Side, function(c)
-    isTRUE(.cell_shows_x_axis(c)), logical(1))))       # cells keep full panels
+test_that("horizontal cells keep full panels and side_axis() carries the axis", {
+  tp <- build_tracks(trackvizir("chr1:1-10000", side.plot = "violin") +
+    track_line(side_gr(0)) + track_area(side_gr(5)) + side_axis())
+  expect_length(tp$Side, 3L)
+  # The two distribution cells hide their x axis (so they stay centred); the
+  # side_axis row shows it and shares the pooled scale.
+  expect_false(.cell_shows_x_axis(tp$Side[[1]]))
+  expect_false(.cell_shows_x_axis(tp$Side[[2]]))
+  expect_true(.cell_shows_x_axis(tp$Side[[3]]))
+  expect_equal(xr_of(tp$Side[[3]]), xr_of(tp$Side[[1]]))
+  expect_null(tp$Plots[[3]][[1]])                # side_axis has no main panel
+})
 
-  vert <- build_tracks(trackvizir("chr1:1-10000", side.plot = "violin",
-    side.flip = TRUE) + track_line(side_gr(0)))
-  expect_null(vert$Side.footer)
+test_that("side_axis() is a placeable element and shows nothing without side plots", {
+  expect_s3_class(side_axis(), "trackvizir.trackData")
+  tp <- build_tracks(trackvizir("chr1:1-10000") +
+    track_line(side_gr(0)) + side_axis())
+  expect_null(tp$Side)                            # no side plots -> no column
 })
 
 test_that("an invalid side.plot or side.scale is rejected", {

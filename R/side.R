@@ -5,13 +5,18 @@
 # vertically (value on y); `side.scale` sets the value axis: "shared" (one
 # pooled range across all cells), "track" (each cell matches its own track's
 # y-axis, so it reads as a marginal distribution), or "own" (each cell
-# auto-scales). Tracks with no signal and no `side.data` get a NULL cell.
-# Returns a per-track list of ggplots / NULLs, or NULL when no track has a cell.
+# auto-scales). A side_axis() row renders the shared value axis on its own,
+# wherever the user placed it. Tracks with no signal and no `side.data` get a
+# NULL cell. Returns a per-track list of ggplots / NULLs, or NULL when no track
+# has a cell.
 .build_side_column <- function(tracks, built, global.params) {
   n <- length(tracks)
+  is_axis <- vapply(tracks,
+    function(t) identical(t$Track.type, "sideaxis"), logical(1))
   types  <- character(n)
   values <- vector("list", n)
   for (i in seq_len(n)) {
+    if (is_axis[i]) next
     params <- built[[i]]$params
     type <- params$side.plot %||% "none"
     if (!type %in% c("violin", "boxplot", "histogram")) next
@@ -26,7 +31,7 @@
     values[[i]] <- v
   }
   eligible <- which(nzchar(types))
-  if (!length(eligible)) return(NULL)
+  if (!length(eligible)) return(NULL)   # nothing to summarise
 
   shared <- range(unlist(values[eligible]), finite = TRUE)
   cells <- vector("list", n)
@@ -36,8 +41,7 @@
     scale <- params$side.scale %||% "shared"
     if (!flip) {
       # Every horizontal cell keeps a full-height panel (no axis) so it stays
-      # vertically centred with its track; the shared axis goes in a footer
-      # row below the column (see .side_footer / plot_tracks).
+      # vertically centred with its track; the shared axis is a side_axis() row.
       limits <- shared; exact <- FALSE; show_axis <- FALSE
     } else {
       limits <- switch(scale, own = NULL, track = .track_yrange(built[[i]]),
@@ -49,15 +53,16 @@
     cells[[i]] <- build_side_cell(values[[i]], types[i], limits, params,
       flip = flip, exact = exact, show_axis = show_axis)
   }
-  # Horizontal layout: one shared value axis as a footer strip at the bottom.
-  footer <- if (!isTRUE(global.params$side.flip))
-    .side_footer(shared, global.params) else NULL
-  list(cells = cells, footer = footer)
+  # side_axis() rows: a strip carrying the shared value axis on its own.
+  for (i in which(is_axis))
+    cells[[i]] <- .side_axis_cell(shared, built[[i]]$params)
+  cells
 }
 
-# A thin axis-only strip carrying the shared horizontal value axis, drawn below
-# the side column so the cells above keep full-height (centred) panels.
-.side_footer <- function(xlim, params) {
+# A thin axis-only strip carrying the shared horizontal value axis. Placed by
+# the user via side_axis(); the distribution cells stay full-height (centred on
+# their tracks) and this row provides the labelled axis.
+.side_axis_cell <- function(xlim, params) {
   ggplot(data.frame(x = xlim, y = 0)) +
     scale_x_continuous(name = NULL, limits = xlim, oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion)) +
@@ -165,3 +170,40 @@ build_side_cell <- function(values, type, limits, params, flip, exact, show_axis
   if (!is.null(params$aspect.ratio)) p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
 }
+
+#' Shared value axis for the side-plot column
+#'
+#' When `side.plot` is set with the default horizontal layout
+#' (`side.flip = FALSE`), the per-track cells keep full-height panels so they
+#' line up with their tracks, and the shared value axis is drawn here. Drop a
+#' `side_axis()` wherever you want that axis to sit (typically at the top or
+#' bottom of the stack); its row is blank except for the axis in the side
+#' column. Like [vspace()] it only takes up vertical space; with no side plots
+#' in the group it renders nothing.
+#'
+#' @param rel.size Numeric. Height of the axis row relative to a default track.
+#'   The default `0.3` is a thin strip, enough for the tick labels.
+#' @param ... Any global parameter from [trackvizir()] to override for this
+#'   element only.
+#'
+#' @return A `trackvizir.trackData` object.
+#'
+#' @examples
+#' if (requireNamespace("GenomicRanges", quietly = TRUE)) {
+#'   r <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 1000))
+#'   gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(seq(1, 901, 100), width = 100))
+#'   gr$score <- runif(length(gr))
+#'   trackvizir(r, side.plot = "violin") +
+#'     track_line(gr) +
+#'     track_line(gr) +
+#'     side_axis()
+#' }
+#'
+#' @export
+side_axis <- function(rel.size = 0.3, ...) {
+  prep_track(c(as.list(environment()), list(...)), NULL, "sideaxis")
+}
+
+# A side_axis() has no panel of its own; its only content is the shared axis
+# cell rendered into the side column by .build_side_column().
+build_sideaxis <- function(data, ranges, params) NULL
