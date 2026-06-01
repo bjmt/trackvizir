@@ -86,6 +86,24 @@
 #'   bp spacing explicitly. A gene narrower than one spacing still gets a
 #'   single centred chevron when it can fit one. `anno.arrow.size` sets the
 #'   line width of each chevron stroke.
+#' @param pileup.row.gap Numeric in `[0, 1]`. Vertical gap between
+#'   [track_pileup()] rows, as a fraction of the row height. `0` (the default)
+#'   makes the read bars fill their row so the pileup has no vertical gaps.
+#' @param pileup.gap.size Numeric. Line width of the thin intron connector
+#'   drawn across a gapped (spliced) read's span in [track_pileup()].
+#' @param pileup.outline.colour,pileup.outline.size Optional outline for each
+#'   [track_pileup()] read bar. `pileup.outline.colour = NULL` (the default)
+#'   draws no outline; set a colour to separate touching reads, with
+#'   `pileup.outline.size` as the line width.
+#' @param pileup.stack.rel.height Numeric in `(0, 1]`. Fraction of the
+#'   [track_pileup()] panel occupied by the read stack.
+#' @param pileup.buffer Numeric. Minimum horizontal gap between two reads in the
+#'   same [track_pileup()] row, as a fraction of the window width.
+#' @param pileup.max.rows Integer or `NULL`. Target stack depth per strand for
+#'   [track_pileup()]. Deeper pileups are randomly thinned to this depth; `NULL`
+#'   draws every read. `*` / unstranded reads stack with the plus strand.
+#' @param pileup.downsample.seed Integer or `NULL`. Optional seed making the
+#'   [track_pileup()] downsampling reproducible.
 #' @param aspect.ratio Numeric or `NULL`. Optional fixed aspect ratio per track.
 #' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
 #'   exclusive; if neither is set, raw scored ranges are used as-is.
@@ -274,6 +292,14 @@ trackvizir <- function(ranges = NULL,
   anno.arrow.hide = FALSE,
   anno.arrow.spacing = NULL,
   anno.arrow.size = 0.4,
+  pileup.row.gap = 0,
+  pileup.gap.size = 0.4,
+  pileup.outline.colour = NULL,
+  pileup.outline.size = 0.2,
+  pileup.stack.rel.height = 0.9,
+  pileup.buffer = 0.002,
+  pileup.max.rows = 50,
+  pileup.downsample.seed = NULL,
   aspect.ratio = NULL,
   bin.size = NULL,
   bin.smooth.k = NULL,
@@ -449,6 +475,12 @@ PARAM_VALIDATORS <- function() list(
   anno.arrow.hide    = .v_logical_scalar(),
   anno.arrow.spacing = .v_positive_scalar_or_null(),
   anno.arrow.size    = .v_positive_numeric(),
+  pileup.row.gap          = .v_numeric_range(0, 1),
+  pileup.gap.size         = .v_positive_numeric(),
+  pileup.outline.size     = .v_positive_numeric(),
+  pileup.stack.rel.height = .v_numeric_range(0, 1),
+  pileup.max.rows         = .v_positive_int_or_null(),
+  pileup.downsample.seed  = .v_positive_int_or_null(),
   hic.limits         = .v_length2_numeric_or_null(),
   hic.trans          = .v_choices(c("log10", "log2", "log")),
   hic.trans.pseudo   = .v_nonneg_numeric(),

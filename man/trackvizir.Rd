@@ -27,6 +27,14 @@ trackvizir(
   anno.arrow.hide = FALSE,
   anno.arrow.spacing = NULL,
   anno.arrow.size = 0.4,
+  pileup.row.gap = 0,
+  pileup.gap.size = 0.4,
+  pileup.outline.colour = NULL,
+  pileup.outline.size = 0.2,
+  pileup.stack.rel.height = 0.9,
+  pileup.buffer = 0.002,
+  pileup.max.rows = 50,
+  pileup.downsample.seed = NULL,
   aspect.ratio = NULL,
   bin.size = NULL,
   bin.smooth.k = NULL,
@@ -222,6 +230,31 @@ stays roughly constant on screen as you zoom; pass a number to set the
 bp spacing explicitly. A gene narrower than one spacing still gets a
 single centred chevron when it can fit one. \code{anno.arrow.size} sets the
 line width of each chevron stroke.}
+
+\item{pileup.row.gap}{Numeric in \verb{[0, 1]}. Vertical gap between
+\code{\link[=track_pileup]{track_pileup()}} rows, as a fraction of the row height. \code{0} (the default)
+makes the read bars fill their row so the pileup has no vertical gaps.}
+
+\item{pileup.gap.size}{Numeric. Line width of the thin intron connector
+drawn across a gapped (spliced) read's span in \code{\link[=track_pileup]{track_pileup()}}.}
+
+\item{pileup.outline.colour, pileup.outline.size}{Optional outline for each
+\code{\link[=track_pileup]{track_pileup()}} read bar. \code{pileup.outline.colour = NULL} (the default)
+draws no outline; set a colour to separate touching reads, with
+\code{pileup.outline.size} as the line width.}
+
+\item{pileup.stack.rel.height}{Numeric in \verb{(0, 1]}. Fraction of the
+\code{\link[=track_pileup]{track_pileup()}} panel occupied by the read stack.}
+
+\item{pileup.buffer}{Numeric. Minimum horizontal gap between two reads in the
+same \code{\link[=track_pileup]{track_pileup()}} row, as a fraction of the window width.}
+
+\item{pileup.max.rows}{Integer or \code{NULL}. Target stack depth per strand for
+\code{\link[=track_pileup]{track_pileup()}}. Deeper pileups are randomly thinned to this depth; \code{NULL}
+draws every read. \code{*} / unstranded reads stack with the plus strand.}
+
+\item{pileup.downsample.seed}{Integer or \code{NULL}. Optional seed making the
+\code{\link[=track_pileup]{track_pileup()}} downsampling reproducible.}
 
 \item{aspect.ratio}{Numeric or \code{NULL}. Optional fixed aspect ratio per track.}
 

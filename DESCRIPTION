@@ -33,6 +33,7 @@ Imports:
     stats
 Suggests:
     Biostrings,
+    GenomicAlignments,
     InteractionSet,
     knitr,
     png,

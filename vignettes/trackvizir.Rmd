@@ -494,6 +494,30 @@ tg_hic <- trackvizir(window) +
 plot_tracks(tg_hic, track.name.rel.width = 0.18)
 ```
 
+# Read pileups
+
+`track_pileup()` stacks individual read alignments into rows, with plus-strand
+reads above the centre line and minus-strand reads below. Each read is one
+element of a `GRanges` (or a `GAlignments`, where spliced reads draw their
+introns); reads are packed into the lowest free row so they never overlap. The
+bars fill their row by default, so the pileup reads as a solid block; an outline
+separates touching reads, and very deep pileups are randomly thinned per strand
+to `pileup.max.rows`.
+
+```{r fig-pileup, fig.width = 7, fig.height = 3}
+set.seed(1)
+starts <- sample(seq_len(9500), 200, replace = TRUE)
+reads <- GRanges("chr1", IRanges(starts, width = sample(150:400, 200, TRUE)),
+  strand = sample(c("+", "-"), 200, replace = TRUE))
+GenomeInfoDb::seqlengths(reads) <- c(chr1 = 10000)
+
+tg_pileup <- trackvizir(window) +
+  track_coords(style = "ticks", rel.size = 0.4) +
+  track_pileup(reads, "reads", pileup.max.rows = 20,
+    pileup.outline.colour = "white", pileup.downsample.seed = 1, rel.size = 3)
+plot_tracks(tg_pileup, track.name.rel.width = 0.18)
+```
+
 # What each track does
 
 | Constructor          | Use                                              |
@@ -507,6 +531,7 @@ plot_tracks(tg_hic, track.name.rel.width = 0.18)
 | `track_histo()`      | Single-strand histogram-style bars               |
 | `track_density()`    | Single-row coloured tile strip                   |
 | `track_hic()`        | Hi-C contact triangle from a `GInteractions`     |
+| `track_pileup()`     | Stacked read alignments, plus / minus split      |
 | `track_errorbar()`   | Vertical error bars (low/high columns)           |
 | `track_linerange()`  | Error bars without caps                          |
 | `track_pointrange()` | Point + range from low/mid/high columns          |

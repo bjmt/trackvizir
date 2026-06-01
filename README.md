@@ -210,6 +210,7 @@ trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
 | `track_histo()`      | Single-strand histogram-style bars               |
 | `track_density()`    | Single-row coloured tile strip                   |
 | `track_hic()`        | Hi-C contact triangle from a `GInteractions`     |
+| `track_pileup()`     | Stacked read alignments (`GRanges`/`GAlignments`) |
 | `track_errorbar()`   | Vertical error bars (low/high columns)           |
 | `track_linerange()`  | Error bars without caps                          |
 | `track_pointrange()` | Point + range from low/mid/high columns          |
@@ -242,7 +243,7 @@ bedgr <- read_bg("scores.bedGraph", ranges = window)
 
 ## Status
 
-`trackvizir` is still under active development, so a few things are not in
-place yet. `track_pileup()` is a reserved placeholder for now, and currently
-just stops with a "not yet implemented" message. Contributions are very welcome
-if it would be useful to you.
+`trackvizir` is still under active development. Every track type listed above is
+implemented now (the last reserved placeholders, `track_hic()` and
+`track_pileup()`, have both landed). Contributions and suggestions are very
+welcome.

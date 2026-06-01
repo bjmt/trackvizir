@@ -39,9 +39,10 @@ TRACK_BUILDERS <- list(
 # - coords, scalebar: take no data
 # - anno: takes a TxDb, not a GRanges
 # - hic: takes a GInteractions, not a GRanges (validated in build_hic)
+# - pileup: takes a GRanges or GAlignments (validated in build_pileup)
 # - vspace: handled separately
 TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
-  "logo", "seq", "overlay", "zoom", "sideaxis", "hic",
+  "logo", "seq", "overlay", "zoom", "sideaxis", "hic", "pileup",
   # Distribution tracks take a GRangesList, not a GRanges - validated
   # inside their constructors.
   "boxplot", "violin", "quantile",

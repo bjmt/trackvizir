@@ -97,7 +97,3 @@ test_that("extra.ggplot accepts a single layer and a list of layers", {
     make_ranges())
   expect_s3_class(p2, "ggplot")
 })
-
-test_that("placeholder constructors stop with informative messages", {
-  expect_error(track_pileup(make_scored_gr()),  "not yet implemented")
-})
