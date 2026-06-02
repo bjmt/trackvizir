@@ -42,3 +42,18 @@ test_that("y.ticks.labels.outside.inward validates as a logical scalar", {
   expect_error(trackvizir(r, y.ticks.labels.outside.inward = "yes"),
     "must be a single TRUE or FALSE")
 })
+
+tick_len <- function(p) as.numeric(p$theme$axis.ticks.length.y.left)
+
+test_that("y.ticks.lines.inside draws the ticks into the panel", {
+  # ggplot draws ticks inward for a negative length, outward (the default) for
+  # a positive one.
+  expect_gt(tick_len(bar_panel()), 0)                          # default: outward
+  expect_lt(tick_len(bar_panel(y.ticks.lines.inside = TRUE)), 0)  # inward
+})
+
+test_that("y.ticks.lines.inside validates as a logical scalar", {
+  r <- GRanges("chr1", IRanges(1, 1000))
+  expect_error(trackvizir(r, y.ticks.lines.inside = "yes"),
+    "must be a single TRUE or FALSE")
+})

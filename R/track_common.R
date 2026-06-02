@@ -352,7 +352,10 @@ build_plot_shell <- function(p, final, params, ranges) {
   if (!params$y.ticks.labels.outside.hide &&
       isTRUE(params$y.ticks.labels.outside.inward)) {
     sz <- params$y.ticks.labels.outside.size
-    ticklen <- if (isTRUE(params$y.ticks.lines.hide)) unit(0, "cm")
+    # Only ticks pointing outward push the label further into the margin;
+    # hidden or inward ticks leave the label snug against the axis line.
+    ticklen <- if (isTRUE(params$y.ticks.lines.hide) ||
+        isTRUE(params$y.ticks.lines.inside)) unit(0, "cm")
       else params$y.ticks.lines.length
     gx <- unit(0, "npc") - ticklen - unit(2.2, "pt")
     top_lab <- grid::textGrob(y.ticks.labels[2], x = gx, y = unit(1, "npc"),
@@ -403,7 +406,10 @@ build_theme <- function(params) {
         else element_line(colour = "black", linewidth = y.axis.line.size),
       axis.title.x = element_blank(),
       axis.text.x = element_blank(),
+      # A negative tick length draws the marks inside the panel; positive
+      # (the default) draws them outward into the margin.
       axis.ticks.length.y.left = if (y.ticks.lines.hide) unit(0, "npc")
+        else if (isTRUE(y.ticks.lines.inside)) -y.ticks.lines.length
         else y.ticks.lines.length,
       axis.ticks.x = element_blank(),
       axis.ticks.y.left = if (y.ticks.lines.hide) element_blank()

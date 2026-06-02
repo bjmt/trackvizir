@@ -216,6 +216,9 @@
 #'   standard centred-on-the-tick placement.
 #' @param y.ticks.lines.hide,y.ticks.lines.length,y.ticks.lines.size
 #'   Control the y tick lines.
+#' @param y.ticks.lines.inside When `TRUE`, the y tick marks are drawn inside
+#'   the panel (pointing in from the axis line) instead of outward into the
+#'   margin. Default `FALSE`.
 #' @param ylims Y axis limits. Accepts either a length-2 numeric (applied
 #'   uniformly across all panels) or, for multi-range plots, a list of
 #'   length-2 numerics matching the panel count (independent per-panel
@@ -380,6 +383,7 @@ trackvizir <- function(ranges = NULL,
   y.ticks.labels = c(NA, NA),
   y.ticks.lines.length = unit(0.25, "cm"),
   y.ticks.lines.hide = FALSE,
+  y.ticks.lines.inside = FALSE,
   y.ticks.lines.size = 0.25,
   ylims = c(NA, NA),
   zero.line = TRUE,
@@ -470,6 +474,7 @@ PARAM_VALIDATORS <- function() list(
   compact         = .v_logical_scalar(),
   y.axis.hide     = .v_logical_scalar(),
   y.ticks.labels.outside.inward = .v_logical_scalar(),
+  y.ticks.lines.inside = .v_logical_scalar(),
   rasterize       = .v_logical_scalar(),
   rasterize.dpi   = .v_positive_numeric(),
   track.name.inside  = .v_logical_scalar(),

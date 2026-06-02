@@ -104,6 +104,7 @@ trackvizir(
   y.ticks.labels = c(NA, NA),
   y.ticks.lines.length = unit(0.25, "cm"),
   y.ticks.lines.hide = FALSE,
+  y.ticks.lines.inside = FALSE,
   y.ticks.lines.size = 0.25,
   ylims = c(NA, NA),
   zero.line = TRUE,
@@ -401,6 +402,10 @@ standard centred-on-the-tick placement.}
 tick labels; use \code{NA} to keep the computed value.}
 
 \item{y.ticks.lines.hide, y.ticks.lines.length, y.ticks.lines.size}{Control the y tick lines.}
+
+\item{y.ticks.lines.inside}{When \code{TRUE}, the y tick marks are drawn inside
+the panel (pointing in from the axis line) instead of outward into the
+margin. Default \code{FALSE}.}
 
 \item{ylims}{Y axis limits. Accepts either a length-2 numeric (applied
 uniformly across all panels) or, for multi-range plots, a list of
