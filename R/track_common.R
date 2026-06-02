@@ -290,6 +290,7 @@ add_inside_trackname <- function(ranges, params) {
     hjust = params$track.name.hjust %||% 0,
     vjust = params$track.name.vjust %||% 1,
     rot = params$track.name.angle %||% 0,
+    name = "trackvizir.trackname",
     gp = gpar(col = params$track.name.colour %||% "black",
       fontsize = params$track.name.size %||% 10,
       fontface = params$track.name.fontface %||% "plain",
@@ -342,6 +343,30 @@ build_plot_shell <- function(p, final, params, ranges) {
     ylab(NULL) +
     theme_bw() +
     build_theme(params)
+  # Keep the two outside labels within the axis span: the max label hangs down
+  # from the top tick, the min label sits up from the bottom tick, so neither
+  # pokes past the axis line (the way track_coords keeps its end labels inside
+  # the bar). ggplot's axis.text.y centres a single vjust on both ticks, which
+  # can't do this, so draw the pair as margin grobs and keep the real axis text
+  # for its width reservation but render it invisible.
+  if (!params$y.ticks.labels.outside.hide &&
+      isTRUE(params$y.ticks.labels.outside.inward)) {
+    sz <- params$y.ticks.labels.outside.size
+    ticklen <- if (isTRUE(params$y.ticks.lines.hide)) unit(0, "cm")
+      else params$y.ticks.lines.length
+    gx <- unit(0, "npc") - ticklen - unit(2.2, "pt")
+    top_lab <- grid::textGrob(y.ticks.labels[2], x = gx, y = unit(1, "npc"),
+      hjust = 1, vjust = 1, name = "trackvizir.ylabel.top",
+      gp = grid::gpar(fontsize = sz))
+    bot_lab <- grid::textGrob(y.ticks.labels[1], x = gx, y = unit(0, "npc"),
+      hjust = 1, vjust = 0, name = "trackvizir.ylabel.bottom",
+      gp = grid::gpar(fontsize = sz))
+    p <- p +
+      theme(axis.text.y.left = element_text(colour = NA, size = sz)) +
+      ggplot2::annotation_custom(top_lab) +
+      ggplot2::annotation_custom(bot_lab) +
+      coord_cartesian(clip = "off")
+  }
   if (!params$y.ticks.labels.inside.hide) {
     ytotal2 <- if (is.na(params$ylims[2])) ymax_obs else params$ylims[2]
     ytotal1 <- if (is.na(params$ylims[1])) ymin_obs else params$ylims[1]

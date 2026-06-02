@@ -208,6 +208,12 @@
 #'   Control the optional inside-the-panel `"[min, max]"` text label.
 #' @param y.ticks.labels.outside.hide,y.ticks.labels.outside.size
 #'   Control the standard outside y tick labels.
+#' @param y.ticks.labels.outside.inward When `TRUE` (the default), the two
+#'   outside y tick labels are drawn within the vertical span of the axis (the
+#'   max label hangs down from the top tick, the min label sits up from the
+#'   bottom tick) so neither pokes past the axis line, the same way
+#'   [track_coords()] keeps its end labels inside the bar. `FALSE` restores the
+#'   standard centred-on-the-tick placement.
 #' @param y.ticks.lines.hide,y.ticks.lines.length,y.ticks.lines.size
 #'   Control the y tick lines.
 #' @param ylims Y axis limits. Accepts either a length-2 numeric (applied
@@ -370,6 +376,7 @@ trackvizir <- function(ranges = NULL,
   y.ticks.labels.inside.vjust = 1,
   y.ticks.labels.outside.hide = FALSE,
   y.ticks.labels.outside.size = 10,
+  y.ticks.labels.outside.inward = TRUE,
   y.ticks.labels = c(NA, NA),
   y.ticks.lines.length = unit(0.25, "cm"),
   y.ticks.lines.hide = FALSE,
@@ -462,6 +469,7 @@ PARAM_VALIDATORS <- function() list(
   side.alpha      = .v_numeric_range_or_null(0, 1),
   compact         = .v_logical_scalar(),
   y.axis.hide     = .v_logical_scalar(),
+  y.ticks.labels.outside.inward = .v_logical_scalar(),
   rasterize       = .v_logical_scalar(),
   rasterize.dpi   = .v_positive_numeric(),
   track.name.inside  = .v_logical_scalar(),

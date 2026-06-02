@@ -1,12 +1,16 @@
 # track.name.inside: render the track name inside the panel instead of
 # in a side column.
 
-# Count annotation_custom (GeomCustomAnn) layers, which is how the
-# inside-name textGrob is injected.
+# Count the inside-name annotation specifically (an annotation_custom whose
+# grob is named "trackvizir.trackname"). Other annotation_custom layers exist
+# now (e.g. the contained y-axis tick labels), so match on the grob name
+# rather than the geom class alone.
 count_custom_anns <- function(p) {
   if (is.null(p) || is.null(p$layers)) return(0L)
-  sum(vapply(p$layers,
-    function(L) inherits(L$geom, "GeomCustomAnn"), logical(1)))
+  sum(vapply(p$layers, function(L) {
+    inherits(L$geom, "GeomCustomAnn") &&
+      identical(L$geom_params$grob$name, "trackvizir.trackname")
+  }, logical(1)))
 }
 
 test_that("track.name.inside injects an annotation and drops the side grob", {

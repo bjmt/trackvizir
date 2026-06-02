@@ -100,6 +100,7 @@ trackvizir(
   y.ticks.labels.inside.vjust = 1,
   y.ticks.labels.outside.hide = FALSE,
   y.ticks.labels.outside.size = 10,
+  y.ticks.labels.outside.inward = TRUE,
   y.ticks.labels = c(NA, NA),
   y.ticks.lines.length = unit(0.25, "cm"),
   y.ticks.lines.hide = FALSE,
@@ -388,6 +389,13 @@ ticks, outside labels).}
 \item{y.ticks.labels.inside.hide, y.ticks.labels.inside.hjust, y.ticks.labels.inside.rel.x, y.ticks.labels.inside.rel.y, y.ticks.labels.inside.size, y.ticks.labels.inside.vjust}{Control the optional inside-the-panel \code{"[min, max]"} text label.}
 
 \item{y.ticks.labels.outside.hide, y.ticks.labels.outside.size}{Control the standard outside y tick labels.}
+
+\item{y.ticks.labels.outside.inward}{When \code{TRUE} (the default), the two
+outside y tick labels are drawn within the vertical span of the axis (the
+max label hangs down from the top tick, the min label sits up from the
+bottom tick) so neither pokes past the axis line, the same way
+\code{\link[=track_coords]{track_coords()}} keeps its end labels inside the bar. \code{FALSE} restores the
+standard centred-on-the-tick placement.}
 
 \item{y.ticks.labels}{Character length-2. Override the printed min/max y
 tick labels; use \code{NA} to keep the computed value.}
