@@ -23,8 +23,7 @@ save_tracks(
 
 \item{filename}{Output path (extension determines format).}
 
-\item{track.name.rel.width, track.name.position, highlight.ontop}{See
-\code{\link[=plot_tracks]{plot_tracks()}}.}
+\item{track.name.rel.width, track.name.position, highlight.ontop, side.rel.width}{See \code{\link[=plot_tracks]{plot_tracks()}}.}
 
 \item{base_height, base_width, base_asp, units}{Output sizing. Specify two of
 \code{base_height}, \code{base_width}, \code{base_asp} (aspect = width/height).}

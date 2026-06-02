@@ -214,8 +214,8 @@ dev_size_in1 <- function() {
 #'
 #' @param x Object to save.
 #' @param filename Output path (extension determines format).
-#' @param track.name.rel.width,track.name.position,highlight.ontop See
-#'   [plot_tracks()].
+#' @param track.name.rel.width,track.name.position,highlight.ontop,side.rel.width
+#'   See [plot_tracks()].
 #' @param base_height,base_width,base_asp,units Output sizing. Specify two of
 #'   `base_height`, `base_width`, `base_asp` (aspect = width/height).
 #' @param ... Additional arguments to [ggplot2::ggsave()].
