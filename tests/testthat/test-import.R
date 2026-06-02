@@ -1,5 +1,9 @@
 test_that("read_bw / read_bg round-trip when rtracklayer is available", {
   skip_if_not_installed("rtracklayer")
+  # rtracklayer's BigWig support is backed by the UCSC C library, which is not
+  # available on Windows (import.bw / export.bw fail there), so skip this
+  # round-trip on that platform.
+  skip_on_os("windows")
   gr <- GRanges("chr1", IRanges(seq(1, 91, by = 10), seq(10, 100, by = 10)),
     score = as.numeric(seq_len(10)))
   GenomeInfoDb::seqlengths(gr) <- c(chr1 = 100)
