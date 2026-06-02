@@ -1,3 +1,9 @@
+# Measure a grob's width *under its own graphical parameters*. A track-name
+# textGrob carries its fontsize / family in `grob$gp`, but widthDetails() reads
+# the current viewport's gpar, not the grob's, so measuring it bare sizes the
+# string at the device default rather than at track.name.size. Push a viewport
+# carrying the grob's gp first, so the "auto" name-column width reflects the
+# label's actual rendered size.
 widthDetailsWithGP <- function(grob) {
   if (!is.null(grob$gp)) {
     pushViewport(viewport(gp = grob$gp))
@@ -7,7 +13,7 @@ widthDetailsWithGP <- function(grob) {
 }
 
 get_textGrob_width <- function(x) {
-  as.numeric(widthDetails(x))
+  as.numeric(widthDetailsWithGP(x))
 }
 
 # Wrap a grob (track-name textGrob) as a patchwork-compatible plot pane.

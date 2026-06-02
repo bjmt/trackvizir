@@ -90,7 +90,7 @@ build_logo <- function(data, ranges, params) {
   pdat <- pdat[!is.na(pdat$x), , drop = FALSE]
 
   if (!nrow(pdat))
-    return(.empty_logo_panel(ranges, params))
+    return(.empty_panel(ranges, params, c(0, 1)))
 
   # Polygon x is in roughly [0.5, ncol+0.5] with column i centered at i.
   # Shift so column i occupies the half-open interval [x_start + i - 1,
@@ -124,14 +124,4 @@ build_logo <- function(data, ranges, params) {
   if (!is.null(params$aspect.ratio))
     p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
-}
-
-.empty_logo_panel <- function(ranges, params) {
-  ggplot() +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
-      expand = expansion(params$x.scale.expansion)) +
-    scale_y_continuous(expand = c(0, 0), limits = c(0, 1)) +
-    ylab(NULL) +
-    theme_bw() +
-    build_theme(params)
 }

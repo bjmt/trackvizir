@@ -60,7 +60,7 @@ build_anno <- function(data, ranges, params) {
   if (is.null(loaded)) {
     # Nothing in range: render an empty placeholder panel matching the
     # other tracks' x scale.
-    return(.empty_anno_panel(ranges, params))
+    return(.empty_panel(ranges, params, c(-1, 1)))
   }
   cds_per_feat <- loaded$cds_per_feat
   noun <- loaded$noun
@@ -92,30 +92,13 @@ build_anno <- function(data, ranges, params) {
         "or narrow the window to show them.")
   }
 
-  # The gene stack occupies a band [-h, h] of the [-1, 1] panel; the leftover
-  # [-1, -h] / [h, 1] margin is headroom for above / below labels. To keep
-  # every row the same height *and* evenly spaced regardless of how the genes
-  # split between strands, treat all N = Lp + Lm rows as one evenly-spaced
-  # sequence across [-h, h]: minus lanes fill the lower positions, plus lanes
-  # the upper ones, with no extra gap straddling the centre. The outermost
-  # lane of each strand still lands on +/- h (so a lone gene stays at +/- h),
-  # and the strand separator floats wherever the two groups meet.
+  # Stack each strand's lanes into the band [-h, h] (see .stack_ypos); the
+  # leftover [-1, -h] / [h, 1] margin is headroom for above / below labels.
   h <- params$anno.stack.rel.height %||% 0.6
-  Lp <- if (nrow(g_p)) max(g_p$lane) else 0L
-  Lm <- if (nrow(g_m)) max(g_m$lane) else 0L
-  N  <- Lp + Lm
-  if (N > 1L) {
-    step <- (2 * h) / (N - 1)
-    g_p$ypos <- -h + (Lm + g_p$lane - 1) * step
-    g_m$ypos <- -h + (Lm - g_m$lane) * step
-  } else {
-    # Single row: a lone plus gene sits at +h, a lone minus gene at -h.
-    step <- 2 * h
-    g_p$ypos <- rep( h, nrow(g_p))
-    g_m$ypos <- rep(-h, nrow(g_m))
-  }
-  g_p$nlane <- rep(Lp, nrow(g_p)); g_p$rowh <- rep(step, nrow(g_p))
-  g_m$nlane <- rep(Lm, nrow(g_m)); g_m$rowh <- rep(step, nrow(g_m))
+  st <- .stack_ypos(g_p, g_m, h)
+  g_p <- st$g_p; g_m <- st$g_m
+  g_p$nlane <- rep(st$Lp, nrow(g_p)); g_p$rowh <- rep(st$step, nrow(g_p))
+  g_m$nlane <- rep(st$Lm, nrow(g_m)); g_m$rowh <- rep(st$step, nrow(g_m))
   g_pm <- rbind(g_p, g_m)
   e_df$ypos <- structure(g_pm$ypos, names = g_pm$feat_id)[e_df$group_name]
   # Drop exons whose feature was hidden by the row cap (ypos lookup is NA).
@@ -508,15 +491,4 @@ build_anno <- function(data, ranges, params) {
   ends   <- e_df$end[sel]
   vapply(centres, function(p) any(p >= starts & p <= ends),
     logical(1))
-}
-
-.empty_anno_panel <- function(ranges, params) {
-  ggplot() +
-    scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
-      limits = c(-1, 1), labels = c(NA, NA), oob = scales::oob_keep) +
-    ylab(NULL) +
-    scale_x_continuous(expand = expansion(params$x.scale.expansion),
-      limits = c(start(ranges), end(ranges)), oob = scales::oob_keep) +
-    theme_bw() +
-    build_theme(params)
 }

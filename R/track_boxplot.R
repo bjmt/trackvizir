@@ -32,7 +32,7 @@ track_boxplot <- function(data, track.name = NULL,
 build_boxplot <- function(data, ranges, params) {
   final <- bin_track_data_grlist(data, ranges, params, "track_boxplot")
   if (!nrow(final))
-    return(.empty_dist_panel(ranges, params))
+    return(.empty_panel(ranges, params, c(0, 1)))
   p <- ggplot(final, aes(x = .data$x, y = .data$y, group = .data$x))
   if (params$zero.line) p <- p + zero_line_layer(ranges, params)
   p <- p +
@@ -44,16 +44,4 @@ build_boxplot <- function(data, ranges, params) {
       oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion))
   build_plot_shell(p, final, params, ranges)
-}
-
-# Shared fallback for empty per-bin distribution data.
-.empty_dist_panel <- function(ranges, params) {
-  ggplot() +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]),
-      oob = scales::oob_keep,
-      expand = expansion(params$x.scale.expansion)) +
-    scale_y_continuous(expand = c(0, 0), limits = c(0, 1)) +
-    ylab(NULL) +
-    theme_bw() +
-    build_theme(params)
 }

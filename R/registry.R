@@ -35,6 +35,27 @@ TRACK_BUILDERS <- list(
   sideaxis   = function(...) build_sideaxis(...)
 )
 
+# Parameters that are specific to individual track_*() constructors rather
+# than global trackvizir() options. Unlike the ~150 global defaults, these are
+# not validated, but they are still "known", so passing one to a track does not
+# trigger the unknown-parameter warning. The list is the union of every
+# constructor's track-specific formals plus every params$ name read by a
+# builder that is not a global default. Anything outside this set (and the
+# global defaults) is treated as a typo and dropped with a warning. Keep it in
+# sync when adding a track-specific argument to a constructor.
+TRACK_SPECIFIC_PARAMS <- c(
+  "anchor", "bar", "bar.threshold.bp", "boxplot.width", "colour",
+  "colour.scheme", "density.colour.high", "density.colour.low",
+  "density.colour.mid", "density.limits", "errorbar.width", "fill",
+  "fit.to.height", "flip.neg", "genome", "high.col", "hjust", "label.col",
+  "line.size", "line.type", "linetype", "lollipop.point.size",
+  "lollipop.stick.size", "low.col", "mid.col", "min.height", "motif",
+  "point.shape", "point.size", "position", "quantiles", "scalebar.label",
+  "scalebar.line.size", "scalebar.position", "scalebar.width", "smooth.method",
+  "smooth.se", "smooth.span", "sort.positions", "sort.positions.decreasing",
+  "style", "text.colour", "text.family", "text.fontface", "text.size",
+  "violin.width", "vjust", "x.spacer", "y", "y.spacer", "ymax", "ymin")
+
 # Track types that skip the standard GRanges data check in prep_track().
 # - coords, scalebar: take no data
 # - anno: takes a TxDb, not a GRanges

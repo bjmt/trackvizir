@@ -319,13 +319,20 @@ add_highlight_layer <- function(p, ranges, params) {
 }
 
 build_plot_shell <- function(p, final, params, ranges) {
+  # Observed data range, with the empty window guarded: a track whose window
+  # holds no data (or whose values all dropped out, e.g. an all-zero bar track
+  # after the y != 0 filter) leaves `final` with zero rows, where min()/max()
+  # would return Inf/-Inf and produce a degenerate y scale plus a warning.
+  # Fall back to [0, 1]; any explicit `ylims` below still overrides it.
+  ymin_obs <- if (length(final$y)) min(final$y) else 0
+  ymax_obs <- if (length(final$y)) max(final$y) else 1
   y.ticks.labels <- c(
-    format(if (is.na(params$ylims[1])) min(final$y) else params$ylims[1]),
-    format(if (is.na(params$ylims[2])) max(final$y) else params$ylims[2])
+    format(if (is.na(params$ylims[1])) ymin_obs else params$ylims[1]),
+    format(if (is.na(params$ylims[2])) ymax_obs else params$ylims[2])
   )
   if (!is.na(params$y.ticks.labels[1])) y.ticks.labels[1] <- params$y.ticks.labels[1]
   if (!is.na(params$y.ticks.labels[2])) y.ticks.labels[2] <- params$y.ticks.labels[2]
-  ybreaks <- c(min(final$y), max(final$y))
+  ybreaks <- c(ymin_obs, ymax_obs)
   if (!is.na(params$ylims[1])) ybreaks[1] <- params$ylims[1]
   if (!is.na(params$ylims[2])) ybreaks[2] <- params$ylims[2]
   p <- p +
@@ -336,8 +343,8 @@ build_plot_shell <- function(p, final, params, ranges) {
     theme_bw() +
     build_theme(params)
   if (!params$y.ticks.labels.inside.hide) {
-    ytotal2 <- if (is.na(params$ylims[2])) max(final$y) else params$ylims[2]
-    ytotal1 <- if (is.na(params$ylims[1])) min(final$y) else params$ylims[1]
+    ytotal2 <- if (is.na(params$ylims[2])) ymax_obs else params$ylims[2]
+    ytotal1 <- if (is.na(params$ylims[1])) ymin_obs else params$ylims[1]
     ytotal <- ytotal2 - ytotal1
     xrng <- c(start(ranges)[1], end(ranges)[1])
     p <- p +
@@ -349,12 +356,12 @@ build_plot_shell <- function(p, final, params, ranges) {
         size = params$y.ticks.labels.inside.size,
         label = paste0("[",
           if (is.na(params$y.ticks.labels[1]))
-            (if (is.na(params$ylims[1])) format(min(final$y)) else params$ylims[1])
+            (if (is.na(params$ylims[1])) format(ymin_obs) else params$ylims[1])
           else
             params$y.ticks.labels[1],
           ", ",
           if (is.na(params$y.ticks.labels[2]))
-            (if (is.na(params$ylims[2])) format(max(final$y)) else params$ylims[2])
+            (if (is.na(params$ylims[2])) format(ymax_obs) else params$ylims[2])
           else
             params$y.ticks.labels[2],
           "]"))
@@ -388,6 +395,50 @@ build_theme <- function(params) {
     if (compact) theme <- theme + theme(plot.margin = margin())
     theme
   })
+}
+
+# A blank panel matching the track x scale, used by any builder when nothing
+# overlaps the window. `ylim` sets the (invisible) y range so the empty panel
+# keeps the same vertical extent as the populated track would: [0, 1] for most
+# decorator / structural tracks, [-1, 1] for the strand-split tracks (anno,
+# pileup), [0.5, 1.5] for the single-row density strip. Replaces a family of
+# near-identical .empty_*_panel() helpers.
+.empty_panel <- function(ranges, params, ylim = c(0, 1)) {
+  ggplot() +
+    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]),
+      oob = scales::oob_keep, expand = expansion(params$x.scale.expansion)) +
+    scale_y_continuous(expand = c(0, 0), limits = ylim, breaks = ylim,
+      labels = c(NA, NA), oob = scales::oob_keep) +
+    ylab(NULL) +
+    theme_bw() +
+    build_theme(params)
+}
+
+# Map per-strand lanes to y positions, shared by track_anno and track_pileup.
+# Both stack into a band [-h, h] of the [-1, 1] panel, with the leftover margin
+# as headroom. To keep every row the same height and evenly spaced regardless
+# of how features split between strands, all N = Lp + Lm rows are treated as one
+# evenly-spaced sequence across [-h, h]: minus lanes fill the lower positions,
+# plus lanes the upper ones, with no extra gap straddling the centre. The
+# outermost lane of each strand lands on +/- h (so a lone feature stays at
+# +/- h), and the strand separator floats wherever the two groups meet. Returns
+# the two frames with a `ypos` column added, plus the row height `step` and the
+# per-strand lane counts `Lp` / `Lm`.
+.stack_ypos <- function(g_p, g_m, h) {
+  Lp <- if (nrow(g_p)) max(g_p$lane) else 0L
+  Lm <- if (nrow(g_m)) max(g_m$lane) else 0L
+  N  <- Lp + Lm
+  if (N > 1L) {
+    step <- (2 * h) / (N - 1)
+    g_p$ypos <- -h + (Lm + g_p$lane - 1) * step
+    g_m$ypos <- -h + (Lm - g_m$lane) * step
+  } else {
+    # Single row: a lone plus feature sits at +h, a lone minus feature at -h.
+    step <- 2 * h
+    g_p$ypos <- rep( h, nrow(g_p))
+    g_m$ypos <- rep(-h, nrow(g_m))
+  }
+  list(g_p = g_p, g_m = g_m, step = step, Lp = Lp, Lm = Lm)
 }
 
 # ---- Shared track-data helpers ----------------------------------------------

@@ -39,7 +39,7 @@ build_hic <- function(data, ranges, params) {
   # Keep contacts whose anchors both overlap the window, so the diamond
   # actually belongs in the panel.
   keep <- countOverlaps(a1, ranges) > 0L & countOverlaps(a2, ranges) > 0L
-  if (!any(keep)) return(.empty_hic_panel(ranges, params))
+  if (!any(keep)) return(.empty_panel(ranges, params, c(0, 1)))
   a1 <- a1[keep]
   a2 <- a2[keep]
   sub <- data[keep]
@@ -61,7 +61,7 @@ build_hic <- function(data, ranges, params) {
   win2 <- end(ranges)[1]
   inwin <- u >= win1 & u <= win2
   if (!is.null(params$hic.max.dist)) inwin <- inwin & v <= params$hic.max.dist
-  if (!any(inwin)) return(.empty_hic_panel(ranges, params))
+  if (!any(inwin)) return(.empty_panel(ranges, params, c(0, 1)))
   u <- u[inwin]; v <- v[inwin]; half <- half[inwin]; vals <- vals[inwin]
 
   n <- length(u)
@@ -133,15 +133,4 @@ build_hic <- function(data, ranges, params) {
     vals <- f(vals + pseudo)
   }
   vals
-}
-
-.empty_hic_panel <- function(ranges, params) {
-  ggplot() +
-    scale_y_continuous(expand = c(0, 0), breaks = c(0, 1),
-      limits = c(0, 1), labels = c(NA, NA)) +
-    ylab(NULL) +
-    scale_x_continuous(expand = expansion(params$x.scale.expansion),
-      limits = c(start(ranges)[1], end(ranges)[1])) +
-    theme_bw() +
-    build_theme(params)
 }

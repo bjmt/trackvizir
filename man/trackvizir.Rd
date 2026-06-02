@@ -49,8 +49,6 @@ trackvizir(
   coord.text.family = "sans",
   equal.panel.widths = FALSE,
   extra.ggplot = NULL,
-  groups = NULL,
-  groups.col = NULL,
   highlight.ranges = NULL,
   highlight.alpha = 0.3,
   highlight.colour = "khaki",
@@ -94,7 +92,6 @@ trackvizir(
   y.axis.hide = FALSE,
   y.axis.line.hide = FALSE,
   y.axis.line.size = 0.45,
-  y.ticks.breaks = NULL,
   y.ticks.labels.inside.hide = TRUE,
   y.ticks.labels.inside.hjust = 0,
   y.ticks.labels.inside.size = 2,
@@ -287,8 +284,6 @@ genomic width. Default \code{FALSE} (panels are proportional to range width).}
 \item{extra.ggplot}{A ggplot layer or list of layers added to every track
 after construction.}
 
-\item{groups, groups.col}{Reserved for future use.}
-
 \item{highlight.ranges}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of regions to shade
 behind / in front of all tracks. Can be overridden per track by
 passing \code{highlight.ranges = ...} to any \verb{track_*()} constructor,
@@ -323,7 +318,12 @@ between anchors (the triangle height); contacts farther apart than this
 are dropped. \code{NULL} keeps every contact in the window.}
 
 \item{ignore.strand}{Logical. If \code{TRUE}, collapse \code{+}/\code{-}/\code{*} strands into
-a single value per bin.}
+a single value per bin, all drawn above zero. If \code{FALSE} (the default),
+the strands are kept apart: \code{+} data sits above zero and \code{-} data is
+flipped below it, while unstranded (\code{*}) data is mirrored as a pair above
+and below zero. So a \code{GRanges} with no strand set renders each value twice
+(once above, once below the axis); set \code{ignore.strand = TRUE}, or assign a
+strand, for a single-sided track.}
 
 \item{loop.anchor}{One of \code{"bottom"} or \code{"top"}. Which edge of the
 \code{\link[=track_loop]{track_loop()}} panel each arc springs from.}
@@ -382,8 +382,6 @@ via \code{\link[ggplot2:expansion]{ggplot2::expansion()}}.}
 ticks, outside labels).}
 
 \item{y.axis.line.hide, y.axis.line.size}{Control the y axis line.}
-
-\item{y.ticks.breaks}{Reserved.}
 
 \item{y.ticks.labels.inside.hide, y.ticks.labels.inside.hjust, y.ticks.labels.inside.rel.x, y.ticks.labels.inside.rel.y, y.ticks.labels.inside.size, y.ticks.labels.inside.vjust}{Control the optional inside-the-panel \code{"[min, max]"} text label.}
 

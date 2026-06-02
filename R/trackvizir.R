@@ -126,7 +126,6 @@
 #'   genomic width. Default `FALSE` (panels are proportional to range width).
 #' @param extra.ggplot A ggplot layer or list of layers added to every track
 #'   after construction.
-#' @param groups,groups.col Reserved for future use.
 #' @param highlight.ranges A [GenomicRanges::GRanges] of regions to shade
 #'   behind / in front of all tracks. Can be overridden per track by
 #'   passing `highlight.ranges = ...` to any `track_*()` constructor,
@@ -138,7 +137,12 @@
 #'   `...` to any `track_*()` constructor) to opt a single track out of the
 #'   global shading.
 #' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
-#'   a single value per bin.
+#'   a single value per bin, all drawn above zero. If `FALSE` (the default),
+#'   the strands are kept apart: `+` data sits above zero and `-` data is
+#'   flipped below it, while unstranded (`*`) data is mirrored as a pair above
+#'   and below zero. So a `GRanges` with no strand set renders each value twice
+#'   (once above, once below the axis); set `ignore.strand = TRUE`, or assign a
+#'   strand, for a single-sided track.
 #' @param hic.colour.low,hic.colour.high Endpoint colours for a two-colour
 #'   [track_hic()] fill. Both default to `NULL`, in which case the track uses
 #'   a viridis scale; set either one to switch to a `low`-to-`high` gradient
@@ -196,7 +200,6 @@
 #' @param y.axis.hide Logical. If `TRUE`, hide the entire y axis (line,
 #'   ticks, outside labels).
 #' @param y.axis.line.hide,y.axis.line.size Control the y axis line.
-#' @param y.ticks.breaks Reserved.
 #' @param y.ticks.labels Character length-2. Override the printed min/max y
 #'   tick labels; use `NA` to keep the computed value.
 #' @param y.ticks.labels.inside.hide,y.ticks.labels.inside.hjust,y.ticks.labels.inside.rel.x,y.ticks.labels.inside.rel.y,y.ticks.labels.inside.size,y.ticks.labels.inside.vjust
@@ -314,8 +317,6 @@ trackvizir <- function(ranges = NULL,
   coord.text.family = "sans",
   equal.panel.widths = FALSE,
   extra.ggplot = NULL,
-  groups = NULL,
-  groups.col = NULL,
   highlight.ranges = NULL,
   highlight.alpha = 0.3,
   highlight.colour = "khaki",
@@ -359,7 +360,6 @@ trackvizir <- function(ranges = NULL,
   y.axis.hide = FALSE,
   y.axis.line.hide = FALSE,
   y.axis.line.size = 0.45,
-  y.ticks.breaks = NULL,
   y.ticks.labels.inside.hide = TRUE,
   y.ticks.labels.inside.hjust = 0,
   y.ticks.labels.inside.size = 2,
@@ -579,7 +579,10 @@ PARAM_VALIDATORS <- function() list(
     "must be a length-2 numeric vector (NA allowed) or list of such pairs"
 }
 .v_length2_charNA <- function() function(x) {
-  if (length(x) != 2) "must be length 2"
+  if (length(x) != 2)
+    return("must be a length-2 vector of strings (NA allowed)")
+  if (!all(vapply(x, function(e) is.na(e) || is.character(e), logical(1))))
+    "must be a length-2 vector of strings (NA allowed)"
 }
 .v_length2_numeric_or_null <- function() function(x) {
   if (is.null(x)) return(NULL)
@@ -593,14 +596,19 @@ PARAM_VALIDATORS <- function() list(
 
 check_params <- function(x, where = "trackvizir") {
   defaults <- DEFAULT_ARGS()
-  if (identical(where, "trackvizir")) {
-    badParams <- names(x)[!names(x) %in% names(defaults)]
-    for (p in badParams) {
-      warning("[", where, "] Ignoring the following unknown parameter: ", p,
-        immediate. = TRUE, call. = FALSE)
-    }
-    x <- x[!names(x) %in% badParams]
+  # Global trackvizir() calls only know the global defaults; track_*() calls
+  # additionally accept their track-specific parameters (point.size, genome,
+  # and so on). Anything outside the known set is a typo: warn and drop it, so
+  # a mistyped name is caught at construction time rather than silently ignored.
+  known <- names(defaults)
+  if (!identical(where, "trackvizir"))
+    known <- c(known, TRACK_SPECIFIC_PARAMS)
+  badParams <- names(x)[!names(x) %in% known]
+  for (p in badParams) {
+    warning("[", where, "] Ignoring the following unknown parameter: ", p,
+      immediate. = TRUE, call. = FALSE)
   }
+  x <- x[!names(x) %in% badParams]
   validators <- PARAM_VALIDATORS()
   for (p in intersect(names(x), names(validators))) {
     msg <- validators[[p]](x[[p]])

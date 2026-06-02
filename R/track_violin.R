@@ -21,7 +21,7 @@ track_violin <- function(data, track.name = NULL,
 build_violin <- function(data, ranges, params) {
   final <- bin_track_data_grlist(data, ranges, params, "track_violin")
   if (!nrow(final))
-    return(.empty_dist_panel(ranges, params))
+    return(.empty_panel(ranges, params, c(0, 1)))
   p <- ggplot(final, aes(x = .data$x, y = .data$y, group = .data$x))
   if (params$zero.line) p <- p + zero_line_layer(ranges, params)
   p <- p +

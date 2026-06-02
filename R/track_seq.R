@@ -32,7 +32,7 @@ build_seq <- function(data, ranges, params) {
     stop("[track_seq] `genome` is required", call. = FALSE)
   seq_str <- fetch_genome_seq(params$genome, ranges)
   letters_vec <- toupper(strsplit(seq_str, "", fixed = TRUE)[[1]])
-  if (!length(letters_vec)) return(.empty_logo_panel(ranges, params))
+  if (!length(letters_vec)) return(.empty_panel(ranges, params, c(0, 1)))
 
   bp_x <- start(ranges)[1]:(start(ranges)[1] + length(letters_vec) - 1)
 
@@ -46,7 +46,7 @@ build_seq <- function(data, ranges, params) {
     min.height = 0, x.spacer = 0.04, y.spacer = 0, flip.neg = FALSE)
   pdat <- pdat[!is.na(pdat$x), , drop = FALSE]
 
-  if (!nrow(pdat)) return(.empty_logo_panel(ranges, params))
+  if (!nrow(pdat)) return(.empty_panel(ranges, params, c(0, 1)))
 
   # Shift polygons so column i occupies [bp_x[i], bp_x[i] + 1): keeps the
   # first and last letters inside the panel x scale (no edge clipping).

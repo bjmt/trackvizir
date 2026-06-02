@@ -34,7 +34,7 @@ build_pileup <- function(data, ranges, params) {
   params$y.ticks.labels.outside.hide <- TRUE
 
   norm <- .pileup_normalise(data, ranges)
-  if (is.null(norm)) return(.empty_pileup_panel(ranges, params))
+  if (is.null(norm)) return(.empty_panel(ranges, params, c(-1, 1)))
   span <- norm$span
   blocks <- norm$blocks
 
@@ -55,7 +55,7 @@ build_pileup <- function(data, ranges, params) {
   keep_rid <- .pileup_downsample(sdf, params$pileup.max.rows,
     params$pileup.downsample.seed)
   sdf <- sdf[sdf$rid %in% keep_rid, , drop = FALSE]
-  if (!nrow(sdf)) return(.empty_pileup_panel(ranges, params))
+  if (!nrow(sdf)) return(.empty_panel(ranges, params, c(-1, 1)))
 
   # Stack each strand into lanes (lowest free row), reusing the anno packer.
   buff <- (x2 - x1) * (params$pileup.buffer %||% 0)
@@ -72,24 +72,13 @@ build_pileup <- function(data, ranges, params) {
     g_m <- g_m[g_m$lane <= cap, , drop = FALSE]
   }
 
-  # Map lanes to y positions across the band [-h, h] (anno's even spacing):
-  # minus lanes fill the lower positions, plus lanes the upper ones, every row
-  # the same height `step`. Rects of height `step` then touch with no gap.
+  # Map lanes to y positions across the band [-h, h] (see .stack_ypos): every
+  # row the same height `step`, so rects of height `step` touch with no gap.
   h <- params$pileup.stack.rel.height %||% 0.9
-  Lp <- if (nrow(g_p)) max(g_p$lane) else 0L
-  Lm <- if (nrow(g_m)) max(g_m$lane) else 0L
-  N  <- Lp + Lm
-  if (N > 1L) {
-    step <- (2 * h) / (N - 1)
-    g_p$ypos <- -h + (Lm + g_p$lane - 1) * step
-    g_m$ypos <- -h + (Lm - g_m$lane) * step
-  } else {
-    step <- 2 * h
-    g_p$ypos <- rep( h, nrow(g_p))
-    g_m$ypos <- rep(-h, nrow(g_m))
-  }
-  g_p$rowh <- rep(step, nrow(g_p))
-  g_m$rowh <- rep(step, nrow(g_m))
+  st <- .stack_ypos(g_p, g_m, h)
+  g_p <- st$g_p; g_m <- st$g_m
+  g_p$rowh <- rep(st$step, nrow(g_p))
+  g_m$rowh <- rep(st$step, nrow(g_m))
   g_all <- rbind(g_p, g_m)
 
   # Carry each read's y onto its blocks, then drop blocks of reads thinned or
@@ -211,15 +200,4 @@ build_pileup <- function(data, ranges, params) {
       if (n_thinned != 1) "s" else "",
       " to fit pileup.max.rows = ", cap, ".")
   sdf$rid[keep]
-}
-
-.empty_pileup_panel <- function(ranges, params) {
-  ggplot() +
-    scale_y_continuous(expand = c(0, 0), breaks = c(-1, 1),
-      limits = c(-1, 1), labels = c(NA, NA), oob = scales::oob_keep) +
-    ylab(NULL) +
-    scale_x_continuous(expand = expansion(params$x.scale.expansion),
-      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep) +
-    theme_bw() +
-    build_theme(params)
 }

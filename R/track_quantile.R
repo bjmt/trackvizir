@@ -28,7 +28,7 @@ track_quantile <- function(data, track.name = NULL,
 build_quantile <- function(data, ranges, params) {
   long <- bin_track_data_grlist(data, ranges, params, "track_quantile")
   if (!nrow(long))
-    return(.empty_dist_panel(ranges, params))
+    return(.empty_panel(ranges, params, c(0, 1)))
   q <- params$quantiles %||% c(0.25, 0.5, 0.75)
   agg <- do.call(rbind, lapply(split(long, long$x), function(d) {
     qs <- stats::quantile(d$y, probs = q, na.rm = TRUE, names = FALSE)

@@ -31,7 +31,7 @@ build_loop <- function(data, ranges, params) {
     stop("[track_loop] `data` must be a GRanges", call. = FALSE)
 
   sub <- subsetByOverlaps(data, ranges)
-  if (!length(sub)) return(.empty_loop_panel(ranges, params))
+  if (!length(sub)) return(.empty_panel(ranges, params, c(0, 1)))
 
   # Resolve per-loop aesthetics from mcols when the corresponding
   # *.col is set; otherwise fall back to the global scalar.
@@ -96,15 +96,4 @@ build_loop <- function(data, ranges, params) {
   if (!is.null(params$aspect.ratio))
     p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
-}
-
-.empty_loop_panel <- function(ranges, params) {
-  ggplot() +
-    scale_y_continuous(expand = c(0, 0), breaks = c(0, 1),
-      limits = c(0, 1), labels = c(NA, NA)) +
-    ylab(NULL) +
-    scale_x_continuous(expand = expansion(params$x.scale.expansion),
-      limits = c(start(ranges)[1], end(ranges)[1])) +
-    theme_bw() +
-    build_theme(params)
 }

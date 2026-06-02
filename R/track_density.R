@@ -24,7 +24,7 @@ build_density <- function(data, ranges, params) {
   final <- prep_track_data(data, ranges, params, "track_density")
   final <- final[!is.na(final$y), ]
   if (!nrow(final))
-    stop("[track_density] No data overlaps the requested range", call. = FALSE)
+    return(.empty_panel(ranges, params, c(0.5, 1.5)))
   if (!"width" %in% names(final))
     final$width <- (end(ranges)[1] - start(ranges)[1]) / max(nrow(final), 1)
   lims <- params$density.limits %||% range(final$y, finite = TRUE)
