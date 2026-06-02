@@ -22,7 +22,7 @@ trackvizir(
   anno.text.position = "strand",
   anno.text.vjust = NULL,
   anno.text.hjust = NULL,
-  anno.text.offset = 0.12,
+  anno.text.offset = 0,
   anno.text.column = NULL,
   anno.arrow.hide = FALSE,
   anno.arrow.spacing = NULL,
@@ -194,18 +194,20 @@ the gene's start / end, off to the side.}
 justification that \code{anno.text.position} would otherwise pick. \code{NULL}
 (the default) keeps the position's natural alignment.}
 
-\item{anno.text.offset}{Numeric. Gap between the label and the gene. For
-\code{"above"} / \code{"below"} (and the strand-aware default) it is a fraction
-of the distance from the centre line to the panel edge; for \code{"left"} /
-\code{"right"} it is a fraction of the window width, scaled down internally so
-the same value reads as a comparable gap on the much wider x axis.
-Default \code{0.12}; use \code{0}
-for a flush label, or a negative value to pull the label
-back toward (or over) the gene. Labels nudged past the panel edge draw
-into the margin
-rather than being clipped, though a very large offset may overlap a
-neighbouring track; \code{anno.stack.rel.height} controls how much headroom
-there is before that happens.}
+\item{anno.text.offset}{Numeric. Extra gap between the label and the gene,
+on top of the automatic clearance. For \code{"above"} / \code{"below"} (and the
+strand-aware default) the automatic gap is carried by \code{vjust} in
+text-height units, so it renders as the same physical distance whatever
+the panel height (no need to retune it per figure); this parameter then
+adds a fraction of the distance from the centre line to the panel edge.
+For \code{"left"} / \code{"right"} it is a fraction of the window width, scaled down
+internally so the same value reads as a comparable gap on the much wider
+x axis. Default \code{0}; a positive value lifts the label further off the
+gene, a negative value pulls it back toward (or over) it. Labels nudged
+past the panel edge draw into the margin rather than being clipped, though
+a very large offset may overlap a neighbouring track;
+\code{anno.stack.rel.height} controls how much headroom there is before that
+happens.}
 
 \item{anno.text.column}{Character or \code{NULL}. Which TxDb column supplies the
 label text, looked up per feature via \code{\link[AnnotationDbi:AnnotationDb-class]{AnnotationDbi::mapIds()}}. \code{NULL}
