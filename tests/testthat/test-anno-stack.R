@@ -131,15 +131,19 @@ test_that("no anno.max.rows message when nothing is hidden", {
   expect_no_message(stack_panel(make_stack_txdb(), anno.max.rows = 5))
 })
 
-test_that("inner-lane labels stay clear of neighbouring gene rows", {
+test_that("inner-lane labels anchor on their gene line and float clear", {
   p <- stack_panel(make_stack_txdb())
-  lines  <- sort(c(seg_y_at(p, 1000), seg_y_at(p, 3000)))  # inner, outer
-  labs   <- label_ys(p)
-  # No label lands exactly on a gene line.
-  expect_false(any(labs %in% lines))
-  # The inner-lane label sits in the gap between its own line and the next
-  # line out, never reaching it.
-  inner_lab <- labs[labs > lines[1] & labs < lines[2]]
-  expect_true(length(inner_lab) >= 1L)
-  expect_true(all(inner_lab < 0.6))
+  lines <- sort(c(seg_y_at(p, 1000), seg_y_at(p, 3000)))   # inner, outer
+  labs  <- label_ys(p)
+  # The clearance above each gene is carried by a font-relative vjust (in
+  # text-height units), not a data-unit y nudge, so a label's anchor sits on
+  # the very line it labels (and the gap renders the same at any panel height).
+  expect_true(all(labs %in% round(lines, 6)))
+  expect_true(lines[1] %in% labs)            # the inner lane is labelled too
+  # These are all + genes, so every label is an "above" label, lifted off its
+  # line by a negative vjust rather than by moving its anchor.
+  tl <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomText"),
+    logical(1)))
+  vj <- vapply(tl, function(i) p$layers[[i]]$aes_params$vjust, numeric(1))
+  expect_true(all(vj < 0))
 })

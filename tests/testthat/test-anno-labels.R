@@ -47,9 +47,13 @@ test_that("gene labels are drawn by default, strand-aware", {
   # the labels are the gene_ids
   labs <- unlist(lapply(tl, function(i) ggplot2::layer_data(p, i)$label))
   expect_setequal(as.character(labs), c("g1", "g2"))
-  # + layer sits above its line (vjust 0), - layer below (vjust 1)
-  vjusts <- vapply(tl, function(i) p$layers[[i]]$aes_params$vjust, numeric(1))
-  expect_setequal(vjusts, c(0, 1))
+  # The vertical clearance is carried by vjust (in text-height units) so the
+  # gap is panel-height independent: the + layer floats above its line
+  # (vjust < 0) and the - layer below (vjust > 1).
+  vjusts <- sort(vapply(tl, function(i) p$layers[[i]]$aes_params$vjust,
+    numeric(1)))
+  expect_lt(vjusts[1], 0)
+  expect_gt(vjusts[2], 1)
 })
 
 test_that("anno.text.hide = TRUE suppresses labels", {
@@ -76,13 +80,14 @@ test_that("position 'right' anchors at gene ends, left-aligned", {
   expect_equal(p$layers[[tl[[1]]]]$aes_params$hjust, 0)
 })
 
-test_that("position 'above' centres over the gene with vjust 0", {
+test_that("position 'above' centres over the gene, floating above it", {
   p <- anno_panel(make_anno_txdb(), anno.text.position = "above")
   tl <- text_layers(p)
   expect_length(tl, 1L)
   d <- ggplot2::layer_data(p, tl[[1]])
   expect_setequal(sort(d$x), c(2500, 7500))           # gene midpoints
-  expect_equal(p$layers[[tl[[1]]]]$aes_params$vjust, 0)
+  # default clearance lifts the label off the gene via a negative vjust
+  expect_lt(p$layers[[tl[[1]]]]$aes_params$vjust, 0)
 })
 
 test_that("anno.text.vjust / hjust override the position defaults", {

@@ -265,6 +265,18 @@ build_anno <- function(data, ranges, params) {
     # both axes.
     off_x <- off * .SIDE_LABEL_OFFSET_SCALE
     gap_frac <- 0.45  # share of a lane's gap an inner label may use
+    # Default vertical clearance for above / below labels is carried by vjust,
+    # not by a data-unit y nudge. vjust shifts text in units of its own height
+    # (a physical distance), so the gap above / below the gene renders the same
+    # whether the anno panel ends up tall or short. A data-unit offset, by
+    # contrast, would shrink or grow with the panel height (hence the old need
+    # to retune anno.text.offset per figure). The gap scales with the gene-body
+    # thickness so it still clears a thick CDS, and `anno.text.offset` (default
+    # 0) adds an optional data-unit nudge on top; `anno.text.vjust` overrides
+    # the whole thing.
+    txt_size  <- params$anno.text.size %||% 2
+    body_lw   <- params$anno.exon.size %||% 5
+    gap_lines <- 0.5 + 0.5 * (body_lw / txt_size)
     add_labels <- function(p, df, place) {
       if (!nrow(df)) return(p)
       mid <- (df$start + df$end) / 2
@@ -283,7 +295,8 @@ build_anno <- function(data, ranges, params) {
         above = df$ypos + eff,
         below = df$ypos - eff,
         left  = df$ypos, right = df$ypos)
-      def_vjust <- switch(place, above = 0, below = 1, left = 0.5, right = 0.5)
+      def_vjust <- switch(place,
+        above = -gap_lines, below = 1 + gap_lines, left = 0.5, right = 0.5)
       def_hjust <- switch(place, above = 0.5, below = 0.5, left = 1, right = 0)
       p + geom_text(aes(x = .data$lx, y = .data$ly, label = .data$anno_label),
         data = df,
