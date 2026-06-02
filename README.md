@@ -200,6 +200,25 @@ atac  <- read_bw("atac.bw", ranges = window)
 bedgr <- read_bg("scores.bedGraph", ranges = window)
 ```
 
+For Hi-C, `read_hic()` reads a tab-delimited contact list into the
+`GInteractions` that `track_hic()` draws. It takes either a named-column table
+(the layout `cooler dump --join` writes) or a headerless BEDPE file:
+
+```r
+contacts <- read_hic("contacts.tsv", ranges = window)  # cooler-style, needs InteractionSet
+loops    <- read_hic("loops.bedpe", format = "bedpe", ranges = window)
+```
+
+`read_loops()` reads the same table / BEDPE inputs (and a plain BED) into the
+simple `GRanges` that `track_loop()` draws, collapsing each anchor to a single
+coordinate. Use `anchor` to take that coordinate from the start, centre, or end
+of each anchor:
+
+```r
+arcs <- read_loops("loops.bedpe", format = "bedpe", anchor = "centre",
+  ranges = window)
+```
+
 ## Large windows
 
 Over very wide windows, the dense tracks (`track_density()`, `track_logo()`,
