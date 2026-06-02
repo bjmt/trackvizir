@@ -1,5 +1,9 @@
 # trackvizir
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/bjmt/trackvizir/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/bjmt/trackvizir/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
 > Compose genomic tracks with `+`, the way you'd layer a ggplot, and render them
 > as one stacked, aligned figure.
 
