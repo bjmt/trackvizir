@@ -24,6 +24,11 @@
 #' @param ... Any global parameter from [trackvizir()] to override for this
 #'   track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_coords()
 #' @export
 track_coords <- function(data = NULL, track.name = NULL, rel.size = 0.5,
   style = c("bracket", "ticks"),
@@ -75,23 +80,29 @@ build_coords <- function(data, ranges, params) {
       geom_segment(aes(y = 1, yend = 1, x = 1, xend = 2),
         linewidth = params$zero.line.size, colour = params$zero.line.colour) +
       geom_segment(aes(y = 0.5, yend = 1, x = 1, xend = 1),
-        linewidth = params$zero.line.size / 2, colour = params$zero.line.colour) +
+        linewidth = params$zero.line.size / 2,
+        colour = params$zero.line.colour) +
       geom_segment(aes(y = 0.5, yend = 1, x = 2, xend = 2),
-        linewidth = params$zero.line.size / 2, colour = params$zero.line.colour) +
+        linewidth = params$zero.line.size / 2,
+        colour = params$zero.line.colour) +
       geom_segment(aes(y = 0.5, yend = 1, x = 1.5, xend = 1.5),
-        linewidth = params$zero.line.size / 2, colour = params$zero.line.colour) +
+        linewidth = params$zero.line.size / 2,
+        colour = params$zero.line.colour) +
       annotate("text", x = 1, y = num_y, vjust = 1, hjust = 0,
         size = params$coord.text.size, colour = params$coord.text.colour,
-        family = params$coord.text.family, fontface = params$coord.text.fontface,
+        family = params$coord.text.family,
+        fontface = params$coord.text.fontface,
         label = format(start(ranges), scientific = FALSE, big.mark = ",")) +
       annotate("text", x = 1.5, y = num_y, vjust = 1, hjust = 0.5,
         size = params$coord.text.size, colour = params$coord.text.colour,
-        family = params$coord.text.family, fontface = params$coord.text.fontface,
+        family = params$coord.text.family,
+        fontface = params$coord.text.fontface,
         label = format(round(mean(c(end(ranges), start(ranges)))),
           scientific = FALSE, big.mark = ",")) +
       annotate("text", x = 2, y = num_y, vjust = 1, hjust = 1,
         size = params$coord.text.size, colour = params$coord.text.colour,
-        family = params$coord.text.family, fontface = params$coord.text.fontface,
+        family = params$coord.text.family,
+        fontface = params$coord.text.fontface,
         label = format(end(ranges), scientific = FALSE, big.mark = ","))
   }
   p <- p +

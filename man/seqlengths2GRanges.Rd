@@ -16,3 +16,8 @@ seqlength.
 \description{
 Convert seqlengths to a GRanges
 }
+\examples{
+gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 100))
+GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+seqlengths2GRanges(gr)
+}

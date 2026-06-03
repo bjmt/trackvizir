@@ -24,3 +24,8 @@ Like \code{\link[=track_bar]{track_bar()}}, but always treats the data as a sing
 for non-stranded coverage, where what you want is a histogram-of-bin-values
 view.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_histo(tv_example$gr, "histogram")
+}

@@ -12,3 +12,7 @@ Invisibly returns the named list of defaults.
 \description{
 Print the default values for every trackvizir parameter
 }
+\examples{
+defaults <- trackvizir_defaults()
+head(names(defaults))
+}

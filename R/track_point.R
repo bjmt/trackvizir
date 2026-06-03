@@ -7,6 +7,10 @@
 #' @param point.size Numeric. Size of each point.
 #' @param point.shape Integer. ggplot2 shape code.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_point(tv_example$gr, "points")
 #' @export
 track_point <- function(data, track.name = NULL, point.size = 1,
   point.shape = 16, ...) {
@@ -27,7 +31,8 @@ build_point <- function(data, ranges, params) {
       shape = params$point.shape %||% 16,
       alpha = params$alpha) +
     scale_colour_manual(values = pcols, guide = "none") +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    scale_x_continuous(
+      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion))
   build_plot_shell(p, final, params, ranges)
 }

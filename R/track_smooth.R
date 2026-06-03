@@ -15,6 +15,10 @@
 #' @param smooth.se Logical. Whether to draw the confidence ribbon.
 #'   Defaults to `TRUE`.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_smooth(tv_example$gr, "smoothed")
 #' @export
 track_smooth <- function(data, track.name = NULL,
   smooth.method = "loess", smooth.span = 0.5, smooth.se = TRUE, ...) {

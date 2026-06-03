@@ -37,3 +37,12 @@ Called for side effects; returns the file path invisibly.
 Wrapper around \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} that accepts a \code{trackvizir.trackGroup},
 \code{trackvizir.trackGroupPlot}, or \code{ggplot} / patchwork object.
 }
+\examples{
+data(tv_example)
+tg <- trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_coords()
+out <- tempfile(fileext = ".png")
+save_tracks(tg, out, base_height = 2, base_width = 6)
+
+}

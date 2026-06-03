@@ -43,3 +43,8 @@ confidence ribbon. Per-strand splitting works the same way as
 \code{\link[=track_line]{track_line()}}: with \code{ignore.strand = FALSE}, the \code{+} and \code{-} strands
 fit independent curves coloured by \code{colour.pos} / \code{colour.neg}.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_smooth(tv_example$gr, "smoothed")
+}

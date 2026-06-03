@@ -18,6 +18,13 @@
 #'   positive number to set an explicit bp width.
 #' @param line.size Numeric. Line width of the segment.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' gr <- tv_example$gr
+#' gr$low <- gr$score - 0.5
+#' gr$high <- gr$score + 0.5
+#' trackvizir(tv_example$window) +
+#'   track_errorbar(gr)
 #' @export
 track_errorbar <- function(data, track.name = NULL,
   low.col = "low", high.col = "high",

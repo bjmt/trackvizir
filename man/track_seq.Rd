@@ -39,3 +39,8 @@ window. Like \code{\link[=track_dynseq]{track_dynseq()}}, but with every letter 
 fixed height (no scoring). Useful as a reference strip at small genomic
 zooms, where the underlying DNA is what matters.
 }
+\examples{
+data(tv_example)
+trackvizir(GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 60))) +
+  track_seq(genome = tv_example$genome)
+}

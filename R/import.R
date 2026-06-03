@@ -10,8 +10,19 @@
 #' @param minusIsNegative If `TRUE`, multiply minus-strand scores by `-1`.
 #'
 #' @return A sorted [GenomicRanges::GRanges].
+#' @examples
+#' if (.Platform$OS.type != "windows") {
+#'   gr <- GenomicRanges::GRanges("chr1",
+#'     IRanges::IRanges(seq(1, 901, by = 100), width = 100),
+#'     score = seq_len(10))
+#'   GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+#'   bw <- tempfile(fileext = ".bw")
+#'   rtracklayer::export.bw(gr, bw)
+#'   read_bw(bw)
+#' }
 #' @export
-read_bw <- function(plus, minus = NULL, ranges = NULL, minusIsNegative = FALSE) {
+read_bw <- function(plus, minus = NULL, ranges = NULL,
+  minusIsNegative = FALSE) {
   imp <- function(f) {
     if (is.null(ranges)) rtracklayer::import.bw(f)
     else rtracklayer::import.bw(f, which = ranges)
@@ -31,8 +42,16 @@ read_bw <- function(plus, minus = NULL, ranges = NULL, minusIsNegative = FALSE) 
 #'
 #' @inheritParams read_bw
 #' @return A sorted [GenomicRanges::GRanges].
+#' @examples
+#' gr <- GenomicRanges::GRanges("chr1",
+#'   IRanges::IRanges(seq(1, 901, by = 100), width = 100), score = seq_len(10))
+#' GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+#' bg <- tempfile(fileext = ".bedGraph")
+#' rtracklayer::export.bedGraph(gr, bg)
+#' read_bg(bg)
 #' @export
-read_bg <- function(plus, minus = NULL, ranges = NULL, minusIsNegative = FALSE) {
+read_bg <- function(plus, minus = NULL, ranges = NULL,
+  minusIsNegative = FALSE) {
   imp <- function(f) {
     if (is.null(ranges)) rtracklayer::import.bedGraph(f)
     else rtracklayer::import.bedGraph(f, which = ranges)
@@ -131,6 +150,11 @@ read_bg <- function(plus, minus = NULL, ranges = NULL, minusIsNegative = FALSE) 
 #'
 #' @return A [InteractionSet::GInteractions] with the contact value in its
 #'   `mcols()`.
+#' @examples
+#' data(tv_example)
+#' if (requireNamespace("InteractionSet", quietly = TRUE)) {
+#'   read_hic(tv_example$contacts)
+#' }
 #' @export
 read_hic <- function(file, ranges = NULL, score.col = NULL,
   format = c("table", "bedpe"),
@@ -148,7 +172,7 @@ read_hic <- function(file, ranges = NULL, score.col = NULL,
   # taken as-is, so `format` only matters when reading from a path.
   bedpe_file <- !is.data.frame(file) && format == "bedpe"
   df <- .read_interval_df(file, format, "read_hic", ...)
-  if (bedpe_file) anchor.cols <- .BEDPE_COLS[1:6]
+  if (bedpe_file) anchor.cols <- .BEDPE_COLS[seq_len(6)]
   if (is.null(score.col)) score.col <- if (bedpe_file) "score" else "count"
   score.col <- .resolve_score_col(score.col, df, "read_hic")
 
@@ -220,6 +244,9 @@ read_hic <- function(file, ranges = NULL, score.col = NULL,
 #'
 #' @return A [GenomicRanges::GRanges], one range per loop, with any carried
 #'   value in its `mcols()`.
+#' @examples
+#' data(tv_example)
+#' read_loops(tv_example$contacts)
 #' @export
 read_loops <- function(file, ranges = NULL,
   format = c("table", "bedpe", "bed"),
@@ -252,7 +279,7 @@ read_loops <- function(file, ranges = NULL,
     p2 <- df[[bed.cols[3]]]                   # loop's two anchors
     keep <- rep(TRUE, nrow(df))
   } else {
-    if (!is_df && format == "bedpe") anchor.cols <- .BEDPE_COLS[1:6]
+    if (!is_df && format == "bedpe") anchor.cols <- .BEDPE_COLS[seq_len(6)]
     miss <- setdiff(anchor.cols, colnames(df))
     if (length(miss))
       stop("[read_loops] column(s) not found: ", paste(miss, collapse = ", "),

@@ -23,6 +23,11 @@
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_line(tv_example$gr) +
+#'   track_hline(0)
 #' @export
 track_hline <- function(y, track.name = NULL,
   linetype = "dashed", colour = "grey40", line.size = 0.5,

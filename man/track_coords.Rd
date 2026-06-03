@@ -54,3 +54,9 @@ plotted region as a labelled bracket. Useful as the bottom track of a
 figure. The track-name label defaults to bottom-aligned so it sits on
 the same baseline as the coordinate numbers.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_coords()
+}

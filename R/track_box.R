@@ -29,6 +29,11 @@
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_box(tv_example$highlight)
 #' @export
 track_box <- function(data, track.name = NULL,
   fill = "khaki", colour = NA, alpha = 0.3,

@@ -27,3 +27,8 @@ A \code{trackvizir.trackData} object.
 Plot scored ranges as points at bin midpoints. Useful for sparse data
 (e.g. peak calls) or when an area/bar plot would visually saturate.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_point(tv_example$gr, "points")
+}

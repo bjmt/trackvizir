@@ -24,3 +24,7 @@ todo
 todo.txt
 /doc/
 /Meta/
+trackvizir.BiocCheck/
+*.Rcheck/
+trackvizir_*.tar.gz
+*.swp

@@ -1,8 +1,13 @@
 ---
 title: "Getting started with trackvizir"
+author:
+- name: Benjamin Jean-Marie Tremblay
+  email: benjmtremblay@gmail.com
+package: trackvizir
 output:
-  rmarkdown::html_vignette:
+  BiocStyle::html_document:
     toc: true
+    toc_float: true
 vignette: >
   %\VignetteIndexEntry{Getting started with trackvizir}
   %\VignetteEngine{knitr::rmarkdown}
@@ -18,7 +23,8 @@ knitr::opts_chunk$set(
   dpi = 96,
   out.width = "100%",
   message = FALSE,
-  warning = FALSE
+  warning = FALSE,
+  crop = NULL
 )
 ```
 
@@ -354,10 +360,13 @@ plot_tracks(tg_inline)
 accepts the trackvizir objects directly, so you don't have to build the plot
 yourself first:
 
-```{r save, eval = FALSE}
-save_tracks(tg,  "tracks-wide.pdf",   base_height = 7,   base_width = 7)
-save_tracks(tg2, "tracks-zoomed.pdf", base_height = 4.5, base_width = 7)
+```{r save, fig.show = "hide"}
+save_tracks(tg,  tempfile(fileext = ".pdf"), base_height = 7,   base_width = 7)
+save_tracks(tg2, tempfile(fileext = ".pdf"), base_height = 4.5, base_width = 7)
 ```
+
+In your own scripts you would pass a real path, such as `"tracks-wide.pdf"`,
+rather than a temporary file.
 
 # Distributional and uncertainty tracks
 
@@ -582,6 +591,20 @@ Every option `trackvizir()` accepts can also be overridden per track. So
 globally, but only for that one panel. For the full list, run `?trackvizir`,
 or call `trackvizir_defaults()` to print the current defaults.
 
-```{r defaults, eval = FALSE}
-trackvizir_defaults()
+```{r defaults, results = "hide"}
+defaults <- trackvizir_defaults()
+```
+
+`trackvizir_defaults()` prints every default as it returns them (125 in all).
+Here are the first few:
+
+```{r defaults-show}
+length(defaults)
+head(defaults, 8)
+```
+
+# Session info
+
+```{r session-info}
+sessionInfo()
 ```

@@ -24,3 +24,8 @@ Plot scored ranges as bars. Width can come from the data ranges directly
 (when \code{nbins}/\code{bin.size} are \code{NULL}) or from binning. Bars below zero are
 coloured with \code{colour.neg}.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_bar(tv_example$gr, "bar")
+}

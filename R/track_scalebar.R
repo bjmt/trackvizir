@@ -18,6 +18,11 @@
 #' @param ... Any global parameter from [trackvizir()] to override for this
 #'   track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_scalebar()
 #' @export
 track_scalebar <- function(data = NULL, track.name = NULL, rel.size = 0.25,
   scalebar.width = NULL, scalebar.label = NULL,

@@ -21,6 +21,7 @@
 #' @importFrom S4Vectors split
 #' @importFrom methods is
 #' @importFrom stats setNames
+#' @importFrom withr with_seed
 #' @importFrom grid unit textGrob viewport pushViewport popViewport gpar
 #'   widthDetails convertUnit convertWidth convertHeight rasterGrob grid.draw
 #' @importFrom ggplot2 ggplot ggsave ggproto aes geom_segment geom_bar

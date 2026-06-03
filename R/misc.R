@@ -6,11 +6,13 @@ norm_fun <- function(x, newMin = 0.05, newMax = 0.95) {
   }
 }
 
-bin_ranges <- function(xranges, nbins = NULL, bin.size = NULL, where = "trackvizir") {
+bin_ranges <- function(xranges, nbins = NULL, bin.size = NULL,
+  where = "trackvizir") {
   if (!is.null(nbins) && !is.null(bin.size))
     stop("[", where, "] Please only provide one of nbins, bin.size")
   else if (is.null(nbins) && is.null(bin.size)) {
-    message("[", where, "] Both nbins and bin.size are NULL, using bin.size = 1")
+    message("[", where,
+      "] Both nbins and bin.size are NULL, using bin.size = 1")
     bin.size <- 1
   }
   if (!is.null(nbins))
@@ -85,11 +87,13 @@ bins_fun <- function(bins, data, score.col = NULL, bin.strat = "avg",
   if (is.null(score.col)) {
     score.col <- colnames(mcols(data))
     if (!length(score.col))
-      stop("[", where, "] Need a data column to compute bin data, couldn't find any")
+      stop("[", where,
+        "] Need a data column to compute bin data, couldn't find any")
     else {
       if (length(score.col) > 1) {
         message("[", where,
-          "] Found more than one metadata column in GRanges object, using first one",
+          "] Found more than one metadata column in GRanges object, ",
+          "using first one",
           " (set score.col to use a specific column)")
         score.col <- score.col[1]
       }
@@ -109,7 +113,8 @@ bins_fun <- function(bins, data, score.col = NULL, bin.strat = "avg",
     data_p <- data[as.character(strand(data)) %in% c("+", "*")]
     data_m <- data[as.character(strand(data)) %in% c("-", "*")]
     binned_p <- switch(bin.strat,
-      avg = binnedAverage(bins, coverage(data_p, weight = score.col), score.col),
+      avg = binnedAverage(bins, coverage(data_p, weight = score.col),
+        score.col),
       sum = binnedSum(bins, coverage(data_p, weight = score.col), score.col),
       max = binnedMax(bins, coverage(data_p, weight = score.col), score.col),
       min = binnedMin(bins, coverage(data_p, weight = score.col), score.col),
@@ -117,7 +122,8 @@ bins_fun <- function(bins, data, score.col = NULL, bin.strat = "avg",
     )
     strand(binned_p) <- "+"
     binned_m <- switch(bin.strat,
-      avg = binnedAverage(bins, coverage(data_m, weight = score.col), score.col),
+      avg = binnedAverage(bins, coverage(data_m, weight = score.col),
+        score.col),
       sum = binnedSum(bins, coverage(data_m, weight = score.col), score.col),
       max = binnedMax(bins, coverage(data_m, weight = score.col), score.col),
       min = binnedMin(bins, coverage(data_m, weight = score.col), score.col),
@@ -127,26 +133,6 @@ bins_fun <- function(bins, data, score.col = NULL, bin.strat = "avg",
     sort(c(binned_p, binned_m))
   }
 }
-
-# bins_avg <- function(bins, data, score.col = NULL, where = "trackvizir") {
-#   fixed <- fix_seqlevels(bins, data)
-#   bins <- fixed$ranges
-#   data <- fixed$data
-#   if (is.null(score.col)) {
-#     score.col <- colnames(mcols(data))
-#     if (!length(score.col))
-#       stop("[", where, "] Need a data column to compute bin data, couldn't find any")
-#     else {
-#       if (length(score.col) > 1) {
-#         message("[", where,
-#           "] Found more than one metadata column in GRanges object, using first one",
-#           " (set score.col to use a specific column)")
-#         score.col <- score.col[1]
-#       }
-#     }
-#   }
-#   binnedAverage(bins, coverage(data, weight = score.col), score.col)
-# }
 
 bins_count <- function(bins, data) {
   fixed <- fix_seqlevels(bins, data)
@@ -192,6 +178,10 @@ fix_seqlevels <- function(ranges, data) {
 #' @param x An object with non-NA `seqlengths()` (e.g. a GRanges or TxDb).
 #' @return A [GenomicRanges::GRanges] covering each chromosome from 1 to its
 #'   seqlength.
+#' @examples
+#' gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 100))
+#' GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+#' seqlengths2GRanges(gr)
 #' @export
 seqlengths2GRanges <- function(x) {
   sl <- seqlengths(x)
@@ -208,6 +198,8 @@ seqlengths2GRanges <- function(x) {
 #' @param start Integer vector of start coordinates.
 #' @param end Integer vector of end coordinates.
 #' @return A [GenomicRanges::GRanges].
+#' @examples
+#' coords2GRanges("chr1", 1, 10000)
 #' @export
 coords2GRanges <- function(chr, start, end) {
   GRanges(chr, IRanges(start, end))
@@ -220,7 +212,7 @@ TxDb2GRanges <- function(x) {
     keep.extra.columns = TRUE, seqnames.field = "tx_chrom",
     start.field = "tx_start", end.field = "tx_end",
     strand.field = "tx_strand")
-  x$transcripts$annotation = "Transcript"
+  x$transcripts$annotation <- "Transcript"
   x$transcripts$gene_name <- x$genes$gene_id[x$transcripts$tx_id]
   x$transcripts$exon_rank <- NA_integer_
   x$transcripts$exon_id <- NA_integer_
@@ -242,7 +234,8 @@ TxDb2GRanges <- function(x) {
   x
 }
 
-get_ranges <- function(data, local.ranges, global.ranges, prune.seqlevels = FALSE) {
+get_ranges <- function(data, local.ranges, global.ranges,
+  prune.seqlevels = FALSE) {
   if (!is.null(local.ranges))
     ranges <- local.ranges
   else if (!is.null(global.ranges))
@@ -262,6 +255,9 @@ get_ranges <- function(data, local.ranges, global.ranges, prune.seqlevels = FALS
 #'
 #' @param x A GRanges (or similar) whose seqlevels include unused chromosomes.
 #' @return `x` with seqlevels restricted to those actually referenced.
+#' @examples
+#' data(tv_example)
+#' prune_seqlevels(tv_example$gr)
 #' @export
 prune_seqlevels <- function(x) {
   seqlevels(x) <- sort(unique(as.character(seqnames(x))))
@@ -272,6 +268,7 @@ calc_ranges_from_data <- function(data, prune.seqlevels = FALSE) {
   if (prune.seqlevels)
     data <- prune_seqlevels(data)
   if (anyNA(seqlengths(data)))
-    stop("To compute ranges from data, NA values cannot be present in seqlengths(data)")
+    stop("To compute ranges from data, NA values cannot be present in ",
+      "seqlengths(data)")
   seqlengths2GRanges(data)
 }

@@ -30,3 +30,10 @@ lower and upper quantiles plus a line at the median (or whatever
 middle quantile is supplied). Cleaner than \code{\link[=track_boxplot]{track_boxplot()}} /
 \code{\link[=track_violin]{track_violin()}} for large windows where per-bin boxes would crowd.
 }
+\examples{
+data(tv_example)
+samples <- GenomicRanges::GRangesList(
+  s1 = tv_example$gr, s2 = tv_example$gr2)
+trackvizir(tv_example$window) +
+  track_quantile(samples)
+}

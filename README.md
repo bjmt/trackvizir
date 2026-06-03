@@ -276,4 +276,16 @@ trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
 `trackvizir` is still under active development, though every track type listed
 above is implemented now. Contributions and suggestions are very welcome.
 
+## Citation
+
+A very early version of `trackvizir` produced some of the figures in:
+
+> Tremblay BJM, Santini CP, Cheng Y, Zhang X, Rosa S, Qüesta JI (2024).
+> Interplay between coding and non-coding regulation drives the Arabidopsis
+> seed-to-seedling transition. *Nature Communications* 15, 1724.
+> [doi:10.1038/s41467-024-46082-5](https://doi.org/10.1038/s41467-024-46082-5)
+
+If `trackvizir` is useful in your own work, citing that paper is appreciated.
+See `citation("trackvizir")` for the formatted entry.
+
 [ggplot2]: https://ggplot2.tidyverse.org

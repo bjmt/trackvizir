@@ -34,3 +34,10 @@ Without binning (the default), boxplots are drawn at each raw scored
 position, which is typically much too dense to read, so you'll usually
 want to set \code{nbins} or \code{bin.size} to aggregate first.
 }
+\examples{
+data(tv_example)
+samples <- GenomicRanges::GRangesList(
+  s1 = tv_example$gr, s2 = tv_example$gr2)
+trackvizir(tv_example$window) +
+  track_boxplot(samples)
+}

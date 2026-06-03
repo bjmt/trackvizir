@@ -48,3 +48,9 @@ overlaid, \code{y} values are in the host panel's y coordinate space
 (when standalone, the panel y range is \verb{[0, 1]}). For vertical
 position markers driven by a GRanges, use \code{\link[=track_vline]{track_vline()}}.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_line(tv_example$gr) +
+  track_hline(0)
+}

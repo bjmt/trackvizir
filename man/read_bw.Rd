@@ -23,3 +23,14 @@ Wrapper around \code{\link[rtracklayer:BigWigFile]{rtracklayer::import.bw()}} th
 optionally combines it with a \code{-}-strand bigWig, and (optionally) negates
 the minus-strand scores so they sit below zero on a stacked plot.
 }
+\examples{
+if (.Platform$OS.type != "windows") {
+  gr <- GenomicRanges::GRanges("chr1",
+    IRanges::IRanges(seq(1, 901, by = 100), width = 100),
+    score = seq_len(10))
+  GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+  bw <- tempfile(fileext = ".bw")
+  rtracklayer::export.bw(gr, bw)
+  read_bw(bw)
+}
+}

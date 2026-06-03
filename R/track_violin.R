@@ -8,6 +8,12 @@
 #' @param violin.width Numeric. Width of each violin (passed to
 #'   [ggplot2::geom_violin()] via `width`).
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' samples <- GenomicRanges::GRangesList(
+#'   s1 = tv_example$gr, s2 = tv_example$gr2)
+#' trackvizir(tv_example$window) +
+#'   track_violin(samples)
 #' @export
 track_violin <- function(data, track.name = NULL,
   violin.width = NULL, ...) {

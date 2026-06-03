@@ -21,3 +21,11 @@ A sorted \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges}.
 \description{
 Read a bedGraph file into a stranded GRanges
 }
+\examples{
+gr <- GenomicRanges::GRanges("chr1",
+  IRanges::IRanges(seq(1, 901, by = 100), width = 100), score = seq_len(10))
+GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+bg <- tempfile(fileext = ".bedGraph")
+rtracklayer::export.bedGraph(gr, bg)
+read_bg(bg)
+}

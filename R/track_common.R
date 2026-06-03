@@ -5,8 +5,10 @@ prep_track <- function(args, data, trackType) {
   if (!trackType %in% TRACK_TYPES_SKIP_DATA_CHECK) {
     data <- check_data(data, where, FALSE)
   }
-  cls <- c(if (trackType == "vspace") "trackvizir.vspace", "trackvizir.trackData")
-  structure(list(Track.type = trackType, Ranges = ranges, Params = params, Data = data),
+  cls <- c(if (trackType == "vspace") "trackvizir.vspace",
+    "trackvizir.trackData")
+  structure(
+    list(Track.type = trackType, Ranges = ranges, Params = params, Data = data),
     class = cls)
 }
 
@@ -69,6 +71,11 @@ check_data <- function(d, where = "trackvizir", is.vspace = FALSE) {
 #'
 #' @param x A `trackvizir.trackGroup`.
 #' @return A `trackvizir.trackGroupPlot`.
+#' @examples
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr)
+#' build_tracks(tg)
 #' @export
 build_tracks <- function(x) {
   if (!is(x, "trackvizir.trackGroup"))
@@ -165,7 +172,8 @@ resolve_track_ranges <- function(track, global.ranges) {
   }
   list(
     above = if (i > 1L) find(rev(seq_len(i - 1L))) else NULL,
-    below = if (i < length(tracks)) find(seq.int(i + 1L, length(tracks))) else NULL)
+    below = if (i < length(tracks))
+      find(seq.int(i + 1L, length(tracks))) else NULL)
 }
 
 .first_or_null <- function(r) {
@@ -244,7 +252,8 @@ build_track <- function(track, global.params, global.ranges,
     return(list(trackPlot = NULL, trackName = trackName, params = params))
   builder <- TRACK_BUILDERS[[track$Track.type]]
   if (is.null(builder))
-    stop("[track #", track_num, "] Unknown Track.type: ", track$Track.type, call. = FALSE)
+    stop("[track #", track_num, "] Unknown Track.type: ", track$Track.type,
+      call. = FALSE)
   p <- builder(track$Data, ranges, params)
   # Rasterize data layers before highlights / extras are appended so those
   # stay vector. Skip for "overlay": its sub-tracks already had this
@@ -331,14 +340,18 @@ build_plot_shell <- function(p, final, params, ranges) {
     format(if (is.na(params$ylims[1])) ymin_obs else params$ylims[1]),
     format(if (is.na(params$ylims[2])) ymax_obs else params$ylims[2])
   )
-  if (!is.na(params$y.ticks.labels[1])) y.ticks.labels[1] <- params$y.ticks.labels[1]
-  if (!is.na(params$y.ticks.labels[2])) y.ticks.labels[2] <- params$y.ticks.labels[2]
+  if (!is.na(params$y.ticks.labels[1]))
+    y.ticks.labels[1] <- params$y.ticks.labels[1]
+  if (!is.na(params$y.ticks.labels[2]))
+    y.ticks.labels[2] <- params$y.ticks.labels[2]
   ybreaks <- c(ymin_obs, ymax_obs)
   if (!is.na(params$ylims[1])) ybreaks[1] <- params$ylims[1]
   if (!is.na(params$ylims[2])) ybreaks[2] <- params$ylims[2]
   p <- p +
-    scale_y_continuous(expand = c(0, 0), breaks = ybreaks, oob = scales::oob_squish_any,
-      limits = ybreaks, labels = if (params$y.ticks.labels.outside.hide) c(NA, NA)
+    scale_y_continuous(
+      expand = c(0, 0), breaks = ybreaks, oob = scales::oob_squish_any,
+      limits = ybreaks,
+      labels = if (params$y.ticks.labels.outside.hide) c(NA, NA)
         else y.ticks.labels) +
     ylab(NULL) +
     theme_bw() +
@@ -500,7 +513,8 @@ bin_track_data <- function(data, ranges, params, where) {
   }
   bins <- bin_ranges(ranges, params$nbins, params$bin.size, where)
   binScores <- subsetByOverlaps(data, ranges)
-  binScores <- bins_fun(bins, binScores, params$score.col, params$bin.strat, where,
+  binScores <- bins_fun(bins, binScores, params$score.col, params$bin.strat,
+    where,
     params$ignore.strand)
   binScoresDF <- as.data.frame(binScores)
   data.frame(
@@ -546,7 +560,8 @@ apply_smoothing <- function(df, params) {
   if (is.null(params$bin.smooth.k)) return(df)
   for (s in unique(df$strand)) {
     sel <- df$strand == s
-    df$y[sel] <- RcppRoll::roll_mean(df$y[sel], n = params$bin.smooth.k, fill = NA)
+    df$y[sel] <-
+      RcppRoll::roll_mean(df$y[sel], n = params$bin.smooth.k, fill = NA)
   }
   df
 }

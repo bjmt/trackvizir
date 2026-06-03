@@ -26,6 +26,12 @@
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' labels <- tv_example$gr[seq(1, 1000, by = 250)]
+#' labels$label <- paste0("p", seq_along(labels))
+#' trackvizir(tv_example$window) +
+#'   track_text(labels)
 #' @export
 track_text <- function(data, track.name = NULL, label.col = "label",
   anchor = c("start", "midpoint"),

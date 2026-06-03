@@ -17,3 +17,8 @@ A \code{trackvizir.trackGroup} with \code{y} appended.
 \description{
 Add a track to a track group
 }
+\examples{
+data(tv_example)
+tg <- trackvizir(tv_example$window)
+tg + track_area(tv_example$gr)
+}

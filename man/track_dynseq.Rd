@@ -45,15 +45,17 @@ A \code{trackvizir.trackData} object.
 }
 \description{
 Render per-base sequence letters scaled by score: positive scores stretch
-the letter upward, negative scores render it flipped downward (\code{view_motifs()}
+the letter upward, negative scores render it flipped downward
+(\code{view_motifs()}
 \code{flip.neg = TRUE} convention). Switches automatically to up/down bars when
 the plot window is too wide for letters to be legible.
 }
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {
   g <- c(chr1 = paste(sample(c("A","C","G","T"), 1000, TRUE), collapse=""))
-  gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1:1000, 1:1000),
-          score = sin(seq_len(1000)/100))
+  gr <- GenomicRanges::GRanges("chr1",
+          IRanges::IRanges(seq_len(1000), seq_len(1000)),
+          score = sin(seq_len(1000) / 100))
   trackvizir(GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 60))) +
     track_dynseq(gr, "dynseq", genome = g, bar = FALSE)
 }

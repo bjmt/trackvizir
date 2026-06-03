@@ -47,3 +47,11 @@ The track is a thin decorator with no y axis and a transparent
 background so overlays show the host track through it. For
 horizontal reference lines, use \code{\link[=track_hline]{track_hline()}} instead.
 }
+\examples{
+data(tv_example)
+marks <- GenomicRanges::GRanges("chr1",
+  IRanges::IRanges(c(2500, 5000, 7500), width = 1))
+trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_vline(marks)
+}

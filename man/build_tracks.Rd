@@ -18,3 +18,9 @@ Eagerly construct each track's ggplot and aggregate them into a
 rendered or saved several times, since building once and reusing the result
 avoids rebinning the data each time.
 }
+\examples{
+data(tv_example)
+tg <- trackvizir(tv_example$window) +
+  track_area(tv_example$gr)
+build_tracks(tg)
+}

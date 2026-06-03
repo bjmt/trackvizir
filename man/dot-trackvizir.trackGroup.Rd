@@ -17,3 +17,10 @@ A \code{trackvizir.trackGroup} with the indicated tracks removed.
 \description{
 Remove tracks from a track group by index
 }
+\examples{
+data(tv_example)
+tg <- trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_line(tv_example$gr2)
+tg - 1
+}

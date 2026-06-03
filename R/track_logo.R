@@ -75,7 +75,8 @@ build_logo <- function(data, ranges, params) {
   if (is.character(pos) && length(pos) == 1L)
     pos <- .parse_ranges_string(pos, "track_logo")
   if (!is(pos, "GRanges") || length(pos) != 1)
-    stop("[track_logo] `position` must be a length-1 GRanges or 'chr:start-end' ",
+    stop("[track_logo] `position` must be a length-1 GRanges or ",
+      "'chr:start-end' ",
       "string", call. = FALSE)
   x_start <- start(pos)[1]
 
@@ -108,7 +109,8 @@ build_logo <- function(data, ranges, params) {
   p <- ggplot(pdat, aes(x = .data$x, y = .data$y, group = .data$letter.id,
       fill = .data$group)) +
     geom_polygon(na.rm = TRUE) +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    scale_x_continuous(
+      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion)) +
     scale_y_continuous(expand = c(0.02, 0), limits = yrange) +
     ylab(NULL) +

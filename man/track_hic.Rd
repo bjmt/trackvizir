@@ -36,3 +36,11 @@ a log transform before the values are mapped to colour.
 This track needs the \pkg{InteractionSet} package, which is a soft
 (Suggested) dependency; install it to use \code{track_hic()}.
 }
+\examples{
+data(tv_example)
+if (requireNamespace("InteractionSet", quietly = TRUE)) {
+  gi <- read_hic(tv_example$contacts)
+  trackvizir(tv_example$window) +
+    track_hic(gi)
+}
+}

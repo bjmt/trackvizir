@@ -19,6 +19,12 @@
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' samples <- GenomicRanges::GRangesList(
+#'   s1 = tv_example$gr, s2 = tv_example$gr2)
+#' trackvizir(tv_example$window) +
+#'   track_boxplot(samples)
 #' @export
 track_boxplot <- function(data, track.name = NULL,
   boxplot.width = NULL, ...) {

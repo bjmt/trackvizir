@@ -28,7 +28,8 @@ in the group it renders nothing.
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {
   r <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 1000))
-  gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(seq(1, 901, 100), width = 100))
+  gr <- GenomicRanges::GRanges("chr1",
+    IRanges::IRanges(seq(1, 901, 100), width = 100))
   gr$score <- runif(length(gr))
   trackvizir(r, side.plot = "violin") +
     track_line(gr) +

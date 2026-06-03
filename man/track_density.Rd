@@ -38,3 +38,8 @@ mapped to a fill colour. With \code{colour.lut = NULL}, a diverging
 red/grey/blue gradient centred on zero is used; with a vector
 \code{colour.lut}, a discrete \code{scale_fill_viridis_c}-style mapping is used.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_density(tv_example$gr, "density")
+}

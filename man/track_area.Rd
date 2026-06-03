@@ -23,3 +23,8 @@ A \code{trackvizir.trackData} object.
 Plot scored ranges as a filled area. Values below zero are coloured with
 \code{colour.neg} and clipped at the zero line.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_area(tv_example$gr, "coverage")
+}

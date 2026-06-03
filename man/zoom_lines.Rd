@@ -37,7 +37,8 @@ separate detail panels is not supported; that column renders blank.
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {
   wide <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 10000))
-  gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(seq(1, 9901, 100), width = 100))
+  gr <- GenomicRanges::GRanges("chr1",
+    IRanges::IRanges(seq(1, 9901, 100), width = 100))
   gr$score <- runif(length(gr))
   trackvizir(wide) +
     track_line(gr) +

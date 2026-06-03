@@ -21,6 +21,10 @@
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_loop(tv_example$loops)
 #' @export
 track_loop <- function(data, track.name = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "loop")

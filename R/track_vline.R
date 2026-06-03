@@ -22,6 +22,13 @@
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' marks <- GenomicRanges::GRanges("chr1",
+#'   IRanges::IRanges(c(2500, 5000, 7500), width = 1))
+#' trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_vline(marks)
 #' @export
 track_vline <- function(data, track.name = NULL,
   linetype = "dashed", colour = "grey40", line.size = 0.5,

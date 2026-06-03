@@ -33,3 +33,8 @@ A \code{trackvizir.trackData} object.
 Plot scored ranges as vertical sticks topped with a point. Bins below
 zero are coloured with \code{colour.neg}.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_lollipop(tv_example$gr, "lollipop")
+}

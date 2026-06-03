@@ -5,6 +5,10 @@
 #'
 #' @inheritParams track_bar
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr, "coverage")
 #' @export
 track_area <- function(data, track.name = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "area")
@@ -42,7 +46,8 @@ build_area <- function(data, ranges, params) {
     geom_area(data = function(d) d[d$y < 0, ], aes(fill = .data$y < 0),
       alpha = params$alpha, na.rm = TRUE) +
     scale_fill_manual(values = barcols, guide = "none") +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    scale_x_continuous(
+      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion))
   build_plot_shell(p, final, params, ranges)
 }

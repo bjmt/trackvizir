@@ -46,3 +46,11 @@ Render a point at \code{mid.col} with a vertical range from \code{low.col} to
 \code{high.col}, i.e. a point estimate plus its confidence interval, one per
 range. Like \code{\link[=track_errorbar]{track_errorbar()}}, but with the midpoint emphasized.
 }
+\examples{
+data(tv_example)
+gr <- tv_example$gr
+gr$low <- gr$score - 0.5
+gr$high <- gr$score + 0.5
+trackvizir(tv_example$window) +
+  track_pointrange(gr)
+}

@@ -29,3 +29,8 @@ Plot scored ranges as a connected line at bin midpoints. When
 \code{ignore.strand = FALSE}, plus and minus strands are drawn as separate
 lines coloured by \code{colour.pos} / \code{colour.neg}.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_line(tv_example$gr, "signal")
+}

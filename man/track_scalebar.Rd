@@ -45,3 +45,9 @@ A \code{trackvizir.trackData} object.
 A small track showing a labelled bar of fixed genomic width (e.g. \code{"5 kb"})
 that lines up with the other tracks horizontally.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_scalebar()
+}

@@ -39,3 +39,11 @@ Like \code{\link[=track_errorbar]{track_errorbar()}} but without the caps: just 
 \code{low.col} to \code{high.col} at each position. Useful when the bounds matter
 more than reading off precise endpoints.
 }
+\examples{
+data(tv_example)
+gr <- tv_example$gr
+gr$low <- gr$score - 0.5
+gr$high <- gr$score + 0.5
+trackvizir(tv_example$window) +
+  track_linerange(gr)
+}

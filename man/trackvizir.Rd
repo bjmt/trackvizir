@@ -476,7 +476,8 @@ ignored (which is handy for catching typos at construction time).}
 }
 \value{
 A \code{trackvizir.trackGroup} object. Add tracks to it with \code{+}, then
-build with \code{\link[=build_tracks]{build_tracks()}} or render with \code{\link[=plot_tracks]{plot_tracks()}} / \code{\link[=save_tracks]{save_tracks()}}.
+build with \code{\link[=build_tracks]{build_tracks()}} or render with \code{\link[=plot_tracks]{plot_tracks()}} /
+\code{\link[=save_tracks]{save_tracks()}}.
 }
 \description{
 Construct a \code{trackvizir.trackGroup} object, which holds the global plotting

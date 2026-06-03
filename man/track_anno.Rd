@@ -40,3 +40,11 @@ plus-strand names sit above their line and minus-strand names below), with
 \code{anno.text.hide = TRUE} to turn the labels off. See \code{\link[=trackvizir]{trackvizir()}} for the
 full set of \verb{anno.text.*} styling options.
 }
+\examples{
+data(tv_example)
+if (requireNamespace("txdbmaker", quietly = TRUE)) {
+  txdb <- txdbmaker::makeTxDbFromGRanges(tv_example$feat)
+  trackvizir(tv_example$window) +
+    track_anno(txdb)
+}
+}

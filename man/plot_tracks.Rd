@@ -33,8 +33,8 @@ present.}
 A patchwork / ggplot object suitable for printing or saving.
 }
 \description{
-Render a \code{trackvizir.trackGroup} (or already-built \code{trackvizir.trackGroupPlot})
-as a stacked, aligned ggplot.
+Render a \code{trackvizir.trackGroup} (or already-built
+\code{trackvizir.trackGroupPlot}) as a stacked, aligned ggplot.
 }
 \details{
 When the underlying \code{\link[=trackvizir]{trackvizir()}} was built with a length-N \code{ranges},
@@ -46,8 +46,10 @@ independently (note that column boundaries only align across rows whose
 ranges match).
 }
 \examples{
-\dontrun{
-  plot_tracks(my_track_group)
-}
+data(tv_example)
+tg <- trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_coords()
+plot_tracks(tg)
 
 }

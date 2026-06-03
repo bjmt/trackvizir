@@ -15,3 +15,7 @@ prune_seqlevels(x)
 \description{
 Drop unused seqlevels from a GRanges-like object
 }
+\examples{
+data(tv_example)
+prune_seqlevels(tv_example$gr)
+}

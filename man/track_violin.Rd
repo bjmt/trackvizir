@@ -27,3 +27,10 @@ Same input model as \code{\link[=track_boxplot]{track_boxplot()}} (a named
 \link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} of N samples), but rendered with
 \code{\link[ggplot2:geom_violin]{ggplot2::geom_violin()}} instead of a boxplot.
 }
+\examples{
+data(tv_example)
+samples <- GenomicRanges::GRangesList(
+  s1 = tv_example$gr, s2 = tv_example$gr2)
+trackvizir(tv_example$window) +
+  track_violin(samples)
+}

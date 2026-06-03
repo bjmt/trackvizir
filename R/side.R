@@ -23,7 +23,8 @@
     has_data <- !is.null(params$side.data) || is(tracks[[i]]$Data, "GRanges")
     if (!has_data) next
     v <- tryCatch(
-      .side_values(tracks[[i]]$Data, params$side.data, built[[i]]$ranges, params),
+      .side_values(tracks[[i]]$Data, params$side.data, built[[i]]$ranges,
+        params),
       error = function(e) NULL)
     v <- v[is.finite(v)]
     if (!length(v)) next
@@ -82,7 +83,8 @@
 .side_values <- function(data, side.data, ranges, params) {
   if (!is.null(side.data)) {
     if (is.numeric(side.data)) return(as.numeric(side.data))
-    if (is(side.data, "GRanges")) return(.collect_binned(side.data, ranges, params))
+    if (is(side.data, "GRanges"))
+      return(.collect_binned(side.data, ranges, params))
     return(NULL)
   }
   if (!is(data, "GRanges")) return(NULL)
@@ -112,7 +114,8 @@
 # (`flip = TRUE`); `limits` fixes the value range (NULL = auto); `exact` drops
 # axis expansion so a "track"-scaled cell aligns precisely; `show_axis` keeps
 # the value axis (otherwise hidden).
-build_side_cell <- function(values, type, limits, params, flip, exact, show_axis) {
+build_side_cell <- function(values, type, limits, params, flip, exact,
+  show_axis) {
   fill   <- params$side.fill %||% params$colour.pos
   alpha  <- params$side.alpha %||% params$alpha
   colour <- params$side.colour %||% "grey30"
@@ -130,12 +133,14 @@ build_side_cell <- function(values, type, limits, params, flip, exact, show_axis
       orientation = if (flip) "x" else "y",
       fill = fill, colour = colour, alpha = alpha, na.rm = TRUE)
     if (!is.null(params$side.width)) gargs$width <- params$side.width
-    geom <- do.call(if (identical(type, "boxplot")) geom_boxplot else geom_violin,
+    geom <- do.call(
+      if (identical(type, "boxplot")) geom_boxplot else geom_violin,
       gargs)
     p <- ggplot(df) + geom
     if (isTRUE(params$side.mean)) {
       m <- mean(values, na.rm = TRUE)
-      p <- p + if (flip) annotate("point", x = "", y = m, colour = colour, size = 1)
+      p <- p +
+        if (flip) annotate("point", x = "", y = m, colour = colour, size = 1)
         else annotate("point", x = m, y = "", colour = colour, size = 1)
     }
   }
@@ -167,7 +172,8 @@ build_side_cell <- function(values, type, limits, params, flip, exact, show_axis
       theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
   }
   if (isTRUE(params$compact)) p <- p + theme(plot.margin = margin())
-  if (!is.null(params$aspect.ratio)) p <- p + theme(aspect.ratio = params$aspect.ratio)
+  if (!is.null(params$aspect.ratio))
+    p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
 }
 
@@ -191,7 +197,8 @@ build_side_cell <- function(values, type, limits, params, flip, exact, show_axis
 #' @examples
 #' if (requireNamespace("GenomicRanges", quietly = TRUE)) {
 #'   r <- GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 1000))
-#'   gr <- GenomicRanges::GRanges("chr1", IRanges::IRanges(seq(1, 901, 100), width = 100))
+#'   gr <- GenomicRanges::GRanges("chr1",
+#'     IRanges::IRanges(seq(1, 901, 100), width = 100))
 #'   gr$score <- runif(length(gr))
 #'   trackvizir(r, side.plot = "violin") +
 #'     track_line(gr) +

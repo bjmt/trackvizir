@@ -71,3 +71,9 @@ overlap it are kept, matching what \code{track_hic()} draws.
 
 This needs the \pkg{InteractionSet} package, a soft (Suggested) dependency.
 }
+\examples{
+data(tv_example)
+if (requireNamespace("InteractionSet", quietly = TRUE)) {
+  read_hic(tv_example$contacts)
+}
+}

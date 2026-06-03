@@ -13,3 +13,5 @@
 ^README\.Rmd$
 ^doc$
 ^Meta$
+^data-raw$
+^trackvizir\.BiocCheck$

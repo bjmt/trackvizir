@@ -11,6 +11,10 @@
 #'   `colour.pos`, `bin.size`, `bin.smooth.k`, `highlight.ranges`) to
 #'   override for this track only. See [trackvizir()] for the full list.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_bar(tv_example$gr, "bar")
 #' @export
 track_bar <- function(data, track.name = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "bar")
@@ -35,7 +39,8 @@ build_bar <- function(data, ranges, params) {
         ymax = .data$y, fill = .data$y < 0), na.rm = TRUE,
       alpha = params$alpha) +
     scale_fill_manual(values = barcols, guide = "none") +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    scale_x_continuous(
+      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion))
   build_plot_shell(p, final, params, ranges)
 }

@@ -19,6 +19,13 @@
 #'   two anchors are the interacting bins; a metadata column (see `score.col`)
 #'   holds the contact value.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' if (requireNamespace("InteractionSet", quietly = TRUE)) {
+#'   gi <- read_hic(tv_example$contacts)
+#'   trackvizir(tv_example$window) +
+#'     track_hic(gi)
+#' }
 #' @export
 track_hic <- function(data, track.name = NULL, ...) {
   args <- c(as.list(environment()), list(...))

@@ -39,3 +39,8 @@ set \code{pileup.row.gap} to inset the rows, or \code{pileup.outline.colour} to 
 each read. Deep pileups are randomly thinned per strand to the
 \code{pileup.max.rows} target depth so the drawn reads stay representative.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_pileup(tv_example$reads)
+}

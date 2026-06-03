@@ -57,3 +57,9 @@ overlay(track_bar(gr), track_box(boxes, fill = "lightblue"))
 The track is a thin decorator with no y axis. Background is
 transparent so overlays show the host track through it.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_area(tv_example$gr) +
+  track_box(tv_example$highlight)
+}

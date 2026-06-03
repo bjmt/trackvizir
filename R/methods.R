@@ -4,11 +4,17 @@
 #' @param y A `trackvizir.trackData` produced by `track_*()` or [vspace()].
 #' @return A `trackvizir.trackGroup` with `y` appended.
 #' @method + trackvizir.trackGroup
+#' @examples
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window)
+#' tg + track_area(tv_example$gr)
 #' @export
 "+.trackvizir.trackGroup" <- function(x, y) {
   if (!is(y, "trackvizir.trackData"))
-    stop("Expected a trackvizir.trackData or trackvizir.vspace object", call. = FALSE)
-  x$Tracks <- structure(c(x$Tracks, list(y)), class = "trackvizir.trackDataList")
+    stop("Expected a trackvizir.trackData or trackvizir.vspace object",
+      call. = FALSE)
+  x$Tracks <- structure(c(x$Tracks, list(y)),
+    class = "trackvizir.trackDataList")
   structure(x, class = "trackvizir.trackGroup")
 }
 
@@ -18,6 +24,12 @@
 #' @param y Integer index or vector of indices to drop.
 #' @return A `trackvizir.trackGroup` with the indicated tracks removed.
 #' @method - trackvizir.trackGroup
+#' @examples
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_line(tv_example$gr2)
+#' tg - 1
 #' @export
 "-.trackvizir.trackGroup" <- function(x, y) {
   y <- as.integer(y)
@@ -29,13 +41,15 @@
 #' @method + trackvizir.trackGroupPlot
 #' @export
 "+.trackvizir.trackGroupPlot" <- function(x, y) {
-  stop("Tracks cannot be added to trackvizir.trackGroupPlot objects", call. = FALSE)
+  stop("Tracks cannot be added to trackvizir.trackGroupPlot objects",
+    call. = FALSE)
 }
 
 #' @method - trackvizir.trackGroupPlot
 #' @export
 "-.trackvizir.trackGroupPlot" <- function(x, y) {
-  stop("Tracks cannot be removed from trackvizir.trackGroupPlot objects", call. = FALSE)
+  stop("Tracks cannot be removed from trackvizir.trackGroupPlot objects",
+    call. = FALSE)
 }
 
 #' @method $ trackvizir.argList
@@ -75,7 +89,8 @@ print.trackvizir.trackGroup <- function(x, ...) {
   }
   cat("$Tracks\n")
   print(x$Tracks, printHeader = FALSE)
-  cat("\nTo build a trackvizir.trackGroupPlot object, run build_tracks(thisobject).\n")
+  cat("\nTo build a trackvizir.trackGroupPlot object, ",
+    "run build_tracks(thisobject).\n", sep = "")
   cat("To plot the tracks, run plot_tracks(thisobject).\n")
   cat("To save the tracks as an image, run save_tracks(thisobject).\n")
   invisible(x)
@@ -95,7 +110,7 @@ print.trackvizir.trackData <- function(x, ...) {
       cat("NULL\n")
     } else {
       if (nrow(rngs) > 10) {
-        print(rngs[1:10, ])
+        print(rngs[seq_len(10), ])
         cat("<...>\n")
       } else {
         print(rngs)
@@ -166,7 +181,7 @@ print.trackvizir.trackGroupPlot <- function(x, ...) {
   } else if (length(x$Heights)) {
     h <- x$Heights
     if (length(h) > 10) {
-      h <- c(as.character(h[1:10]), "...")
+      h <- c(as.character(h[seq_len(10)]), "...")
     }
     cat(paste0(h, collapse = ", "), "\n", sep = "")
   }

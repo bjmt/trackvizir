@@ -35,3 +35,8 @@ columns named by \code{loop.colour.col}, \code{loop.size.col}, and
 \code{loop.alpha.col}. When those are \code{NULL} (the default), every loop
 uses the global \code{loop.colour} / \code{loop.size} / \code{loop.alpha}.
 }
+\examples{
+data(tv_example)
+trackvizir(tv_example$window) +
+  track_loop(tv_example$loops)
+}

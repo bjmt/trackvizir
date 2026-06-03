@@ -26,6 +26,13 @@
 #' @param ... Any global parameter from [trackvizir()] to override for this
 #'   track only.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' if (requireNamespace("txdbmaker", quietly = TRUE)) {
+#'   txdb <- txdbmaker::makeTxDbFromGRanges(tv_example$feat)
+#'   trackvizir(tv_example$window) +
+#'     track_anno(txdb)
+#' }
 #' @export
 track_anno <- function(data, track.name = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "anno")
@@ -124,7 +131,8 @@ build_anno <- function(data, ranges, params) {
     inter_df$ypos <- g_pm$ypos[match(fid, g_pm$feat_id)]
     inter_df
   })
-  cds_df <- do.call(rbind, cds_df_list[!vapply(cds_df_list, is.null, logical(1))])
+  cds_df <- do.call(rbind,
+    cds_df_list[!vapply(cds_df_list, is.null, logical(1))])
 
   # Three line widths, drawn back-to-front so the CDS overdraws the UTR
   # which overdraws the gene line:
@@ -286,7 +294,8 @@ build_anno <- function(data, ranges, params) {
       # draws into the [-1, -h] / [h, 1] headroom.
       gap     <- df$rowh
       is_outer <- df$lane == df$nlane
-      eff     <- ifelse(is_outer, off * y_ext, pmin(off * y_ext, gap_frac * gap))
+      eff     <- ifelse(is_outer, off * y_ext,
+        pmin(off * y_ext, gap_frac * gap))
       df$lx <- switch(place,
         above = mid, below = mid,
         left  = df$start - off_x * x_ext,

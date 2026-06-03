@@ -17,6 +17,10 @@
 #'   track only.
 #'
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 60))) +
+#'   track_seq(genome = tv_example$genome)
 #' @export
 track_seq <- function(genome = NULL, track.name = NULL, rel.size = 0.3,
   colour.scheme = NULL, ...) {
@@ -60,7 +64,8 @@ build_seq <- function(data, ranges, params) {
       fill = .data$group)) +
     geom_polygon(na.rm = TRUE) +
     scale_fill_manual(values = cs, guide = "none") +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    scale_x_continuous(
+      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion)) +
     scale_y_continuous(expand = c(0.02, 0), limits = c(0, 1),
       breaks = c(0, 1), labels = c(NA, NA)) +

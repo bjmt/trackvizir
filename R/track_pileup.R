@@ -22,6 +22,10 @@
 #' @param data A [GenomicRanges::GRanges] of reads, or a
 #'   [GenomicAlignments::GAlignments].
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_pileup(tv_example$reads)
 #' @export
 track_pileup <- function(data, track.name = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "pileup")
@@ -163,7 +167,8 @@ build_pileup <- function(data, ranges, params) {
       end = end(sub), strand = as.character(strand(sub)),
       stringsAsFactors = FALSE)
   } else {
-    stop("[track_pileup] `data` must be a GRanges or GAlignments", call. = FALSE)
+    stop("[track_pileup] `data` must be a GRanges or GAlignments",
+      call. = FALSE)
   }
   list(span = span, blocks = blocks)
 }
@@ -174,27 +179,29 @@ build_pileup <- function(data, ranges, params) {
 # Returns the kept read ids. `cap = NULL` keeps every read.
 .pileup_downsample <- function(sdf, cap, seed) {
   if (is.null(cap)) return(sdf$rid)
-  if (!is.null(seed)) {
-    if (exists(".Random.seed", envir = .GlobalEnv)) {
-      old <- get(".Random.seed", envir = .GlobalEnv)
-      on.exit(assign(".Random.seed", old, envir = .GlobalEnv))
+  # The actual per-strand thinning. Wrapped so a non-NULL `seed` can drive it
+  # under withr::with_seed(), which isolates and restores the RNG state for us
+  # (no set.seed() on the global generator).
+  thin <- function() {
+    keep <- logical(nrow(sdf))
+    n_thinned <- 0L
+    for (s in c("+", "-")) {
+      idx <- which(sdf$strand == s)
+      if (!length(idx)) next
+      depth <- max(coverage(IRanges(sdf$start[idx], sdf$end[idx])))
+      if (depth <= cap) {
+        keep[idx] <- TRUE
+        next
+      }
+      sel <- stats::runif(length(idx)) < (cap / depth)
+      keep[idx] <- sel
+      n_thinned <- n_thinned + sum(!sel)
     }
-    set.seed(seed)
+    list(keep = keep, n_thinned = n_thinned)
   }
-  keep <- logical(nrow(sdf))
-  n_thinned <- 0L
-  for (s in c("+", "-")) {
-    idx <- which(sdf$strand == s)
-    if (!length(idx)) next
-    depth <- max(coverage(IRanges(sdf$start[idx], sdf$end[idx])))
-    if (depth <= cap) {
-      keep[idx] <- TRUE
-      next
-    }
-    sel <- stats::runif(length(idx)) < (cap / depth)
-    keep[idx] <- sel
-    n_thinned <- n_thinned + sum(!sel)
-  }
+  res <- if (is.null(seed)) thin() else withr::with_seed(seed, thin())
+  keep <- res$keep
+  n_thinned <- res$n_thinned
   if (n_thinned > 0)
     message("[pileup] downsampled ", n_thinned, " read",
       if (n_thinned != 1) "s" else "",

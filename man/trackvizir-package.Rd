@@ -10,6 +10,14 @@ and so on) using ggplot2. Tracks are composed with the \code{+} operator, the
 same way you'd layer a ggplot; once the group is assembled, it is rendered
 with \code{\link[=plot_tracks]{plot_tracks()}} or saved with \code{\link[=save_tracks]{save_tracks()}}.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/bjmt/trackvizir}
+  \item Report bugs at \url{https://github.com/bjmt/trackvizir/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Benjamin Jean-Marie Tremblay \email{benjmtremblay@gmail.com} (\href{https://orcid.org/0000-0002-7441-2951}{ORCID})
 

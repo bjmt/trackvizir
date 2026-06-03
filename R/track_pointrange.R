@@ -9,6 +9,13 @@
 #'   estimate. Defaults to `"score"`.
 #' @param point.size Numeric. Radius of the central point.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' gr <- tv_example$gr
+#' gr$low <- gr$score - 0.5
+#' gr$high <- gr$score + 0.5
+#' trackvizir(tv_example$window) +
+#'   track_pointrange(gr)
 #' @export
 track_pointrange <- function(data, track.name = NULL,
   low.col = "low", high.col = "high", mid.col = "score",

@@ -48,3 +48,11 @@ with two numeric metadata columns naming the lower and upper bounds for
 each range. No binning is performed here; whatever ranges overlap the
 plot window are drawn as-is.
 }
+\examples{
+data(tv_example)
+gr <- tv_example$gr
+gr$low <- gr$score - 0.5
+gr$high <- gr$score + 0.5
+trackvizir(tv_example$window) +
+  track_errorbar(gr)
+}

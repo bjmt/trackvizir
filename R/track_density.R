@@ -11,6 +11,10 @@
 #' @param density.limits Numeric length-2 vector or `NULL`. Limits for the
 #'   colour scale; defaults to the data range.
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' trackvizir(tv_example$window) +
+#'   track_density(tv_example$gr, "density")
 #' @export
 track_density <- function(data, track.name = NULL,
   density.colour.low = "#3B4CC0", density.colour.mid = "white",
@@ -44,7 +48,8 @@ build_density <- function(data, ranges, params) {
       oob = scales::oob_squish_any, guide = "none")
   }
   p <- p +
-    scale_x_continuous(limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    scale_x_continuous(
+      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
       expand = expansion(params$x.scale.expansion)) +
     scale_y_continuous(expand = c(0, 0), limits = c(0.5, 1.5),
       breaks = c(0.5, 1.5), labels = c(NA, NA)) +

@@ -275,7 +275,8 @@
 #'   ignored (which is handy for catching typos at construction time).
 #'
 #' @return A `trackvizir.trackGroup` object. Add tracks to it with `+`, then
-#'   build with [build_tracks()] or render with [plot_tracks()] / [save_tracks()].
+#'   build with [build_tracks()] or render with [plot_tracks()] /
+#'   [save_tracks()].
 #'
 #' @examples
 #' if (requireNamespace("GenomicRanges", quietly = TRUE)) {
@@ -414,7 +415,8 @@ trackvizir <- function(ranges = NULL,
   ranges <- check_ranges(ranges)
   if (!is.null(ranges)) ranges <- prune_seqlevels(ranges[, 0])
   if (prune.seqlevels && !is.null(ranges)) {
-    message("Please note that prune.seqlevels=TRUE is ignored when ranges are provided")
+    message("Please note that prune.seqlevels=TRUE is ignored when ",
+      "ranges are provided")
     prune.seqlevels <- FALSE
   }
   env_args <- as.list(environment())
@@ -482,7 +484,8 @@ PARAM_VALIDATORS <- function() list(
   anno.stack.rel.height = .v_numeric_range(0, 1),
   anno.max.rows      = .v_positive_int_or_null(),
   anno.text.hide     = .v_logical_scalar(),
-  anno.text.position = .v_choices(c("strand", "above", "below", "left", "right")),
+  anno.text.position =
+    .v_choices(c("strand", "above", "below", "left", "right")),
   anno.text.vjust    = .v_numeric_scalar_or_null(),
   anno.text.hjust    = .v_numeric_scalar_or_null(),
   anno.text.offset   = .v_numeric_scalar(),
@@ -558,11 +561,13 @@ PARAM_VALIDATORS <- function() list(
 }
 .v_positive_int_or_null <- function() function(x) {
   if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 || x != as.integer(x))
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 ||
+      x != as.integer(x))
     "must be a single positive integer or NULL"
 }
 .v_positive_int_min <- function(min_val) function(x) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x != as.integer(x) || x < min_val)
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x != as.integer(x) ||
+      x < min_val)
     paste0("must be a single integer >= ", min_val)
 }
 .v_string_or_null <- function() function(x) {
@@ -641,7 +646,8 @@ collect_args <- function(x) {
 get_params <- function(local.params, global.params) {
   defaults <- DEFAULT_ARGS()
   params <- defaults
-  allNames <- unique(c(names(defaults), names(local.params), names(global.params)))
+  allNames <- unique(c(names(defaults), names(local.params),
+    names(global.params)))
   for (i in allNames) {
     params[[i]] <- get_arg(i, defaults[[i]], local.params, global.params)
   }
@@ -660,13 +666,17 @@ get_arg <- function(arg, default.param, local.params, global.params) {
 #' Print the default values for every trackvizir parameter
 #'
 #' @return Invisibly returns the named list of defaults.
+#' @examples
+#' defaults <- trackvizir_defaults()
+#' head(names(defaults))
 #' @export
 trackvizir_defaults <- function() {
   defaults <- DEFAULT_ARGS()
-  for (i in seq_along(defaults))
-    cat(names(defaults)[i], ": ",
-      if (is.null(defaults[[i]])) "NULL"
-      else paste0(format(defaults[[i]]), collapse = ", "),
-      "\n", sep = "")
+  lines <- vapply(seq_along(defaults), function(i) {
+    val <- if (is.null(defaults[[i]])) "NULL"
+      else paste0(format(defaults[[i]]), collapse = ", ")
+    paste0(names(defaults)[i], ": ", val)
+  }, character(1))
+  writeLines(lines)
   invisible(defaults)
 }

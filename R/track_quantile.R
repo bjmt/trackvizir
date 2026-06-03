@@ -11,6 +11,12 @@
 #'   compute per bin: `(lower, middle, upper)`. Defaults to
 #'   `c(0.25, 0.5, 0.75)` (IQR + median).
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' samples <- GenomicRanges::GRangesList(
+#'   s1 = tv_example$gr, s2 = tv_example$gr2)
+#' trackvizir(tv_example$window) +
+#'   track_quantile(samples)
 #' @export
 track_quantile <- function(data, track.name = NULL,
   quantiles = c(0.25, 0.5, 0.75), ...) {

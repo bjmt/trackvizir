@@ -75,3 +75,7 @@ inter-chromosomal pairs are dropped (with a message). Coordinates are taken
 as 0-based half-open unless \code{zero.based = FALSE}. When \code{ranges} is supplied,
 only loops overlapping it are kept.
 }
+\examples{
+data(tv_example)
+read_loops(tv_example$contacts)
+}

@@ -19,3 +19,6 @@ A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges}.
 \description{
 Build a GRanges from coordinate vectors
 }
+\examples{
+coords2GRanges("chr1", 1, 10000)
+}

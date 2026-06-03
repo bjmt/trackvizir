@@ -1,0 +1,20 @@
+citHeader("To cite trackvizir in publications, please reference the paper whose early figures were produced with a precursor of this package:")
+
+bibentry(
+  bibtype  = "Article",
+  title    = "Interplay between coding and non-coding regulation drives the Arabidopsis seed-to-seedling transition",
+  author   = c(
+    person(c("Benjamin", "J.", "M."), "Tremblay"),
+    person(c("Cristina", "P."), "Santini"),
+    person("Yajiao", "Cheng"),
+    person("Xue", "Zhang"),
+    person("Stefanie", "Rosa"),
+    person(c("Julia", "I."), "Qüesta")
+  ),
+  journal  = "Nature Communications",
+  year     = 2024,
+  volume   = 15,
+  number   = 1,
+  pages    = 1724,
+  doi      = "10.1038/s41467-024-46082-5"
+)

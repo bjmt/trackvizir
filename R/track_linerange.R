@@ -6,6 +6,13 @@
 #'
 #' @inheritParams track_errorbar
 #' @return A `trackvizir.trackData` object.
+#' @examples
+#' data(tv_example)
+#' gr <- tv_example$gr
+#' gr$low <- gr$score - 0.5
+#' gr$high <- gr$score + 0.5
+#' trackvizir(tv_example$window) +
+#'   track_linerange(gr)
 #' @export
 track_linerange <- function(data, track.name = NULL,
   low.col = "low", high.col = "high", line.size = 0.5, ...) {

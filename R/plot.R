@@ -31,8 +31,8 @@ get_textGrob_width <- function(x) {
 
 #' Plot a trackvizir object
 #'
-#' Render a `trackvizir.trackGroup` (or already-built `trackvizir.trackGroupPlot`)
-#' as a stacked, aligned ggplot.
+#' Render a `trackvizir.trackGroup` (or already-built
+#' `trackvizir.trackGroupPlot`) as a stacked, aligned ggplot.
 #'
 #' When the underlying [trackvizir()] was built with a length-N `ranges`,
 #' each track row is composed as N panels side by side. Panel widths
@@ -57,9 +57,11 @@ get_textGrob_width <- function(x) {
 #' @return A patchwork / ggplot object suitable for printing or saving.
 #'
 #' @examples
-#' \dontrun{
-#'   plot_tracks(my_track_group)
-#' }
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_coords()
+#' plot_tracks(tg)
 #'
 #' @export
 plot_tracks <- function(x, track.name.rel.width = "auto",
@@ -183,7 +185,8 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
     if (all(vapply(names_list, is.null, logical(1)))) {
       rel <- 0
     } else if (is.na(dev_width)) {
-      message("track.name.rel.width=\"auto\" only works when a plot device is already open!")
+      message("track.name.rel.width=\"auto\" only works when a plot ",
+        "device is already open!")
       message("Try running the function a second time after the plot opens.")
       rel <- 0.2
     } else {
@@ -222,6 +225,14 @@ dev_size_in1 <- function() {
 #'
 #' @return Called for side effects; returns the file path invisibly.
 #'
+#' @examples
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_coords()
+#' out <- tempfile(fileext = ".png")
+#' save_tracks(tg, out, base_height = 2, base_width = 6)
+#'
 #' @export
 save_tracks <- function(x, filename, track.name.rel.width = "auto",
   track.name.position = c("left", "right"), highlight.ontop = TRUE,
@@ -243,7 +254,8 @@ save_tracks <- function(x, filename, track.name.rel.width = "auto",
   }
   if (is(x, "trackvizir.trackGroup") || is(x, "trackvizir.trackGroupPlot")) {
     if (is(x, "trackvizir.trackGroup")) x <- build_tracks(x)
-    is_auto <- is.character(track.name.rel.width) && track.name.rel.width == "auto"
+    is_auto <- is.character(track.name.rel.width) &&
+      track.name.rel.width == "auto"
     if (is_auto) {
       if (all(vapply(x$Track.names, is.null, logical(1)))) {
         track.name.rel.width <- 0
@@ -253,14 +265,16 @@ save_tracks <- function(x, filename, track.name.rel.width = "auto",
         }, numeric(1)), na.rm = TRUE)
         nWidths <- as.numeric(convertUnit(unit(nWidths, "in"), units[1]))
         track.name.rel.width <-  nWidths / base_width
-        track.name.rel.width <- track.name.rel.width * 1 / (1 - track.name.rel.width)
+        track.name.rel.width <-
+          track.name.rel.width * 1 / (1 - track.name.rel.width)
       }
       message("Using track.name.rel.width = ", track.name.rel.width)
     }
     x <- plot_tracks(x, track.name.rel.width, track.name.position,
       highlight.ontop, side.rel.width)
   } else if (!is(x, "ggplot") && !inherits(x, "patchwork")) {
-    stop("Expected a trackvizir.trackGroup, trackvizir.trackGroupPlot, ggplot, or patchwork object",
+    stop("Expected a trackvizir.trackGroup, trackvizir.trackGroupPlot, ",
+      "ggplot, or patchwork object",
       call. = FALSE)
   }
   ggplot2::ggsave(filename = filename, plot = x, units = units,
