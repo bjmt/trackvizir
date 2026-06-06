@@ -21,6 +21,7 @@
 #' `anno.text.hide = TRUE` to turn the labels off. See [trackvizir()] for the
 #' full set of `anno.text.*` styling options.
 #'
+#' @inheritParams trackvizir
 #' @param data A [GenomicFeatures::TxDb] object.
 #' @param track.name Optional label.
 #' @param ... Any global parameter from [trackvizir()] to override for this
@@ -34,7 +35,14 @@
 #'     track_anno(txdb)
 #' }
 #' @export
-track_anno <- function(data, track.name = NULL, ...) {
+track_anno <- function(data, track.name = NULL,
+  anno.by = NULL, anno.buffer = NULL, anno.exon.size = NULL,
+  anno.gene.size = NULL, anno.utr.size = NULL, anno.stack.rel.height = NULL,
+  anno.max.rows = NULL, anno.text.hide = NULL, anno.text.size = NULL,
+  anno.text.colour = NULL, anno.text.fontface = NULL, anno.text.family = NULL,
+  anno.text.position = NULL, anno.text.vjust = NULL, anno.text.hjust = NULL,
+  anno.text.offset = NULL, anno.text.column = NULL, anno.arrow.hide = NULL,
+  anno.arrow.spacing = NULL, anno.arrow.size = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "anno")
 }
 

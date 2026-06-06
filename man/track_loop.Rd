@@ -4,7 +4,21 @@
 \alias{track_loop}
 \title{Loop / arc-connection track}
 \usage{
-track_loop(data, track.name = NULL, ...)
+track_loop(
+  data,
+  track.name = NULL,
+  loop.anchor = NULL,
+  loop.colour = NULL,
+  loop.size = NULL,
+  loop.alpha = NULL,
+  loop.linetype = NULL,
+  loop.height = NULL,
+  loop.n = NULL,
+  loop.colour.col = NULL,
+  loop.size.col = NULL,
+  loop.alpha.col = NULL,
+  ...
+)
 }
 \arguments{
 \item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} where each element is one
@@ -14,6 +28,25 @@ metadata columns can drive per-loop styling (see
 \code{\link[=trackvizir]{trackvizir()}}).}
 
 \item{track.name}{Optional label.}
+
+\item{loop.anchor}{One of \code{"bottom"} or \code{"top"}. Which edge of the
+\code{\link[=track_loop]{track_loop()}} panel each arc springs from.}
+
+\item{loop.colour, loop.size, loop.alpha, loop.linetype}{Default arc
+styling for \code{\link[=track_loop]{track_loop()}}. \code{loop.size} is the line width;
+\code{loop.alpha} is in \verb{[0, 1]}; \code{loop.linetype} is any value
+accepted by ggplot2 (e.g. \code{"solid"}, \code{"dashed"}).}
+
+\item{loop.height}{Numeric in \verb{(0, 1]}. Peak arc height as a
+fraction of the \code{\link[=track_loop]{track_loop()}} panel.}
+
+\item{loop.n}{Integer >= 2. Number of points sampled per arc; raise
+for smoother curves at the cost of draw time.}
+
+\item{loop.colour.col, loop.size.col, loop.alpha.col}{Optional names
+of \code{mcols()} columns on the \code{\link[=track_loop]{track_loop()}} data. When set, each
+loop pulls its colour / size / alpha from that column instead of
+the global scalar.}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} to override for
 this track only.}

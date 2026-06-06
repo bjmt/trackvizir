@@ -19,6 +19,7 @@
 #' `pileup.max.rows` target depth so the drawn reads stay representative.
 #'
 #' @inheritParams track_bar
+#' @inheritParams trackvizir
 #' @param data A [GenomicRanges::GRanges] of reads, or a
 #'   [GenomicAlignments::GAlignments].
 #' @return A `trackvizir.trackData` object.
@@ -27,7 +28,11 @@
 #' trackvizir(tv_example$window) +
 #'   track_pileup(tv_example$reads)
 #' @export
-track_pileup <- function(data, track.name = NULL, ...) {
+track_pileup <- function(data, track.name = NULL,
+  pileup.row.gap = NULL, pileup.gap.size = NULL, pileup.outline.colour = NULL,
+  pileup.outline.size = NULL, pileup.stack.rel.height = NULL,
+  pileup.buffer = NULL, pileup.max.rows = NULL,
+  pileup.downsample.seed = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "pileup")
 }
 

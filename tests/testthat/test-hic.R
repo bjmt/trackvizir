@@ -81,3 +81,46 @@ test_that("missing score.col column raises at build", {
   tg <- trackvizir(make_ranges()) + track_hic(gi, score.col = "nope")
   expect_error(build_tracks(tg), "score.col")
 })
+
+test_that("hic.colour.na fills empty matrix cells beneath the contacts", {
+  gi <- make_contacts_gi()
+  p <- build_one(track_hic(gi, hic.colour.na = "grey85"), make_ranges())
+  # Two layers now: the empty-cell fill first (underneath), contacts on top.
+  expect_length(p$layers, 2L)
+  na <- hic_poly_data(p)                  # layer 1 = empty cells
+  contacts <- ggplot2::layer_data(p, 2L)  # layer 2 = recorded contacts
+  # 10 equal bins over the window give 54 cells in the triangle; 5 carry a
+  # contact, leaving 49 empty cells. The contact layer is unchanged at 5.
+  expect_equal(length(unique(na$group)), 49L)
+  expect_equal(length(unique(contacts$group)), 5L)
+  # The fill layer uses the literal colour, off the contact colour scale.
+  expect_identical(p$layers[[1]]$aes_params$fill, "grey85")
+  # The base data is still the contact frame (5 contacts x 4 vertices).
+  expect_equal(nrow(p$data), 20L)
+})
+
+test_that("hic.colour.na is opt-in: NULL leaves a single contact layer", {
+  gi <- make_contacts_gi()
+  p <- build_one(track_hic(gi), make_ranges())
+  expect_length(p$layers, 1L)
+})
+
+test_that("hic.colour.na honours hic.max.dist (shorter triangle, fewer cells)", {
+  gi <- make_contacts_gi()
+  n_full <- length(unique(hic_poly_data(
+    build_one(track_hic(gi, hic.colour.na = "grey85"), make_ranges()))$group))
+  n_capped <- length(unique(hic_poly_data(
+    build_one(track_hic(gi, hic.colour.na = "grey85", hic.max.dist = 300),
+      make_ranges()))$group))
+  expect_lt(n_capped, n_full)
+})
+
+test_that("hic.colour.na skips non-uniform bins with a message", {
+  bins <- GRanges("chr1", IRanges(c(1, 101, 401), width = c(100, 300, 100)))
+  GenomeInfoDb::seqlengths(bins) <- c(chr1 = 1000)
+  gi <- InteractionSet::GInteractions(bins[c(1L, 1L, 2L)], bins[c(1L, 2L, 3L)])
+  gi$count <- c(5, 3, 2)
+  expect_message(
+    build_one(track_hic(gi, hic.colour.na = "grey85"), make_ranges()),
+    "uniform bin widths")
+})

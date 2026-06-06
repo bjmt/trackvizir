@@ -59,6 +59,7 @@ trackvizir(
   hic.trans = NULL,
   hic.trans.pseudo = 1,
   hic.max.dist = NULL,
+  hic.colour.na = NULL,
   ignore.strand = FALSE,
   loop.anchor = "bottom",
   loop.colour = "grey30",
@@ -321,6 +322,13 @@ so zero contacts survive the log.}
 between anchors (the triangle height); contacts farther apart than this
 are dropped. \code{NULL} keeps every contact in the window.}
 
+\item{hic.colour.na}{Colour for \code{\link[=track_hic]{track_hic()}} matrix cells with no recorded
+contact (including bins absent from the data). \code{NULL} (the default) draws
+nothing, leaving the panel background between contacts. Set a colour to
+fill every empty cell of the drawn triangle, so the pyramid reads as a
+complete matrix with explicit "no data" cells. Needs roughly uniform bin
+widths and at least one in-window contact (to infer the resolution).}
+
 \item{ignore.strand}{Logical. If \code{TRUE}, collapse \code{+}/\code{-}/\code{*} strands into
 a single value per bin, all drawn above zero. If \code{FALSE} (the default),
 the strands are kept apart: \code{+} data sits above zero and \code{-} data is
@@ -484,6 +492,31 @@ Construct a \code{trackvizir.trackGroup} object, which holds the global plotting
 range, the default parameters, and the list of tracks. This is the starting
 point for any figure: tracks are added to it with the \code{+} operator (see
 \code{\link[=track_bar]{track_bar()}}, \code{\link[=track_area]{track_area()}}, and the other \verb{track_*()} constructors).
+
+The options below are grouped into families by prefix. Most apply to every
+track; those tied to one track type are also exposed as named arguments on
+that track's own constructor (and documented there). The families are:
+\itemize{
+\item \strong{Layout & appearance}: \code{alpha}, \code{compact}, \code{rel.size}, \code{aspect.ratio},
+\code{extra.ggplot}, \code{transformation.fun}, \code{x.scale.expansion},
+\code{prune.seqlevels}, \code{rasterize}, \code{rasterize.dpi}, \verb{highlight.*},
+\verb{coord.text.*} (\code{\link[=track_coords]{track_coords()}}).
+\item \strong{Binning}: \code{bin.size}, \code{nbins}, \code{bin.strat}, \code{bin.smooth.k}, \code{score.col}.
+\item \strong{Colour & strand}: \code{ignore.strand}, \code{colour.pos}, \code{colour.neg},
+\code{colour.lut}.
+\item \strong{Annotation} (\code{\link[=track_anno]{track_anno()}}): \verb{anno.*}.
+\item \strong{Hi-C} (\code{\link[=track_hic]{track_hic()}}): \verb{hic.*}.
+\item \strong{Loops} (\code{\link[=track_loop]{track_loop()}}): \verb{loop.*}.
+\item \strong{Pileup} (\code{\link[=track_pileup]{track_pileup()}}): \verb{pileup.*}.
+\item \strong{Side column}: \verb{side.*}.
+\item \strong{Axis & ticks}: \verb{y.axis.*}, \verb{y.ticks.*}, \code{ylims}, \verb{zero.line*}.
+\item \strong{Zoom connectors} (\code{\link[=zoom_lines]{zoom_lines()}}): \verb{zoom.*}.
+\item \strong{Panels (multi-range)}: \code{panel.gap}, \code{panel.rel.widths},
+\code{equal.panel.widths}.
+\item \strong{Track name}: \code{track.name}, \verb{track.name.*}.
+\item \strong{Sequence & motif} (\code{\link[=track_seq]{track_seq()}}, \code{\link[=track_logo]{track_logo()}}, \code{\link[=track_dynseq]{track_dynseq()}}):
+\code{motif.colour.scheme}, \verb{dynseq.*}.
+}
 }
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {

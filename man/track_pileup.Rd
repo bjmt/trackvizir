@@ -4,13 +4,50 @@
 \alias{track_pileup}
 \title{Read-pileup track}
 \usage{
-track_pileup(data, track.name = NULL, ...)
+track_pileup(
+  data,
+  track.name = NULL,
+  pileup.row.gap = NULL,
+  pileup.gap.size = NULL,
+  pileup.outline.colour = NULL,
+  pileup.outline.size = NULL,
+  pileup.stack.rel.height = NULL,
+  pileup.buffer = NULL,
+  pileup.max.rows = NULL,
+  pileup.downsample.seed = NULL,
+  ...
+)
 }
 \arguments{
 \item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of reads, or a
 \link[GenomicAlignments:GAlignments-class]{GenomicAlignments::GAlignments}.}
 
 \item{track.name}{Optional label to print beside this track.}
+
+\item{pileup.row.gap}{Numeric in \verb{[0, 1]}. Vertical gap between
+\code{\link[=track_pileup]{track_pileup()}} rows, as a fraction of the row height. \code{0} (the default)
+makes the read bars fill their row so the pileup has no vertical gaps.}
+
+\item{pileup.gap.size}{Numeric. Line width of the thin intron connector
+drawn across a gapped (spliced) read's span in \code{\link[=track_pileup]{track_pileup()}}.}
+
+\item{pileup.outline.colour, pileup.outline.size}{Optional outline for each
+\code{\link[=track_pileup]{track_pileup()}} read bar. \code{pileup.outline.colour = NULL} (the default)
+draws no outline; set a colour to separate touching reads, with
+\code{pileup.outline.size} as the line width.}
+
+\item{pileup.stack.rel.height}{Numeric in \verb{(0, 1]}. Fraction of the
+\code{\link[=track_pileup]{track_pileup()}} panel occupied by the read stack.}
+
+\item{pileup.buffer}{Numeric. Minimum horizontal gap between two reads in the
+same \code{\link[=track_pileup]{track_pileup()}} row, as a fraction of the window width.}
+
+\item{pileup.max.rows}{Integer or \code{NULL}. Target stack depth per strand for
+\code{\link[=track_pileup]{track_pileup()}}. Deeper pileups are randomly thinned to this depth; \code{NULL}
+draws every read. \code{*} / unstranded reads stack with the plus strand.}
+
+\item{pileup.downsample.seed}{Integer or \code{NULL}. Optional seed making the
+\code{\link[=track_pileup]{track_pileup()}} downsampling reproducible.}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} (e.g. \code{ylims},
 \code{colour.pos}, \code{bin.size}, \code{bin.smooth.k}, \code{highlight.ranges}) to

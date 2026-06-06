@@ -1,9 +1,34 @@
 #' Create a track group
 #'
+#' @description
 #' Construct a `trackvizir.trackGroup` object, which holds the global plotting
 #' range, the default parameters, and the list of tracks. This is the starting
 #' point for any figure: tracks are added to it with the `+` operator (see
 #' [track_bar()], [track_area()], and the other `track_*()` constructors).
+#'
+#' The options below are grouped into families by prefix. Most apply to every
+#' track; those tied to one track type are also exposed as named arguments on
+#' that track's own constructor (and documented there). The families are:
+#'
+#' - **Layout & appearance**: `alpha`, `compact`, `rel.size`, `aspect.ratio`,
+#'   `extra.ggplot`, `transformation.fun`, `x.scale.expansion`,
+#'   `prune.seqlevels`, `rasterize`, `rasterize.dpi`, `highlight.*`,
+#'   `coord.text.*` ([track_coords()]).
+#' - **Binning**: `bin.size`, `nbins`, `bin.strat`, `bin.smooth.k`, `score.col`.
+#' - **Colour & strand**: `ignore.strand`, `colour.pos`, `colour.neg`,
+#'   `colour.lut`.
+#' - **Annotation** ([track_anno()]): `anno.*`.
+#' - **Hi-C** ([track_hic()]): `hic.*`.
+#' - **Loops** ([track_loop()]): `loop.*`.
+#' - **Pileup** ([track_pileup()]): `pileup.*`.
+#' - **Side column**: `side.*`.
+#' - **Axis & ticks**: `y.axis.*`, `y.ticks.*`, `ylims`, `zero.line*`.
+#' - **Zoom connectors** ([zoom_lines()]): `zoom.*`.
+#' - **Panels (multi-range)**: `panel.gap`, `panel.rel.widths`,
+#'   `equal.panel.widths`.
+#' - **Track name**: `track.name`, `track.name.*`.
+#' - **Sequence & motif** ([track_seq()], [track_logo()], [track_dynseq()]):
+#'   `motif.colour.scheme`, `dynseq.*`.
 #'
 #' @param ranges One or more genomic windows to plot. Accepts
 #'   - a [GenomicRanges::GRanges] of length N (one element per panel),
@@ -14,6 +39,58 @@
 #'   When N > 1 each track expands to N horizontal panels (see
 #'   `panel.rel.widths`, `panel.gap`, `equal.panel.widths`).
 #' @param alpha Numeric in `[0, 1]`. Default opacity for filled geoms.
+#' @param compact Logical. If `TRUE` (the default), remove plot margins
+#'   for tighter stacking. Set to `FALSE` to restore ggplot2's default
+#'   per-panel margin.
+#' @param rel.size Numeric > 0. Relative height of each track.
+#' @param aspect.ratio Numeric or `NULL`. Optional fixed aspect ratio per track.
+#' @param extra.ggplot A ggplot layer or list of layers added to every track
+#'   after construction.
+#' @param transformation.fun Function applied to each track's `y` vector
+#'   before plotting (e.g. `log1p`).
+#' @param x.scale.expansion Numeric length-2. Passed to `scale_x_continuous`
+#'   via [ggplot2::expansion()].
+#' @param prune.seqlevels Logical. Drop unused seqlevels before plotting.
+#' @param rasterize Logical. If `TRUE`, the track's data layers are rendered
+#'   into an in-memory PNG and laid back onto the panel as a raster image.
+#'   Drops file size and draw time for tracks with many tiles / polygons
+#'   (e.g. wide [track_density()] or [track_logo()]) at the cost of
+#'   resolution. Highlights and `extra.ggplot` layers stay vector. Requires
+#'   the `png` package. Can be set globally on [trackvizir()] or
+#'   per-track via `...`.
+#' @param rasterize.dpi Resolution (dots per inch) for `rasterize = TRUE`.
+#' @param highlight.ranges A [GenomicRanges::GRanges] of regions to shade
+#'   behind / in front of all tracks. Can be overridden per track by
+#'   passing `highlight.ranges = ...` to any `track_*()` constructor,
+#'   the per-track value replaces the global for that track only.
+#' @param highlight.alpha,highlight.colour Alpha and fill for highlights.
+#'   `highlight.colour` may be a vector matching `highlight.ranges`.
+#' @param highlight.hide Logical. If `TRUE`, suppress the global
+#'   `highlight.ranges` layer. Useful as a per-track override (pass via
+#'   `...` to any `track_*()` constructor) to opt a single track out of the
+#'   global shading.
+#' @param coord.text.size,coord.text.colour,coord.text.fontface,coord.text.family
+#'   Text styling for the coordinate labels in [track_coords()].
+#' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
+#'   exclusive; if neither is set, raw scored ranges are used as-is.
+#' @param bin.strat One of `"avg"`, `"sum"`, `"max"`, `"min"`. Aggregation
+#'   strategy when computing bin values.
+#' @param bin.smooth.k Integer or `NULL`. Window size for per-strand rolling
+#'   mean smoothing after binning.
+#' @param score.col Character. Name of the metadata column in `data` to use as
+#'   the score. If `NULL`, the first metadata column is used.
+#' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
+#'   a single value per bin, all drawn above zero. If `FALSE` (the default),
+#'   the strands are kept apart: `+` data sits above zero and `-` data is
+#'   flipped below it, while unstranded (`*`) data is mirrored as a pair above
+#'   and below zero. So a `GRanges` with no strand set renders each value twice
+#'   (once above, once below the axis); set `ignore.strand = TRUE`, or assign a
+#'   strand, for a single-sided track.
+#' @param colour.neg,colour.pos Colours for negative- and positive-valued
+#'   regions. Negative is typically used for `-` strand data when
+#'   `ignore.strand = FALSE`.
+#' @param colour.lut Optional vector of colours used by tracks that map
+#'   numeric values onto a palette (e.g. [track_density()]).
 #' @param anno.by One of `"gene"` (the default) or `"tx"` (equivalently
 #'   `"transcript"`). What [track_anno()] draws one row per: collapsed genes,
 #'   or individual transcripts. In `"tx"` mode each transcript gets its own
@@ -88,6 +165,41 @@
 #'   bp spacing explicitly. A gene narrower than one spacing still gets a
 #'   single centred chevron when it can fit one. `anno.arrow.size` sets the
 #'   line width of each chevron stroke.
+#' @param hic.colour.low,hic.colour.high Endpoint colours for a two-colour
+#'   [track_hic()] fill. Both default to `NULL`, in which case the track uses
+#'   a viridis scale; set either one to switch to a `low`-to-`high` gradient
+#'   instead. Ignored when `colour.lut` is supplied.
+#' @param hic.limits Numeric length-2 vector or `NULL`. Limits for the
+#'   [track_hic()] colour scale; defaults to the (possibly transformed) data
+#'   range.
+#' @param hic.trans One of `"log10"`, `"log2"`, `"log"`, or `NULL`. Optional
+#'   transform applied to [track_hic()] contact values before they are mapped
+#'   to colour. Hi-C counts are heavy-tailed, so a log scale is often clearer.
+#' @param hic.trans.pseudo Numeric >= 0. Pseudocount added before `hic.trans`
+#'   so zero contacts survive the log.
+#' @param hic.max.dist Numeric > 0 or `NULL`. Cap on the genomic distance
+#'   between anchors (the triangle height); contacts farther apart than this
+#'   are dropped. `NULL` keeps every contact in the window.
+#' @param hic.colour.na Colour for [track_hic()] matrix cells with no recorded
+#'   contact (including bins absent from the data). `NULL` (the default) draws
+#'   nothing, leaving the panel background between contacts. Set a colour to
+#'   fill every empty cell of the drawn triangle, so the pyramid reads as a
+#'   complete matrix with explicit "no data" cells. Needs roughly uniform bin
+#'   widths and at least one in-window contact (to infer the resolution).
+#' @param loop.anchor One of `"bottom"` or `"top"`. Which edge of the
+#'   [track_loop()] panel each arc springs from.
+#' @param loop.colour,loop.size,loop.alpha,loop.linetype Default arc
+#'   styling for [track_loop()]. `loop.size` is the line width;
+#'   `loop.alpha` is in `[0, 1]`; `loop.linetype` is any value
+#'   accepted by ggplot2 (e.g. `"solid"`, `"dashed"`).
+#' @param loop.height Numeric in `(0, 1]`. Peak arc height as a
+#'   fraction of the [track_loop()] panel.
+#' @param loop.n Integer >= 2. Number of points sampled per arc; raise
+#'   for smoother curves at the cost of draw time.
+#' @param loop.colour.col,loop.size.col,loop.alpha.col Optional names
+#'   of `mcols()` columns on the [track_loop()] data. When set, each
+#'   loop pulls its colour / size / alpha from that column instead of
+#'   the global scalar.
 #' @param pileup.row.gap Numeric in `[0, 1]`. Vertical gap between
 #'   [track_pileup()] rows, as a fraction of the row height. `0` (the default)
 #'   makes the read bars fill their row so the pileup has no vertical gaps.
@@ -106,99 +218,31 @@
 #'   draws every read. `*` / unstranded reads stack with the plus strand.
 #' @param pileup.downsample.seed Integer or `NULL`. Optional seed making the
 #'   [track_pileup()] downsampling reproducible.
-#' @param aspect.ratio Numeric or `NULL`. Optional fixed aspect ratio per track.
-#' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
-#'   exclusive; if neither is set, raw scored ranges are used as-is.
-#' @param bin.smooth.k Integer or `NULL`. Window size for per-strand rolling
-#'   mean smoothing after binning.
-#' @param bin.strat One of `"avg"`, `"sum"`, `"max"`, `"min"`. Aggregation
-#'   strategy when computing bin values.
-#' @param colour.lut Optional vector of colours used by tracks that map
-#'   numeric values onto a palette (e.g. [track_density()]).
-#' @param colour.neg,colour.pos Colours for negative- and positive-valued
-#'   regions. Negative is typically used for `-` strand data when
-#'   `ignore.strand = FALSE`.
-#' @param compact Logical. If `TRUE` (the default), remove plot margins
-#'   for tighter stacking. Set to `FALSE` to restore ggplot2's default
-#'   per-panel margin.
-#' @param coord.text.size,coord.text.colour,coord.text.fontface,coord.text.family
-#'   Text styling for the coordinate labels in [track_coords()].
-#' @param equal.panel.widths Logical. When plotting multiple ranges, force
-#'   each horizontal panel to the same width regardless of the underlying
-#'   genomic width. Default `FALSE` (panels are proportional to range width).
-#' @param extra.ggplot A ggplot layer or list of layers added to every track
-#'   after construction.
-#' @param highlight.ranges A [GenomicRanges::GRanges] of regions to shade
-#'   behind / in front of all tracks. Can be overridden per track by
-#'   passing `highlight.ranges = ...` to any `track_*()` constructor,
-#'   the per-track value replaces the global for that track only.
-#' @param highlight.alpha,highlight.colour Alpha and fill for highlights.
-#'   `highlight.colour` may be a vector matching `highlight.ranges`.
-#' @param highlight.hide Logical. If `TRUE`, suppress the global
-#'   `highlight.ranges` layer. Useful as a per-track override (pass via
-#'   `...` to any `track_*()` constructor) to opt a single track out of the
-#'   global shading.
-#' @param ignore.strand Logical. If `TRUE`, collapse `+`/`-`/`*` strands into
-#'   a single value per bin, all drawn above zero. If `FALSE` (the default),
-#'   the strands are kept apart: `+` data sits above zero and `-` data is
-#'   flipped below it, while unstranded (`*`) data is mirrored as a pair above
-#'   and below zero. So a `GRanges` with no strand set renders each value twice
-#'   (once above, once below the axis); set `ignore.strand = TRUE`, or assign a
-#'   strand, for a single-sided track.
-#' @param hic.colour.low,hic.colour.high Endpoint colours for a two-colour
-#'   [track_hic()] fill. Both default to `NULL`, in which case the track uses
-#'   a viridis scale; set either one to switch to a `low`-to-`high` gradient
-#'   instead. Ignored when `colour.lut` is supplied.
-#' @param hic.limits Numeric length-2 vector or `NULL`. Limits for the
-#'   [track_hic()] colour scale; defaults to the (possibly transformed) data
-#'   range.
-#' @param hic.trans One of `"log10"`, `"log2"`, `"log"`, or `NULL`. Optional
-#'   transform applied to [track_hic()] contact values before they are mapped
-#'   to colour. Hi-C counts are heavy-tailed, so a log scale is often clearer.
-#' @param hic.trans.pseudo Numeric >= 0. Pseudocount added before `hic.trans`
-#'   so zero contacts survive the log.
-#' @param hic.max.dist Numeric > 0 or `NULL`. Cap on the genomic distance
-#'   between anchors (the triangle height); contacts farther apart than this
-#'   are dropped. `NULL` keeps every contact in the window.
-#' @param loop.anchor One of `"bottom"` or `"top"`. Which edge of the
-#'   [track_loop()] panel each arc springs from.
-#' @param loop.colour,loop.size,loop.alpha,loop.linetype Default arc
-#'   styling for [track_loop()]. `loop.size` is the line width;
-#'   `loop.alpha` is in `[0, 1]`; `loop.linetype` is any value
-#'   accepted by ggplot2 (e.g. `"solid"`, `"dashed"`).
-#' @param loop.height Numeric in `(0, 1]`. Peak arc height as a
-#'   fraction of the [track_loop()] panel.
-#' @param loop.n Integer >= 2. Number of points sampled per arc; raise
-#'   for smoother curves at the cost of draw time.
-#' @param loop.colour.col,loop.size.col,loop.alpha.col Optional names
-#'   of `mcols()` columns on the [track_loop()] data. When set, each
-#'   loop pulls its colour / size / alpha from that column instead of
-#'   the global scalar.
-#' @param panel.gap Numeric. Width of the blank spacer between adjacent
-#'   horizontal panels (multi-range plots), expressed as a fraction of the
-#'   average panel width. Set to `0` to render panels flush. Default `0.05`.
-#' @param panel.rel.widths Optional numeric vector overriding the per-panel
-#'   widths when plotting multiple ranges. Must match the number of ranges
-#'   passed to [trackvizir()]. Takes precedence over both
-#'   `equal.panel.widths` and the proportional default.
-#' @param prune.seqlevels Logical. Drop unused seqlevels before plotting.
-#' @param rel.size Numeric > 0. Relative height of each track.
-#' @param score.col Character. Name of the metadata column in `data` to use as
-#'   the score. If `NULL`, the first metadata column is used.
-#' @param track.name Character or expression. Label printed beside each track.
-#' @param track.name.angle,track.name.colour,track.name.fontface,track.name.family,track.name.hjust,track.name.rel.x,track.name.rel.y,track.name.size,track.name.vjust
-#'   Styling and positioning for the track-name label. `rel.x` / `rel.y`
-#'   anchor the text inside its grob box (or panel, when
-#'   `track.name.inside = TRUE`); `0` is left / bottom, `1` is right /
-#'   top. Default `rel.y = 0.5` centers the label vertically.
-#' @param track.name.inside Logical. If `TRUE`, render the track name
-#'   *inside* the panel (via `annotate("text", ...)`) instead of in a
-#'   side column. Useful for stacking many tracks tightly without a
-#'   wide names column. Can be set globally or per track.
-#' @param transformation.fun Function applied to each track's `y` vector
-#'   before plotting (e.g. `log1p`).
-#' @param x.scale.expansion Numeric length-2. Passed to `scale_x_continuous`
-#'   via [ggplot2::expansion()].
+#' @param side.plot Adds a per-track summary column to the right of the
+#'   tracks. One of `"none"` (the default, no column), `"violin"`, `"boxplot"`,
+#'   or `"histogram"`: each track's cell is a horizontal distribution of that
+#'   track's binned signal, aligned to its row and sharing one value axis drawn
+#'   once at the bottom. Set it globally and override per track (e.g.
+#'   `side.plot = "none"` on a single track to blank its cell). Tracks with no
+#'   signal (annotation, structural) are blank unless given `side.data`.
+#' @param side.flip Logical. Orient the side cells horizontally (`FALSE`, the
+#'   default: value runs left-to-right, one axis at the bottom) or vertically
+#'   (`TRUE`: value runs up-down, axis on the right).
+#' @param side.scale The value axis for the side cells when `side.flip = TRUE`
+#'   (vertical). `"shared"` (the default) pools one range across all cells so
+#'   they are comparable; `"track"` matches each cell to its own track's y-axis,
+#'   so the cell reads as a marginal distribution lined up with the track's
+#'   signal; `"own"` lets each cell auto-scale. Horizontal cells
+#'   (`side.flip = FALSE`) always share one axis drawn at the bottom.
+#' @param side.data Optional per-track values for the side cell: a numeric
+#'   vector, or a GRanges (binned like a signal track). When supplied it
+#'   replaces the derived signal and gives the track a side cell whatever its
+#'   type, so a summary can sit beside an annotation track too.
+#' @param side.fill,side.colour,side.width,side.bins,side.mean,side.alpha
+#'   Styling for the side cells: fill colour (default `colour.pos`) and outline
+#'   `side.colour`; `side.width` for the violin/box width; `side.bins` for the
+#'   histogram; `side.mean` overlays a mean point on violins/boxplots; and
+#'   `side.alpha` the fill opacity (default the global `alpha`).
 #' @param y.axis.hide Logical. If `TRUE`, hide the entire y axis (line,
 #'   ticks, outside labels).
 #' @param y.axis.line.hide,y.axis.line.size Control the y axis line.
@@ -232,45 +276,32 @@
 #' @param zoom.fill,zoom.fill.alpha Optional shaded funnel between the two
 #'   [zoom_lines()] connectors. `zoom.fill = NA` (the default) draws lines
 #'   only; set a colour to fill the trapezoid, at opacity `zoom.fill.alpha`.
-#' @param side.plot Adds a per-track summary column to the right of the
-#'   tracks. One of `"none"` (the default, no column), `"violin"`, `"boxplot"`,
-#'   or `"histogram"`: each track's cell is a horizontal distribution of that
-#'   track's binned signal, aligned to its row and sharing one value axis drawn
-#'   once at the bottom. Set it globally and override per track (e.g.
-#'   `side.plot = "none"` on a single track to blank its cell). Tracks with no
-#'   signal (annotation, structural) are blank unless given `side.data`.
-#' @param side.flip Logical. Orient the side cells horizontally (`FALSE`, the
-#'   default: value runs left-to-right, one axis at the bottom) or vertically
-#'   (`TRUE`: value runs up-down, axis on the right).
-#' @param side.scale The value axis for the side cells when `side.flip = TRUE`
-#'   (vertical). `"shared"` (the default) pools one range across all cells so
-#'   they are comparable; `"track"` matches each cell to its own track's y-axis,
-#'   so the cell reads as a marginal distribution lined up with the track's
-#'   signal; `"own"` lets each cell auto-scale. Horizontal cells
-#'   (`side.flip = FALSE`) always share one axis drawn at the bottom.
-#' @param side.data Optional per-track values for the side cell: a numeric
-#'   vector, or a GRanges (binned like a signal track). When supplied it
-#'   replaces the derived signal and gives the track a side cell whatever its
-#'   type, so a summary can sit beside an annotation track too.
-#' @param side.fill,side.colour,side.width,side.bins,side.mean,side.alpha
-#'   Styling for the side cells: fill colour (default `colour.pos`) and outline
-#'   `side.colour`; `side.width` for the violin/box width; `side.bins` for the
-#'   histogram; `side.mean` overlays a mean point on violins/boxplots; and
-#'   `side.alpha` the fill opacity (default the global `alpha`).
+#' @param panel.gap Numeric. Width of the blank spacer between adjacent
+#'   horizontal panels (multi-range plots), expressed as a fraction of the
+#'   average panel width. Set to `0` to render panels flush. Default `0.05`.
+#' @param panel.rel.widths Optional numeric vector overriding the per-panel
+#'   widths when plotting multiple ranges. Must match the number of ranges
+#'   passed to [trackvizir()]. Takes precedence over both
+#'   `equal.panel.widths` and the proportional default.
+#' @param equal.panel.widths Logical. When plotting multiple ranges, force
+#'   each horizontal panel to the same width regardless of the underlying
+#'   genomic width. Default `FALSE` (panels are proportional to range width).
+#' @param track.name Character or expression. Label printed beside each track.
+#' @param track.name.angle,track.name.colour,track.name.fontface,track.name.family,track.name.hjust,track.name.rel.x,track.name.rel.y,track.name.size,track.name.vjust
+#'   Styling and positioning for the track-name label. `rel.x` / `rel.y`
+#'   anchor the text inside its grob box (or panel, when
+#'   `track.name.inside = TRUE`); `0` is left / bottom, `1` is right /
+#'   top. Default `rel.y = 0.5` centers the label vertically.
+#' @param track.name.inside Logical. If `TRUE`, render the track name
+#'   *inside* the panel (via `annotate("text", ...)`) instead of in a
+#'   side column. Useful for stacking many tracks tightly without a
+#'   wide names column. Can be set globally or per track.
 #' @param motif.colour.scheme Optional named character vector mapping letters
 #'   to colours; used by [track_logo()] and [track_dynseq()] when no per-track
 #'   `colour.scheme` is supplied.
 #' @param dynseq.bar,dynseq.bar.threshold.bp Defaults for [track_dynseq()]:
 #'   `"auto"` switches between letters and bars based on
 #'   `dynseq.bar.threshold.bp` (bp per 1/72-inch on the output device).
-#' @param rasterize Logical. If `TRUE`, the track's data layers are rendered
-#'   into an in-memory PNG and laid back onto the panel as a raster image.
-#'   Drops file size and draw time for tracks with many tiles / polygons
-#'   (e.g. wide [track_density()] or [track_logo()]) at the cost of
-#'   resolution. Highlights and `extra.ggplot` layers stay vector. Requires
-#'   the `png` package. Can be set globally on [trackvizir()] or
-#'   per-track via `...`.
-#' @param rasterize.dpi Resolution (dots per inch) for `rasterize = TRUE`.
 #' @param ... Additional parameters. Unknown names produce a warning and are
 #'   ignored (which is handy for catching typos at construction time).
 #'
@@ -339,6 +370,7 @@ trackvizir <- function(ranges = NULL,
   hic.trans = NULL,
   hic.trans.pseudo = 1,
   hic.max.dist = NULL,
+  hic.colour.na = NULL,
   ignore.strand = FALSE,
   loop.anchor = "bottom",
   loop.colour = "grey30",
@@ -503,6 +535,7 @@ PARAM_VALIDATORS <- function() list(
   hic.trans          = .v_choices(c("log10", "log2", "log")),
   hic.trans.pseudo   = .v_nonneg_numeric(),
   hic.max.dist       = .v_positive_scalar_or_null(),
+  hic.colour.na      = .v_string_or_null(),
   loop.anchor        = .v_choices(c("bottom", "top")),
   loop.size          = .v_positive_numeric(),
   loop.alpha         = .v_numeric_range(0, 1),

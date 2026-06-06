@@ -12,6 +12,7 @@
 #' `loop.alpha.col`. When those are `NULL` (the default), every loop
 #' uses the global `loop.colour` / `loop.size` / `loop.alpha`.
 #'
+#' @inheritParams trackvizir
 #' @param data A [GenomicRanges::GRanges] where each element is one
 #'   loop. `start()` / `end()` mark the two anchor positions. Optional
 #'   metadata columns can drive per-loop styling (see
@@ -26,7 +27,10 @@
 #' trackvizir(tv_example$window) +
 #'   track_loop(tv_example$loops)
 #' @export
-track_loop <- function(data, track.name = NULL, ...) {
+track_loop <- function(data, track.name = NULL,
+  loop.anchor = NULL, loop.colour = NULL, loop.size = NULL, loop.alpha = NULL,
+  loop.linetype = NULL, loop.height = NULL, loop.n = NULL,
+  loop.colour.col = NULL, loop.size.col = NULL, loop.alpha.col = NULL, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "loop")
 }
 

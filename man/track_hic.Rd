@@ -4,7 +4,18 @@
 \alias{track_hic}
 \title{Hi-C contact track (45-degree triangle)}
 \usage{
-track_hic(data, track.name = NULL, ...)
+track_hic(
+  data,
+  track.name = NULL,
+  hic.colour.low = NULL,
+  hic.colour.high = NULL,
+  hic.limits = NULL,
+  hic.trans = NULL,
+  hic.trans.pseudo = NULL,
+  hic.max.dist = NULL,
+  hic.colour.na = NULL,
+  ...
+)
 }
 \arguments{
 \item{data}{A \link[InteractionSet:GInteractions-class]{InteractionSet::GInteractions} of contacts. Each element's
@@ -12,6 +23,33 @@ two anchors are the interacting bins; a metadata column (see \code{score.col})
 holds the contact value.}
 
 \item{track.name}{Optional label to print beside this track.}
+
+\item{hic.colour.low, hic.colour.high}{Endpoint colours for a two-colour
+\code{\link[=track_hic]{track_hic()}} fill. Both default to \code{NULL}, in which case the track uses
+a viridis scale; set either one to switch to a \code{low}-to-\code{high} gradient
+instead. Ignored when \code{colour.lut} is supplied.}
+
+\item{hic.limits}{Numeric length-2 vector or \code{NULL}. Limits for the
+\code{\link[=track_hic]{track_hic()}} colour scale; defaults to the (possibly transformed) data
+range.}
+
+\item{hic.trans}{One of \code{"log10"}, \code{"log2"}, \code{"log"}, or \code{NULL}. Optional
+transform applied to \code{\link[=track_hic]{track_hic()}} contact values before they are mapped
+to colour. Hi-C counts are heavy-tailed, so a log scale is often clearer.}
+
+\item{hic.trans.pseudo}{Numeric >= 0. Pseudocount added before \code{hic.trans}
+so zero contacts survive the log.}
+
+\item{hic.max.dist}{Numeric > 0 or \code{NULL}. Cap on the genomic distance
+between anchors (the triangle height); contacts farther apart than this
+are dropped. \code{NULL} keeps every contact in the window.}
+
+\item{hic.colour.na}{Colour for \code{\link[=track_hic]{track_hic()}} matrix cells with no recorded
+contact (including bins absent from the data). \code{NULL} (the default) draws
+nothing, leaving the panel background between contacts. Set a colour to
+fill every empty cell of the drawn triangle, so the pyramid reads as a
+complete matrix with explicit "no data" cells. Needs roughly uniform bin
+widths and at least one in-window contact (to infer the resolution).}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} (e.g. \code{ylims},
 \code{colour.pos}, \code{bin.size}, \code{bin.smooth.k}, \code{highlight.ranges}) to

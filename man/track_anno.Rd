@@ -4,12 +4,121 @@
 \alias{track_anno}
 \title{Gene annotation track}
 \usage{
-track_anno(data, track.name = NULL, ...)
+track_anno(
+  data,
+  track.name = NULL,
+  anno.by = NULL,
+  anno.buffer = NULL,
+  anno.exon.size = NULL,
+  anno.gene.size = NULL,
+  anno.utr.size = NULL,
+  anno.stack.rel.height = NULL,
+  anno.max.rows = NULL,
+  anno.text.hide = NULL,
+  anno.text.size = NULL,
+  anno.text.colour = NULL,
+  anno.text.fontface = NULL,
+  anno.text.family = NULL,
+  anno.text.position = NULL,
+  anno.text.vjust = NULL,
+  anno.text.hjust = NULL,
+  anno.text.offset = NULL,
+  anno.text.column = NULL,
+  anno.arrow.hide = NULL,
+  anno.arrow.spacing = NULL,
+  anno.arrow.size = NULL,
+  ...
+)
 }
 \arguments{
 \item{data}{A \link[GenomicFeatures:TxDb-class]{GenomicFeatures::TxDb} object.}
 
 \item{track.name}{Optional label.}
+
+\item{anno.by}{One of \code{"gene"} (the default) or \code{"tx"} (equivalently
+\code{"transcript"}). What \code{\link[=track_anno]{track_anno()}} draws one row per: collapsed genes,
+or individual transcripts. In \code{"tx"} mode each transcript gets its own
+row with its own exon / intron structure, so a multi-transcript gene
+spreads across several rows (use \code{anno.max.rows} to cap dense loci), and
+labels default to the transcript name rather than the gene id.}
+
+\item{anno.buffer}{Numeric. Fraction of the plot range used as spacing
+between adjacent annotated genes on the same row. Genes are sorted by
+genomic start and packed into the lowest free row, so two genes share a
+row only when they are at least this far apart; overlapping genes always
+land on separate rows.}
+
+\item{anno.exon.size, anno.gene.size, anno.utr.size}{Numeric. Line widths
+for \code{\link[=track_anno]{track_anno()}} segments: \code{anno.gene.size} for introns (the
+spanning gene line), \code{anno.utr.size} for UTRs (exonic but
+non-coding), \code{anno.exon.size} for CDS. The default \code{anno.utr.size = NULL} picks a midpoint between gene and exon so UTRs render
+thicker than introns but thinner than CDS.}
+
+\item{anno.stack.rel.height}{Numeric in \verb{(0, 1]}. Fraction of the
+half-panel height that the stacked gene rows occupy. The leftover margin
+between the gene band and the panel edge is headroom for \code{"above"} /
+\code{"below"} labels. Default \code{0.6}; lower it for more label room, raise it
+(towards \code{1}) to spread the genes across more of the panel.}
+
+\item{anno.max.rows}{Integer or \code{NULL}. Cap on the number of stacked rows
+per strand. In a dense window the rows pack tighter while the gene lines
+keep their (absolute) thickness, so beyond a point they crowd together;
+set \code{anno.max.rows} to keep only the innermost rows and drop the overflow
+genes, with a message reporting how many were hidden. Default \code{NULL} keeps
+every row.}
+
+\item{anno.text.hide}{Logical. Gene-name labels are drawn by default; set
+\code{TRUE} to hide them.}
+
+\item{anno.text.size, anno.text.colour, anno.text.fontface, anno.text.family}{Text styling for the gene-name labels.}
+
+\item{anno.text.position}{One of \code{"strand"} (the default), \code{"above"},
+\code{"below"}, \code{"left"}, or \code{"right"}. Where each gene-name label sits
+relative to its gene body. \code{"strand"} is strand-aware: plus-strand
+labels sit above their line and minus-strand labels below, so each
+name stays in its own half of the panel. \code{"above"} / \code{"below"} centre
+the label horizontally over the gene; \code{"left"} / \code{"right"} place it at
+the gene's start / end, off to the side.}
+
+\item{anno.text.vjust, anno.text.hjust}{Override the vertical / horizontal
+justification that \code{anno.text.position} would otherwise pick. \code{NULL}
+(the default) keeps the position's natural alignment.}
+
+\item{anno.text.offset}{Numeric. Extra gap between the label and the gene,
+on top of the automatic clearance. For \code{"above"} / \code{"below"} (and the
+strand-aware default) the automatic gap is carried by \code{vjust} in
+text-height units, so it renders as the same physical distance whatever
+the panel height (no need to retune it per figure); this parameter then
+adds a fraction of the distance from the centre line to the panel edge.
+For \code{"left"} / \code{"right"} it is a fraction of the window width, scaled down
+internally so the same value reads as a comparable gap on the much wider
+x axis. Default \code{0}; a positive value lifts the label further off the
+gene, a negative value pulls it back toward (or over) it. Labels nudged
+past the panel edge draw into the margin rather than being clipped, though
+a very large offset may overlap a neighbouring track;
+\code{anno.stack.rel.height} controls how much headroom there is before that
+happens.}
+
+\item{anno.text.column}{Character or \code{NULL}. Which TxDb column supplies the
+label text, looked up per feature via \code{\link[AnnotationDbi:AnnotationDb-class]{AnnotationDbi::mapIds()}}. \code{NULL}
+(the default) uses the natural label for the level: the gene id when
+\code{anno.by = "gene"}, or the transcript name when \code{anno.by = "tx"}. Any
+other value must be one of the TxDb's columns (e.g. \code{"TXNAME"}, or
+\code{"GENEID"} to show the gene on each transcript row); features with no
+value for the column fall back to the natural label.}
+
+\item{anno.arrow.hide}{Logical. Direction chevrons are drawn along each
+gene line by default (\code{>} for plus-strand genes, \code{<} for minus); set
+\code{TRUE} to hide them.}
+
+\item{anno.arrow.spacing, anno.arrow.size}{Direction-arrow controls
+for \code{\link[=track_anno]{track_anno()}}. \code{anno.arrow.spacing} is the spacing (in bp)
+between chevrons drawn along each gene line. \code{NULL} (the default) picks
+the spacing automatically from the track's x range, so the arrow cadence
+stays roughly constant on screen as you zoom; pass a number to set the
+bp spacing explicitly. A gene narrower than one spacing still gets a
+single centred chevron when it can fit one. \code{anno.arrow.size} sets the
+line width of each chevron stroke.}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} to override for this
 track only.}

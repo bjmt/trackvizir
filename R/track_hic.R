@@ -15,6 +15,7 @@
 #' (Suggested) dependency; install it to use `track_hic()`.
 #'
 #' @inheritParams track_bar
+#' @inheritParams trackvizir
 #' @param data A [InteractionSet::GInteractions] of contacts. Each element's
 #'   two anchors are the interacting bins; a metadata column (see `score.col`)
 #'   holds the contact value.
@@ -27,7 +28,10 @@
 #'     track_hic(gi)
 #' }
 #' @export
-track_hic <- function(data, track.name = NULL, ...) {
+track_hic <- function(data, track.name = NULL,
+  hic.colour.low = NULL, hic.colour.high = NULL, hic.limits = NULL,
+  hic.trans = NULL, hic.trans.pseudo = NULL, hic.max.dist = NULL,
+  hic.colour.na = NULL, ...) {
   args <- c(as.list(environment()), list(...))
   if (is.null(args$y.axis.hide)) args$y.axis.hide <- TRUE
   prep_track(args, data, "hic")
@@ -86,9 +90,23 @@ build_hic <- function(data, ranges, params) {
   lims <- params$hic.limits %||% range(df$fill, finite = TRUE)
   ymax <- params$hic.max.dist %||% max(v + half)
 
+  # Optional fill for empty matrix cells: bin-pairs in the drawn triangle with
+  # no recorded contact (and bins absent from the data). Drawn underneath the
+  # contacts so real diamonds stay on top. NULL hic.colour.na keeps the
+  # current look (nothing drawn between contacts).
+  na_df <- if (!is.null(params$hic.colour.na))
+    .hic_empty_cells(u, v, half, win1, win2,
+      params$hic.max.dist %||% max(v)) else NULL
+
   p <- ggplot(df, aes(.data$x, .data$y, group = .data$group,
-      fill = .data$fill)) +
-    geom_polygon(na.rm = TRUE, colour = NA, alpha = params$alpha)
+      fill = .data$fill))
+  if (!is.null(na_df) && nrow(na_df)) {
+    p <- p + geom_polygon(data = na_df,
+      mapping = aes(.data$x, .data$y, group = .data$group),
+      inherit.aes = FALSE, fill = params$hic.colour.na, colour = NA,
+      alpha = params$alpha, na.rm = TRUE)
+  }
+  p <- p + geom_polygon(na.rm = TRUE, colour = NA, alpha = params$alpha)
   if (!is.null(params$colour.lut)) {
     # Arbitrary user palette (e.g. magma, a custom ramp).
     p <- p + ggplot2::scale_fill_gradientn(colours = params$colour.lut,
@@ -140,4 +158,65 @@ build_hic <- function(data, ranges, params) {
     vals <- f(vals + pseudo)
   }
   vals
+}
+
+# Build the polygon frame for empty Hi-C matrix cells: every bin-pair in the
+# drawn triangle with no recorded contact (including pairs that involve bins
+# never seen in the data). `u` / `v` / `half` describe the drawn contacts
+# (genomic centre, half the anchor distance, half the bin width); `vmax` caps
+# the cell height so the filled triangle matches the contact triangle. Returns
+# a 4-vertices-per-cell data frame, or NULL when the fill cannot be built
+# (non-uniform bins, or too large a lattice), with a message.
+.hic_empty_cells <- function(u, v, half, win1, win2, vmax) {
+  w <- 2 * half
+  res <- stats::median(w)
+  if (!is.finite(res) || res <= 0 || any(abs(w - res) > 1e-6 * res)) {
+    message("[track_hic] hic.colour.na needs roughly uniform bin widths; ",
+      "skipping the no-coverage fill")
+    return(NULL)
+  }
+  # Bin midpoints sit on a regular grid (phase + k * res). Fix the phase from
+  # the observed anchor midpoints (u -/+ v), then tile midpoints over the
+  # window. This includes bins that never appear in any contact.
+  m0 <- min(c(u - v, u + v))
+  first <- m0 + res * ceiling((win1 - m0) / res)
+  last  <- m0 + res * floor((win2 - m0) / res)
+  if (!is.finite(first) || !is.finite(last) || last < first) return(NULL)
+  mids <- seq(first, last, by = res)
+  nb <- length(mids)
+  # Largest index gap within the height cap: v = gap * res / 2 <= vmax.
+  step_max <- max(0L, as.integer(floor(vmax / res * 2 + 1e-9)))
+  if (as.double(nb) * (step_max + 1) > 5e4) {
+    message("[track_hic] no-coverage lattice too large; skipping the ",
+      "hic.colour.na fill")
+    return(NULL)
+  }
+  # Enumerate bin-pairs (a, a + d) within the band, vectorised over a per gap d.
+  a_idx <- integer(0)
+  b_idx <- integer(0)
+  for (d in 0:step_max) {
+    if (d >= nb) break
+    a <- seq_len(nb - d)
+    a_idx <- c(a_idx, a)
+    b_idx <- c(b_idx, a + d)
+  }
+  uc <- (mids[a_idx] + mids[b_idx]) / 2
+  vc <- (mids[b_idx] - mids[a_idx]) / 2
+  keep <- vc <= vmax
+  a_idx <- a_idx[keep]; b_idx <- b_idx[keep]; uc <- uc[keep]; vc <- vc[keep]
+  # Drop pairs that already carry a contact (so there is no overdraw).
+  gi <- as.integer(round((mids - m0) / res))
+  ci <- as.integer(round((u - v - m0) / res))
+  cj <- as.integer(round((u + v - m0) / res))
+  present <- paste(pmin(ci, cj), pmax(ci, cj))
+  empty <- !(paste(gi[a_idx], gi[b_idx]) %in% present)
+  uc <- uc[empty]; vc <- vc[empty]
+  n <- length(uc)
+  if (!n) return(NULL)
+  hf <- res / 2
+  data.frame(
+    x = as.numeric(rbind(uc - hf, uc,       uc + hf, uc)),
+    y = as.numeric(rbind(vc,      vc + hf,  vc,      vc - hf)),
+    group = rep(seq_len(n), each = 4L),
+    stringsAsFactors = FALSE)
 }

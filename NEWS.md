@@ -12,3 +12,12 @@
 * Import helpers `read_bg`, `read_bw`, `read_hic`, and `read_loops` read common
   track file formats into `GRanges`.
 * A shared `tv_example` dataset backs the documentation examples.
+* `track_hic()` can fill empty contact-matrix cells (bin-pairs with no recorded
+  contact, and bins absent from the data) with `hic.colour.na`, so the pyramid
+  reads as a complete matrix with explicit "no data" cells.
+* `track_hic`, `track_anno`, `track_loop`, and `track_pileup` now expose their
+  dedicated options (`hic.*`, `anno.*`, `loop.*`, `pileup.*`) as named
+  arguments, so they show up in `args()` and on each track's own help page.
+  Per-track values still fall back to the `trackvizir()` global when left unset.
+* The `trackvizir()` help page groups its options into families, with an
+  overview map at the top.
