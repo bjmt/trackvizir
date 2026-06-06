@@ -179,7 +179,10 @@
 #'   so zero contacts survive the log.
 #' @param hic.max.dist Numeric > 0 or `NULL`. Cap on the genomic distance
 #'   between anchors (the triangle height); contacts farther apart than this
-#'   are dropped. `NULL` keeps every contact in the window.
+#'   are dropped and the triangle is drawn to this height. `NULL` (the default)
+#'   keeps every contact and sizes the triangle to the full window, whose apex
+#'   is a contact spanning the two ends, so the pyramid's tip is always shown
+#'   rather than stopping at the tallest observed contact.
 #' @param hic.colour.na Colour for [track_hic()] matrix cells with no recorded
 #'   contact (including bins absent from the data). `NULL` (the default) draws
 #'   nothing, leaving the panel background between contacts. Set a colour to

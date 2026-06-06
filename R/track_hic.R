@@ -88,15 +88,25 @@ build_hic <- function(data, ranges, params) {
   )
 
   lims <- params$hic.limits %||% range(df$fill, finite = TRUE)
-  ymax <- params$hic.max.dist %||% max(v + half)
+
+  # Auto height spans the full pyramid for this window: its apex is a contact
+  # between the two ends of the range, sitting at half the window width on the
+  # v axis. Sizing to this (rather than the tallest observed contact) keeps the
+  # triangle's tip in view even when no contact reaches the maximum distance.
+  # hic.max.dist still caps the height (and drops longer-range contacts).
+  win_apex <- (win2 - win1) / 2
 
   # Optional fill for empty matrix cells: bin-pairs in the drawn triangle with
   # no recorded contact (and bins absent from the data). Drawn underneath the
   # contacts so real diamonds stay on top. NULL hic.colour.na keeps the
-  # current look (nothing drawn between contacts).
+  # current look (nothing drawn between contacts). The fill reaches the same
+  # apex as the triangle so the grey pyramid is complete to its tip.
   na_df <- if (!is.null(params$hic.colour.na))
     .hic_empty_cells(u, v, half, win1, win2,
-      params$hic.max.dist %||% max(v)) else NULL
+      params$hic.max.dist %||% win_apex) else NULL
+
+  ymax <- params$hic.max.dist %||%
+    max(win_apex, v + half, if (!is.null(na_df)) na_df$y)
 
   p <- ggplot(df, aes(.data$x, .data$y, group = .data$group,
       fill = .data$fill))

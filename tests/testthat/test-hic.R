@@ -89,9 +89,9 @@ test_that("hic.colour.na fills empty matrix cells beneath the contacts", {
   expect_length(p$layers, 2L)
   na <- hic_poly_data(p)                  # layer 1 = empty cells
   contacts <- ggplot2::layer_data(p, 2L)  # layer 2 = recorded contacts
-  # 10 equal bins over the window give 54 cells in the triangle; 5 carry a
-  # contact, leaving 49 empty cells. The contact layer is unchanged at 5.
-  expect_equal(length(unique(na$group)), 49L)
+  # 10 equal bins over the window give the full 55-cell triangle (up to the
+  # apex); 5 carry a contact, leaving 50 empty cells. Contacts stay at 5.
+  expect_equal(length(unique(na$group)), 50L)
   expect_equal(length(unique(contacts$group)), 5L)
   # The fill layer uses the literal colour, off the contact colour scale.
   expect_identical(p$layers[[1]]$aes_params$fill, "grey85")
@@ -103,6 +103,14 @@ test_that("hic.colour.na is opt-in: NULL leaves a single contact layer", {
   gi <- make_contacts_gi()
   p <- build_one(track_hic(gi), make_ranges())
   expect_length(p$layers, 1L)
+})
+
+test_that("auto triangle height spans the full window, not just observed data", {
+  gi <- make_contacts_gi()  # tallest contact reaches v ~ 400 in a 1-1000 window
+  p <- build_one(track_hic(gi), make_ranges())
+  # The y upper limit is half the window width (the pyramid apex), independent
+  # of the tallest observed contact, so the triangle's tip is always shown.
+  expect_equal(ggplot2::layer_scales(p)$y$get_limits()[2], (1000 - 1) / 2)
 })
 
 test_that("hic.colour.na honours hic.max.dist (shorter triangle, fewer cells)", {
