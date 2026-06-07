@@ -195,3 +195,66 @@ test_that("read_loops errors only when an explicitly named value is absent", {
   # but a value the user names explicitly must exist
   expect_error(read_loops(tab, score.col = "count"), "count")
 })
+
+# read_scfrag: 10x fragments -> barcoded GRanges.
+
+scfrag_table <- function() {
+  data.frame(
+    chrom   = "chr1",
+    start   = c(0, 200, 500, 800),     # 0-based half-open
+    end     = c(100, 280, 560, 880),
+    barcode = c("cellA", "cellB", "cellA", "cellC"),
+    count   = c(2, 1, 3, 1),
+    stringsAsFactors = FALSE)
+}
+
+test_that("read_scfrag reads fragments into a barcoded GRanges", {
+  gr <- read_scfrag(scfrag_table())
+  expect_s4_class(gr, "GRanges")
+  expect_length(gr, 4L)
+  expect_true(all(c("barcode", "count") %in%
+    colnames(GenomicRanges::mcols(gr))))
+  # 0-based half-open start -> 1-based inclusive
+  expect_equal(GenomicRanges::start(gr)[1], 1L)
+  expect_equal(GenomicRanges::mcols(gr)$count, c(2L, 1L, 3L, 1L))
+})
+
+test_that("read_scfrag filters by barcode and by range", {
+  gr <- read_scfrag(scfrag_table(), barcodes = c("cellA", "cellB"))
+  expect_equal(sort(unique(GenomicRanges::mcols(gr)$barcode)),
+    c("cellA", "cellB"))
+  win <- GRanges("chr1", IRanges(1, 300))
+  grr <- read_scfrag(scfrag_table(), ranges = win)
+  expect_length(grr, 2L)
+  expect_true(all(GenomicRanges::start(grr) <= 300))
+})
+
+test_that("read_scfrag accepts a 4-column (no count) file", {
+  gr <- read_scfrag(scfrag_table()[, 1:4])
+  expect_true(all(is.na(GenomicRanges::mcols(gr)$count)))
+})
+
+test_that("read_scfrag reads a tab-delimited fragments file", {
+  f <- tempfile(fileext = ".tsv")
+  write.table(scfrag_table(), f, sep = "\t", quote = FALSE,
+    row.names = FALSE, col.names = FALSE)
+  gr <- read_scfrag(f)
+  expect_length(gr, 4L)
+  expect_equal(GenomicRanges::start(gr)[1], 1L)
+})
+
+test_that("read_scfrag region-queries a tabix-indexed file", {
+  skip_if_not_installed("Rsamtools")
+  f <- tempfile(fileext = ".tsv")
+  d <- scfrag_table()
+  d <- d[order(d$start), ]
+  write.table(d, f, sep = "\t", quote = FALSE, row.names = FALSE,
+    col.names = FALSE)
+  bg <- Rsamtools::bgzip(f, overwrite = TRUE)
+  Rsamtools::indexTabix(bg, seq = 1L, start = 2L, end = 3L, zeroBased = TRUE)
+  gr <- read_scfrag(bg, ranges = GRanges("chr1", IRanges(1, 300)))
+  # The region query restricts to the early fragments only.
+  expect_lt(length(gr), 4L)
+  expect_gte(length(gr), 1L)
+  expect_true(all(GenomicRanges::start(gr) <= 300))
+})

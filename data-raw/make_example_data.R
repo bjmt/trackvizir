@@ -112,6 +112,19 @@ contacts <- data.frame(
   end2   = .bins + rep(c(0, 1000, 2000), length.out = length(.bins)) + 999,
   count  = round(50 / (1 + rep(c(0, 1, 2), length.out = length(.bins)))))
 
+# Single-cell ATAC fragments (10x fragments.tsv style): a handful of cells with
+# fragments scattered across the window. read_scfrag() turns this into the
+# barcoded GRanges track_scfrag() expects, exercising the import path too.
+set.seed(42)
+.sc_cells <- paste0("cell", seq_len(6))
+.sc_start <- sample(seq_len(9700), 120)
+scfrag <- data.frame(
+  chrom   = "chr1",
+  start   = .sc_start,
+  end     = .sc_start + sample(40:500, length(.sc_start), replace = TRUE),
+  barcode = sample(.sc_cells, length(.sc_start), replace = TRUE),
+  count   = 1L)
+
 tv_example <- list(
   window    = window,
   gr        = gr,
@@ -123,6 +136,7 @@ tv_example <- list(
   feat      = feat,
   reads     = reads,
   loops     = loops,
-  contacts  = contacts)
+  contacts  = contacts,
+  scfrag    = scfrag)
 
 save(tv_example, file = "data/tv_example.rda", compress = "xz")

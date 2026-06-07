@@ -35,6 +35,11 @@ trackvizir(
   pileup.buffer = 0.002,
   pileup.max.rows = 50,
   pileup.downsample.seed = NULL,
+  scfrag.row.gap = 0.1,
+  scfrag.max.barcodes = 200,
+  scfrag.fragment.min.width = NULL,
+  scfrag.label.hide = FALSE,
+  scfrag.label.size = 3,
   aspect.ratio = NULL,
   bin.size = NULL,
   bin.smooth.k = NULL,
@@ -258,6 +263,26 @@ draws every read. \code{*} / unstranded reads stack with the plus strand.}
 \item{pileup.downsample.seed}{Integer or \code{NULL}. Optional seed making the
 \code{\link[=track_pileup]{track_pileup()}} downsampling reproducible.}
 
+\item{scfrag.row.gap}{Numeric in \verb{[0, 1]}. Vertical gap between
+\code{\link[=track_scfrag]{track_scfrag()}} barcode rows, as a fraction of the row height. Default
+\code{0.1}.}
+
+\item{scfrag.max.barcodes}{Integer or \code{NULL}. Cap on the number of barcode
+rows \code{\link[=track_scfrag]{track_scfrag()}} draws. When more barcodes overlap the window, the
+lowest-count cells are dropped (with a message). \code{NULL} draws every
+barcode. Default \code{200}.}
+
+\item{scfrag.fragment.min.width}{Numeric > 0 or \code{NULL}. Minimum drawn width
+(bp) for a \code{\link[=track_scfrag]{track_scfrag()}} fragment, so single fragments stay visible at
+genome scale; narrower fragments are widened about their midpoint. \code{NULL}
+(the default) draws true widths.}
+
+\item{scfrag.label.hide}{Logical. If \code{TRUE}, hide the per-group labels drawn
+down the left of a grouped \code{\link[=track_scfrag]{track_scfrag()}}. Default \code{FALSE}.}
+
+\item{scfrag.label.size}{Numeric. Text size of the \code{\link[=track_scfrag]{track_scfrag()}} group
+labels. Default \code{3}.}
+
 \item{aspect.ratio}{Numeric or \code{NULL}. Optional fixed aspect ratio per track.}
 
 \item{bin.size, nbins}{Integer. Bin width (bp) or number of bins. Mutually
@@ -321,9 +346,9 @@ so zero contacts survive the log.}
 \item{hic.max.dist}{Numeric > 0 or \code{NULL}. Cap on the genomic distance
 between anchors (the triangle height); contacts farther apart than this
 are dropped and the triangle is drawn to this height. \code{NULL} (the default)
-keeps every contact and sizes the triangle to the full window, whose apex
-is a contact spanning the two ends, so the pyramid's tip is always shown
-rather than stopping at the tallest observed contact.}
+keeps every contact and sizes the triangle to the maximum distance two
+bins overlapping the window can span (its apex), so the pyramid's tip is
+always shown rather than stopping at the tallest observed contact.}
 
 \item{hic.colour.na}{Colour for \code{\link[=track_hic]{track_hic()}} matrix cells with no recorded
 contact (including bins absent from the data). \code{NULL} (the default) draws
@@ -511,6 +536,7 @@ that track's own constructor (and documented there). The families are:
 \item \strong{Hi-C} (\code{\link[=track_hic]{track_hic()}}): \verb{hic.*}.
 \item \strong{Loops} (\code{\link[=track_loop]{track_loop()}}): \verb{loop.*}.
 \item \strong{Pileup} (\code{\link[=track_pileup]{track_pileup()}}): \verb{pileup.*}.
+\item \strong{Single-cell ATAC} (\code{\link[=track_scfrag]{track_scfrag()}}): \verb{scfrag.*}.
 \item \strong{Side column}: \verb{side.*}.
 \item \strong{Axis & ticks}: \verb{y.axis.*}, \verb{y.ticks.*}, \code{ylims}, \verb{zero.line*}.
 \item \strong{Zoom connectors} (\code{\link[=zoom_lines]{zoom_lines()}}): \verb{zoom.*}.

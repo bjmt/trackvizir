@@ -43,9 +43,9 @@ so zero contacts survive the log.}
 \item{hic.max.dist}{Numeric > 0 or \code{NULL}. Cap on the genomic distance
 between anchors (the triangle height); contacts farther apart than this
 are dropped and the triangle is drawn to this height. \code{NULL} (the default)
-keeps every contact and sizes the triangle to the full window, whose apex
-is a contact spanning the two ends, so the pyramid's tip is always shown
-rather than stopping at the tallest observed contact.}
+keeps every contact and sizes the triangle to the maximum distance two
+bins overlapping the window can span (its apex), so the pyramid's tip is
+always shown rather than stopping at the tallest observed contact.}
 
 \item{hic.colour.na}{Colour for \code{\link[=track_hic]{track_hic()}} matrix cells with no recorded
 contact (including bins absent from the data). \code{NULL} (the default) draws

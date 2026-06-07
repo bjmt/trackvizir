@@ -314,3 +314,99 @@ read_loops <- function(file, ranges = NULL,
   if (!is.null(ranges)) gr <- subsetByOverlaps(gr, ranges)
   gr
 }
+
+# Query a bgzipped, tabix-indexed fragments file for the lines overlapping
+# `ranges`, returning them as a character-column data.frame (the caller coerces
+# types). Requires Rsamtools, checked by the caller before this is reached.
+.read_scfrag_tabix <- function(file, ranges, ncols) {
+  lines <- unlist(Rsamtools::scanTabix(Rsamtools::TabixFile(file),
+    param = ranges), use.names = FALSE)
+  if (!length(lines))
+    return(as.data.frame(matrix(character(0), ncol = ncols),
+      stringsAsFactors = FALSE))
+  m <- do.call(rbind, strsplit(lines, "\t", fixed = TRUE))
+  as.data.frame(m[, seq_len(min(ncol(m), ncols)), drop = FALSE],
+    stringsAsFactors = FALSE)
+}
+
+#' Read a 10x single-cell ATAC fragments file into a GRanges
+#'
+#' Read a 10x Genomics fragments file (the `fragments.tsv.gz` produced by Cell
+#' Ranger ATAC, and used by ArchR / Signac) into the `GRanges` that
+#' [track_scfrag()] expects: one range per fragment, with the cell barcode and
+#' the duplicate count carried in `mcols()`. The file is a tab-delimited
+#' BED-like table whose first five columns are chrom, start, end, barcode and
+#' count, with coordinates 0-based half-open and optional `#` comment header
+#' lines.
+#'
+#' When `ranges` is supplied and the file is bgzipped and tabix-indexed (a
+#' `<file>.tbi` sits beside it), only the overlapping region is read, via the
+#' \pkg{Rsamtools} package (a soft, Suggested dependency). Without an index, or
+#' without \pkg{Rsamtools}, the whole file is read and then filtered (fine for a
+#' small or pre-subset file, slow for a genome-wide one); a message notes when
+#' this happens. `file` may also be a `data.frame` you have already assembled,
+#' whose first five columns are taken positionally and used as-is.
+#'
+#' @param file Path to an (optionally bgzipped) fragments file, or a
+#'   `data.frame` of fragments. The first five columns are read as chrom /
+#'   start / end / barcode / count; a four-column file (no count) is allowed.
+#' @param ranges Optional [GenomicRanges::GRanges] restricting the import to
+#'   fragments overlapping the window. Read through the tabix index when one is
+#'   available.
+#' @param barcodes Optional character vector of cell barcodes; only fragments
+#'   from these barcodes are kept (filtered after reading).
+#' @param zero.based If `TRUE` (the default), treat the start column as 0-based
+#'   half-open and shift it to 1-based inclusive (the 10x convention).
+#' @param ... Passed to [utils::read.delim()] when the whole file is read (e.g.
+#'   `nrows`).
+#'
+#' @return A [GenomicRanges::GRanges], one range per fragment, with `barcode`
+#'   (character) and `count` (integer) in its `mcols()`.
+#' @examples
+#' frags <- data.frame(
+#'   chrom   = "chr1",
+#'   start   = c(100, 500, 900, 1500),
+#'   end     = c(180, 640, 980, 1620),
+#'   barcode = c("cell_A", "cell_B", "cell_A", "cell_C"),
+#'   count   = c(2, 1, 3, 1))
+#' read_scfrag(frags, barcodes = c("cell_A", "cell_B"))
+#' @export
+read_scfrag <- function(file, ranges = NULL, barcodes = NULL,
+  zero.based = TRUE, ...) {
+  cols <- c("chrom", "start", "end", "barcode", "count")
+  indexed   <- !is.data.frame(file) && file.exists(paste0(file, ".tbi"))
+  have_rsam <- requireNamespace("Rsamtools", quietly = TRUE)
+  use_tabix <- !is.null(ranges) && indexed && have_rsam
+
+  if (use_tabix) {
+    df <- .read_scfrag_tabix(file, ranges, length(cols))
+  } else {
+    if (!is.null(ranges) && !is.data.frame(file)) {
+      reason <- if (!indexed) "no tabix index was found beside the file"
+        else "the 'Rsamtools' package is not installed"
+      message("[read_scfrag] ", reason, "; reading the whole file then ",
+        "filtering (install Rsamtools and index the file for fast region reads)")
+    }
+    df <- if (is.data.frame(file)) file
+      else utils::read.delim(file, header = FALSE, comment.char = "#", ...)
+  }
+
+  if (ncol(df) < 4L)
+    stop("[read_scfrag] a fragments file needs at least 4 columns ",
+      "(chrom, start, end, barcode); found ", ncol(df), call. = FALSE)
+  k <- min(ncol(df), length(cols))
+  colnames(df)[seq_len(k)] <- cols[seq_len(k)]
+
+  off <- if (isTRUE(zero.based)) 1L else 0L
+  gr <- GRanges(as.character(df$chrom),
+    IRanges(as.integer(df$start) + off, as.integer(df$end)))
+  mcols(gr)$barcode <- as.character(df$barcode)
+  mcols(gr)$count <- if ("count" %in% colnames(df)) as.integer(df$count)
+    else NA_integer_
+
+  if (!is.null(barcodes))
+    gr <- gr[mcols(gr)$barcode %in% barcodes]
+  # Tabix already restricted to the region; a whole-file read still needs it.
+  if (!is.null(ranges) && !use_tabix) gr <- subsetByOverlaps(gr, ranges)
+  gr
+}

@@ -21,3 +21,9 @@
   Per-track values still fall back to the `trackvizir()` global when left unset.
 * The `trackvizir()` help page groups its options into families, with an
   overview map at the top.
+* `read_scfrag()` reads a 10x single-cell ATAC fragments file into a `GRanges`
+  (with `barcode` / `count` metadata), restricting by genomic range (through
+  the tabix index when available, via the optional Rsamtools package) and by
+  barcode.
+* `track_scfrag()` plots single-cell ATAC fragments as a per-cell pileup: one
+  row per barcode, with customizable barcode order, grouping, and colour.

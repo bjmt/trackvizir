@@ -36,3 +36,14 @@ build_one <- function(track, r) {
   expect_length(tp$Plots, 1)
   tp$Plots[[1]][[1]]
 }
+
+# Single-cell ATAC fragments: three cells with a few fragments each, all within
+# the make_ranges() window.
+make_frags_gr <- function() {
+  gr <- GRanges("chr1",
+    IRanges(start = c(50, 120, 650, 300, 320, 600, 800),
+            end   = c(110, 180, 710, 360, 380, 660, 860)),
+    barcode = c("c1", "c1", "c1", "c2", "c2", "c3", "c3"))
+  GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
+  gr
+}

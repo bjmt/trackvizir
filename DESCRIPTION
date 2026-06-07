@@ -14,8 +14,8 @@ Description: Plots sequence track data (ChIP-seq, methylation, RNA-seq,
 License: GPL-3
 URL: https://github.com/bjmt/trackvizir
 BugReports: https://github.com/bjmt/trackvizir/issues
-biocViews: Visualization, Sequencing, Coverage, ChIPSeq, RNASeq,
-    GenomeAnnotation, DataRepresentation, DataImport
+biocViews: Visualization, Sequencing, Coverage, ChIPSeq, RNASeq, ATACSeq,
+    SingleCell, GenomeAnnotation, DataRepresentation, DataImport
 Depends:
     R (>= 4.5.0)
 Encoding: UTF-8
@@ -46,6 +46,7 @@ Suggests:
     knitr,
     png,
     rmarkdown,
+    Rsamtools,
     testthat (>= 3.0.0),
     txdbmaker
 VignetteBuilder: knitr

@@ -89,21 +89,31 @@ build_hic <- function(data, ranges, params) {
 
   lims <- params$hic.limits %||% range(df$fill, finite = TRUE)
 
-  # Auto height spans the full pyramid for this window: its apex is a contact
-  # between the two ends of the range, sitting at half the window width on the
-  # v axis. Sizing to this (rather than the tallest observed contact) keeps the
-  # triangle's tip in view even when no contact reaches the maximum distance.
-  # hic.max.dist still caps the height (and drops longer-range contacts).
-  win_apex <- (win2 - win1) / 2
+  # The bin lattice over the window, including bins absent from the data and the
+  # partial bins overlapping each edge (whose midpoints can sit just outside the
+  # window). The pyramid apex is the largest distance two such bins can span,
+  # i.e. the maximum possible contact for this range: sizing to it (rather than
+  # the tallest observed contact) keeps the tip in view, and covering every
+  # overlapping bin ensures no drawn contact falls outside the triangle.
+  # hic.max.dist still caps the height and drops longer-range contacts.
+  res <- .hic_resolution(half)
+  mids <- if (!is.null(res))
+    .hic_grid_mids(min(c(u - v, u + v)), res, win1, win2) else numeric(0)
+  win_apex <- if (length(mids) > 1L) (max(mids) - min(mids)) / 2
+    else (win2 - win1) / 2
 
-  # Optional fill for empty matrix cells: bin-pairs in the drawn triangle with
-  # no recorded contact (and bins absent from the data). Drawn underneath the
-  # contacts so real diamonds stay on top. NULL hic.colour.na keeps the
-  # current look (nothing drawn between contacts). The fill reaches the same
-  # apex as the triangle so the grey pyramid is complete to its tip.
-  na_df <- if (!is.null(params$hic.colour.na))
-    .hic_empty_cells(u, v, half, win1, win2,
-      params$hic.max.dist %||% win_apex) else NULL
+  # Optional fill for empty matrix cells, drawn underneath the contacts so the
+  # real diamonds stay on top. NULL hic.colour.na keeps the current look
+  # (nothing between contacts); a non-uniform-bin lattice can't be built.
+  na_df <- NULL
+  if (!is.null(params$hic.colour.na)) {
+    if (is.null(res))
+      message("[track_hic] hic.colour.na needs roughly uniform bin widths; ",
+        "skipping the no-coverage fill")
+    else
+      na_df <- .hic_empty_cells(mids, res, u, v, win1, win2,
+        params$hic.max.dist %||% win_apex)
+  }
 
   ymax <- params$hic.max.dist %||%
     max(win_apex, v + half, if (!is.null(na_df)) na_df$y)
@@ -170,30 +180,38 @@ build_hic <- function(data, ranges, params) {
   vals
 }
 
-# Build the polygon frame for empty Hi-C matrix cells: every bin-pair in the
-# drawn triangle with no recorded contact (including pairs that involve bins
-# never seen in the data). `u` / `v` / `half` describe the drawn contacts
-# (genomic centre, half the anchor distance, half the bin width); `vmax` caps
-# the cell height so the filled triangle matches the contact triangle. Returns
-# a 4-vertices-per-cell data frame, or NULL when the fill cannot be built
-# (non-uniform bins, or too large a lattice), with a message.
-.hic_empty_cells <- function(u, v, half, win1, win2, vmax) {
+# Infer the bin resolution (width) from the per-contact half-widths, requiring
+# roughly uniform bins. Returns the width, or NULL when bins vary (so the matrix
+# lattice can't be built).
+.hic_resolution <- function(half) {
   w <- 2 * half
   res <- stats::median(w)
-  if (!is.finite(res) || res <= 0 || any(abs(w - res) > 1e-6 * res)) {
-    message("[track_hic] hic.colour.na needs roughly uniform bin widths; ",
-      "skipping the no-coverage fill")
+  if (!is.finite(res) || res <= 0 || any(abs(w - res) > 1e-6 * res))
     return(NULL)
-  }
-  # Bin midpoints sit on a regular grid (phase + k * res). Fix the phase from
-  # the observed anchor midpoints (u -/+ v), then tile midpoints over the
-  # window. This includes bins that never appear in any contact.
-  m0 <- min(c(u - v, u + v))
-  first <- m0 + res * ceiling((win1 - m0) / res)
-  last  <- m0 + res * floor((win2 - m0) / res)
-  if (!is.finite(first) || !is.finite(last) || last < first) return(NULL)
-  mids <- seq(first, last, by = res)
+  res
+}
+
+# Midpoints of every grid bin that overlaps the window [win1, win2], i.e. whose
+# body [m - res/2, m + res/2] intersects it. This includes the partial bins at
+# each edge, whose midpoints can sit just outside the window, so the lattice
+# covers every bin a drawn contact can use. `m0` is any observed midpoint,
+# fixing the grid phase.
+.hic_grid_mids <- function(m0, res, win1, win2) {
+  first <- m0 + res * ceiling((win1 - res / 2 - m0) / res - 1e-9)
+  last  <- m0 + res * floor((win2 + res / 2 - m0) / res + 1e-9)
+  if (!is.finite(first) || !is.finite(last) || last < first) return(numeric(0))
+  seq(first, last, by = res)
+}
+
+# Build the polygon frame for empty Hi-C matrix cells: every bin-pair whose
+# contact would fall in the window but carries no recorded contact (including
+# pairs that involve bins never seen in the data). `mids` is the window bin
+# lattice (see .hic_grid_mids); `u` / `v` are the drawn contacts' genomic centre
+# and half-distance; `vmax` caps the cell height. Returns a 4-vertices-per-cell
+# data frame, or NULL when there is nothing to draw or the lattice is too large.
+.hic_empty_cells <- function(mids, res, u, v, win1, win2, vmax) {
   nb <- length(mids)
+  if (nb < 2L) return(NULL)
   # Largest index gap within the height cap: v = gap * res / 2 <= vmax.
   step_max <- max(0L, as.integer(floor(vmax / res * 2 + 1e-9)))
   if (as.double(nb) * (step_max + 1) > 5e4) {
@@ -212,12 +230,16 @@ build_hic <- function(data, ranges, params) {
   }
   uc <- (mids[a_idx] + mids[b_idx]) / 2
   vc <- (mids[b_idx] - mids[a_idx]) / 2
-  keep <- vc <= vmax
+  # Keep cells within the height cap whose centre lands in the window, matching
+  # which contacts are actually drawn (a cell between two edge bins can sit
+  # outside the window).
+  keep <- vc <= vmax & uc >= win1 & uc <= win2
   a_idx <- a_idx[keep]; b_idx <- b_idx[keep]; uc <- uc[keep]; vc <- vc[keep]
   # Drop pairs that already carry a contact (so there is no overdraw).
-  gi <- as.integer(round((mids - m0) / res))
-  ci <- as.integer(round((u - v - m0) / res))
-  cj <- as.integer(round((u + v - m0) / res))
+  ref <- mids[1]
+  gi <- as.integer(round((mids - ref) / res))
+  ci <- as.integer(round((u - v - ref) / res))
+  cj <- as.integer(round((u + v - ref) / res))
   present <- paste(pmin(ci, cj), pmax(ci, cj))
   empty <- !(paste(gi[a_idx], gi[b_idx]) %in% present)
   uc <- uc[empty]; vc <- vc[empty]

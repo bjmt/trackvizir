@@ -21,6 +21,7 @@
 #' - **Hi-C** ([track_hic()]): `hic.*`.
 #' - **Loops** ([track_loop()]): `loop.*`.
 #' - **Pileup** ([track_pileup()]): `pileup.*`.
+#' - **Single-cell ATAC** ([track_scfrag()]): `scfrag.*`.
 #' - **Side column**: `side.*`.
 #' - **Axis & ticks**: `y.axis.*`, `y.ticks.*`, `ylims`, `zero.line*`.
 #' - **Zoom connectors** ([zoom_lines()]): `zoom.*`.
@@ -180,9 +181,9 @@
 #' @param hic.max.dist Numeric > 0 or `NULL`. Cap on the genomic distance
 #'   between anchors (the triangle height); contacts farther apart than this
 #'   are dropped and the triangle is drawn to this height. `NULL` (the default)
-#'   keeps every contact and sizes the triangle to the full window, whose apex
-#'   is a contact spanning the two ends, so the pyramid's tip is always shown
-#'   rather than stopping at the tallest observed contact.
+#'   keeps every contact and sizes the triangle to the maximum distance two
+#'   bins overlapping the window can span (its apex), so the pyramid's tip is
+#'   always shown rather than stopping at the tallest observed contact.
 #' @param hic.colour.na Colour for [track_hic()] matrix cells with no recorded
 #'   contact (including bins absent from the data). `NULL` (the default) draws
 #'   nothing, leaving the panel background between contacts. Set a colour to
@@ -221,6 +222,21 @@
 #'   draws every read. `*` / unstranded reads stack with the plus strand.
 #' @param pileup.downsample.seed Integer or `NULL`. Optional seed making the
 #'   [track_pileup()] downsampling reproducible.
+#' @param scfrag.row.gap Numeric in `[0, 1]`. Vertical gap between
+#'   [track_scfrag()] barcode rows, as a fraction of the row height. Default
+#'   `0.1`.
+#' @param scfrag.max.barcodes Integer or `NULL`. Cap on the number of barcode
+#'   rows [track_scfrag()] draws. When more barcodes overlap the window, the
+#'   lowest-count cells are dropped (with a message). `NULL` draws every
+#'   barcode. Default `200`.
+#' @param scfrag.fragment.min.width Numeric > 0 or `NULL`. Minimum drawn width
+#'   (bp) for a [track_scfrag()] fragment, so single fragments stay visible at
+#'   genome scale; narrower fragments are widened about their midpoint. `NULL`
+#'   (the default) draws true widths.
+#' @param scfrag.label.hide Logical. If `TRUE`, hide the per-group labels drawn
+#'   down the left of a grouped [track_scfrag()]. Default `FALSE`.
+#' @param scfrag.label.size Numeric. Text size of the [track_scfrag()] group
+#'   labels. Default `3`.
 #' @param side.plot Adds a per-track summary column to the right of the
 #'   tracks. One of `"none"` (the default, no column), `"violin"`, `"boxplot"`,
 #'   or `"histogram"`: each track's cell is a horizontal distribution of that
@@ -349,6 +365,11 @@ trackvizir <- function(ranges = NULL,
   pileup.buffer = 0.002,
   pileup.max.rows = 50,
   pileup.downsample.seed = NULL,
+  scfrag.row.gap = 0.1,
+  scfrag.max.barcodes = 200,
+  scfrag.fragment.min.width = NULL,
+  scfrag.label.hide = FALSE,
+  scfrag.label.size = 3,
   aspect.ratio = NULL,
   bin.size = NULL,
   bin.smooth.k = NULL,
@@ -534,6 +555,11 @@ PARAM_VALIDATORS <- function() list(
   pileup.stack.rel.height = .v_numeric_range(0, 1),
   pileup.max.rows         = .v_positive_int_or_null(),
   pileup.downsample.seed  = .v_positive_int_or_null(),
+  scfrag.row.gap          = .v_numeric_range(0, 1),
+  scfrag.max.barcodes     = .v_positive_int_or_null(),
+  scfrag.fragment.min.width = .v_positive_scalar_or_null(),
+  scfrag.label.hide       = .v_logical_scalar(),
+  scfrag.label.size       = .v_positive_numeric(),
   hic.limits         = .v_length2_numeric_or_null(),
   hic.trans          = .v_choices(c("log10", "log2", "log")),
   hic.trans.pseudo   = .v_nonneg_numeric(),

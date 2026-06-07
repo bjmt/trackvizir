@@ -25,6 +25,7 @@ TRACK_BUILDERS <- list(
   pointrange = function(...) build_pointrange(...),
   quantile   = function(...) build_quantile(...),
   scalebar   = function(...) build_scalebar(...),
+  scfrag     = function(...) build_scfrag(...),
   seq        = function(...) build_seq(...),
   smooth     = function(...) build_smooth(...),
   text       = function(...) build_text(...),
@@ -51,7 +52,8 @@ TRACK_SPECIFIC_PARAMS <- c(
   "line.size", "line.type", "linetype", "lollipop.point.size",
   "lollipop.stick.size", "low.col", "mid.col", "min.height", "motif",
   "point.shape", "point.size", "position", "quantiles", "scalebar.label",
-  "scalebar.line.size", "scalebar.position", "scalebar.width", "smooth.method",
+  "scalebar.line.size", "scalebar.position", "scalebar.width",
+  "scfrag.groups", "scfrag.group.colours", "smooth.method",
   "smooth.se", "smooth.span", "sort.positions", "sort.positions.decreasing",
   "style", "text.colour", "text.family", "text.fontface", "text.size",
   "violin.width", "vjust", "x.spacer", "y", "y.spacer", "ymax", "ymin")

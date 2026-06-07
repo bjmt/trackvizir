@@ -105,12 +105,37 @@ test_that("hic.colour.na is opt-in: NULL leaves a single contact layer", {
   expect_length(p$layers, 1L)
 })
 
-test_that("auto triangle height spans the full window, not just observed data", {
-  gi <- make_contacts_gi()  # tallest contact reaches v ~ 400 in a 1-1000 window
+test_that("auto triangle height spans the max possible contact, not observed", {
+  gi <- make_contacts_gi()  # 10 bins (mids 50.5..950.5); farthest contact v=400
   p <- build_one(track_hic(gi), make_ranges())
-  # The y upper limit is half the window width (the pyramid apex), independent
-  # of the tallest observed contact, so the triangle's tip is always shown.
-  expect_equal(ggplot2::layer_scales(p)$y$get_limits()[2], (1000 - 1) / 2)
+  # The y top is the largest distance two window-overlapping bins can span,
+  # (950.5 - 50.5) / 2 = 450 (a first-to-last-bin contact), which is beyond the
+  # tallest observed contact (400) so the triangle's tip is always shown.
+  expect_equal(ggplot2::layer_scales(p)$y$get_limits()[2], 450)
+})
+
+test_that(".hic_grid_mids spans the window-overlapping bins, edge bins included", {
+  # Width-100 bins at mids 50.5, 150.5, ...; window [80, 800] cuts bins
+  # mid-body. The bin at 50.5 (spanning 0.5-100.5) overlaps despite its midpoint
+  # being left of the window start; a bin fully past the window is excluded.
+  mids <- .hic_grid_mids(50.5, 100, 80, 800)
+  expect_true(50.5 %in% mids)
+  expect_true(750.5 %in% mids)
+  expect_false(850.5 %in% mids)
+})
+
+test_that("the empty-cell fill covers bins that only partly overlap the window", {
+  # Regression: a long contact using a partial edge bin (midpoint outside the
+  # window) used to sit outside the filled triangle. The lattice must now reach
+  # that bin, so grey cells extend left of the window start.
+  bins <- GRanges("chr1", IRanges(seq(1, 901, by = 100), width = 100))
+  GenomeInfoDb::seqlengths(bins) <- c(chr1 = 1000)
+  gi <- InteractionSet::GInteractions(bins[c(1L, 4L)], bins[c(8L, 8L)])
+  gi$count <- c(9, 3)
+  win <- GRanges("chr1", IRanges(80, 800))
+  GenomeInfoDb::seqlengths(win) <- c(chr1 = 1000)
+  na <- hic_poly_data(build_one(track_hic(gi, hic.colour.na = "grey85"), win))
+  expect_lt(min(na$x), 80)
 })
 
 test_that("hic.colour.na honours hic.max.dist (shorter triangle, fewer cells)", {
