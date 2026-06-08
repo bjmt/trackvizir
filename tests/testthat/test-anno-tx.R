@@ -73,3 +73,30 @@ test_that("an invalid anno.by is rejected", {
   r <- GRanges("chr1", IRanges(1, 10000))
   expect_error(trackvizir(r, anno.by = "exon"), "anno.by")
 })
+
+test_that("anno.by = 'gene' shows one representative transcript, not the union", {
+  txdb <- make_tx_txdb()           # txA longest: exons 1000-3000, 5000-9000
+  r <- GRanges("chr1", IRanges(1, 10000))
+  GenomeInfoDb::seqlengths(r) <- c(chr1 = 10000)
+  L <- trackvizir:::.anno_load(txdb, r,
+    list(anno.by = "gene", anno.representative = "longest",
+      anno.text.column = NULL))
+  expect_equal(nrow(L$fdf), 1L)                       # one gene row
+  covers <- function(edf, pt) any(edf$start <= pt & edf$end >= pt)
+  expect_true(covers(L$edf, 2000))                    # txA exon 1000-3000
+  expect_true(covers(L$edf, 7000))                    # txA exon 5000-9000
+  expect_false(covers(L$edf, 4500))                   # txB-only union exon: gone
+})
+
+test_that("anno.representative is validated and 'first' is accepted", {
+  r <- GRanges("chr1", IRanges(1, 10000))
+  expect_no_error(trackvizir(r, anno.representative = "first"))
+  expect_error(trackvizir(r, anno.representative = "bogus"),
+    "anno.representative")
+  txdb <- make_tx_txdb()
+  GenomeInfoDb::seqlengths(r) <- c(chr1 = 10000)
+  Fr <- trackvizir:::.anno_load(txdb, r,
+    list(anno.by = "gene", anno.representative = "first",
+      anno.text.column = NULL))
+  expect_equal(nrow(Fr$fdf), 1L)                      # still one row per gene
+})

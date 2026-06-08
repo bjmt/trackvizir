@@ -98,11 +98,17 @@
 #' @param colour.lut Optional vector of colours used by tracks that map
 #'   numeric values onto a palette (e.g. [track_heatmap()]).
 #' @param anno.by One of `"gene"` (the default) or `"tx"` (equivalently
-#'   `"transcript"`). What [track_anno()] draws one row per: collapsed genes,
-#'   or individual transcripts. In `"tx"` mode each transcript gets its own
-#'   row with its own exon / intron structure, so a multi-transcript gene
-#'   spreads across several rows (use `anno.max.rows` to cap dense loci), and
-#'   labels default to the transcript name rather than the gene id.
+#'   `"transcript"`). What [track_anno()] draws one row per. In `"gene"` mode
+#'   each gene is shown as a single representative transcript (see
+#'   `anno.representative`), not a collapsed union of all its isoforms. In
+#'   `"tx"` mode each transcript gets its own row with its own exon / intron
+#'   structure, so a multi-transcript gene spreads across several rows (use
+#'   `anno.max.rows` to cap dense loci), and labels default to the transcript
+#'   name rather than the gene id.
+#' @param anno.representative One of `"longest"` (the default) or `"first"`. In
+#'   `anno.by = "gene"` mode, which transcript represents each gene: `"longest"`
+#'   picks the widest-spanning transcript, `"first"` the first in TxDb order.
+#'   Ignored in `"tx"` mode.
 #' @param anno.buffer Numeric. Fraction of the plot range used as spacing
 #'   between adjacent annotated genes on the same row. Genes are sorted by
 #'   genomic start and packed into the lowest free row, so two genes share a
@@ -343,6 +349,7 @@
 trackvizir <- function(ranges = NULL,
   alpha = 1,
   anno.by = "gene",
+  anno.representative = "longest",
   anno.buffer = 0.001,
   anno.exon.size = 5,
   anno.gene.size = 0.4,
@@ -508,6 +515,7 @@ DEFAULT_ARGS <- function() {
 PARAM_VALIDATORS <- function() list(
   alpha           = .v_numeric_range(0, 1),
   anno.by         = .v_choices(c("gene", "tx", "transcript")),
+  anno.representative = .v_choices(c("longest", "first")),
   anno.buffer     = .v_numeric_scalar(),
   bin.size        = .v_positive_int_or_null(),
   nbins           = .v_positive_int_or_null(),

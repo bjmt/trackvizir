@@ -8,6 +8,7 @@ track_anno(
   data,
   track.name = NULL,
   anno.by = NULL,
+  anno.representative = NULL,
   anno.buffer = NULL,
   anno.exon.size = NULL,
   anno.gene.size = NULL,
@@ -36,11 +37,18 @@ track_anno(
 \item{track.name}{Optional label.}
 
 \item{anno.by}{One of \code{"gene"} (the default) or \code{"tx"} (equivalently
-\code{"transcript"}). What \code{\link[=track_anno]{track_anno()}} draws one row per: collapsed genes,
-or individual transcripts. In \code{"tx"} mode each transcript gets its own
-row with its own exon / intron structure, so a multi-transcript gene
-spreads across several rows (use \code{anno.max.rows} to cap dense loci), and
-labels default to the transcript name rather than the gene id.}
+\code{"transcript"}). What \code{\link[=track_anno]{track_anno()}} draws one row per. In \code{"gene"} mode
+each gene is shown as a single representative transcript (see
+\code{anno.representative}), not a collapsed union of all its isoforms. In
+\code{"tx"} mode each transcript gets its own row with its own exon / intron
+structure, so a multi-transcript gene spreads across several rows (use
+\code{anno.max.rows} to cap dense loci), and labels default to the transcript
+name rather than the gene id.}
+
+\item{anno.representative}{One of \code{"longest"} (the default) or \code{"first"}. In
+\code{anno.by = "gene"} mode, which transcript represents each gene: \code{"longest"}
+picks the widest-spanning transcript, \code{"first"} the first in TxDb order.
+Ignored in \code{"tx"} mode.}
 
 \item{anno.buffer}{Numeric. Fraction of the plot range used as spacing
 between adjacent annotated genes on the same row. Genes are sorted by
@@ -129,9 +137,11 @@ A \code{trackvizir.trackData} object.
 \description{
 Draw a gene / exon model track from a \link[GenomicFeatures:TxDb-class]{GenomicFeatures::TxDb} object.
 Plus- and minus-strand features are stacked above and below the centre line
-respectively. By default one row is drawn per gene; set \code{anno.by = "tx"} to
-draw one row per transcript instead, each with its own exon / intron
-structure. Features are sorted by genomic start and packed into the lowest
+respectively. By default one row is drawn per gene, showing a single
+representative transcript (the longest; see \code{anno.representative}) rather
+than a collapsed union of all its isoforms; set \code{anno.by = "tx"} to draw one
+row per transcript instead, each with its own exon / intron structure.
+Features are sorted by genomic start and packed into the lowest
 free row, so overlapping ones never collide; \code{anno.max.rows} caps the stack
 in dense windows. CDS regions are drawn at \code{anno.exon.size}, UTRs and the
 connecting introns at the thinner \code{anno.gene.size}.

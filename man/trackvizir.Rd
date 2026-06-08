@@ -8,6 +8,7 @@ trackvizir(
   ranges = NULL,
   alpha = 1,
   anno.by = "gene",
+  anno.representative = "longest",
   anno.buffer = 0.001,
   anno.exon.size = 5,
   anno.gene.size = 0.4,
@@ -154,11 +155,18 @@ When N > 1 each track expands to N horizontal panels (see
 \item{alpha}{Numeric in \verb{[0, 1]}. Default opacity for filled geoms.}
 
 \item{anno.by}{One of \code{"gene"} (the default) or \code{"tx"} (equivalently
-\code{"transcript"}). What \code{\link[=track_anno]{track_anno()}} draws one row per: collapsed genes,
-or individual transcripts. In \code{"tx"} mode each transcript gets its own
-row with its own exon / intron structure, so a multi-transcript gene
-spreads across several rows (use \code{anno.max.rows} to cap dense loci), and
-labels default to the transcript name rather than the gene id.}
+\code{"transcript"}). What \code{\link[=track_anno]{track_anno()}} draws one row per. In \code{"gene"} mode
+each gene is shown as a single representative transcript (see
+\code{anno.representative}), not a collapsed union of all its isoforms. In
+\code{"tx"} mode each transcript gets its own row with its own exon / intron
+structure, so a multi-transcript gene spreads across several rows (use
+\code{anno.max.rows} to cap dense loci), and labels default to the transcript
+name rather than the gene id.}
+
+\item{anno.representative}{One of \code{"longest"} (the default) or \code{"first"}. In
+\code{anno.by = "gene"} mode, which transcript represents each gene: \code{"longest"}
+picks the widest-spanning transcript, \code{"first"} the first in TxDb order.
+Ignored in \code{"tx"} mode.}
 
 \item{anno.buffer}{Numeric. Fraction of the plot range used as spacing
 between adjacent annotated genes on the same row. Genes are sorted by

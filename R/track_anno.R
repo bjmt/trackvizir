@@ -2,9 +2,11 @@
 #'
 #' Draw a gene / exon model track from a [GenomicFeatures::TxDb] object.
 #' Plus- and minus-strand features are stacked above and below the centre line
-#' respectively. By default one row is drawn per gene; set `anno.by = "tx"` to
-#' draw one row per transcript instead, each with its own exon / intron
-#' structure. Features are sorted by genomic start and packed into the lowest
+#' respectively. By default one row is drawn per gene, showing a single
+#' representative transcript (the longest; see `anno.representative`) rather
+#' than a collapsed union of all its isoforms; set `anno.by = "tx"` to draw one
+#' row per transcript instead, each with its own exon / intron structure.
+#' Features are sorted by genomic start and packed into the lowest
 #' free row, so overlapping ones never collide; `anno.max.rows` caps the stack
 #' in dense windows. CDS regions are drawn at `anno.exon.size`, UTRs and the
 #' connecting introns at the thinner `anno.gene.size`.
@@ -36,7 +38,8 @@
 #' }
 #' @export
 track_anno <- function(data, track.name = NULL,
-  anno.by = NULL, anno.buffer = NULL, anno.exon.size = NULL,
+  anno.by = NULL, anno.representative = NULL, anno.buffer = NULL,
+  anno.exon.size = NULL,
   anno.gene.size = NULL, anno.utr.size = NULL, anno.stack.rel.height = NULL,
   anno.max.rows = NULL, anno.text.hide = NULL, anno.text.size = NULL,
   anno.text.colour = NULL, anno.text.fontface = NULL, anno.text.family = NULL,
@@ -397,22 +400,34 @@ build_anno <- function(data, ranges, params) {
       if (id %in% names(cds_all)) cds_all[[id]] else GRanges()), fid)
     noun <- "transcript"
   } else {
-    feats <- subsetByOverlaps(GenomicFeatures::genes(data), ranges)
-    if (!length(feats)) return(NULL)
-    fid <- as.character(feats$gene_id)
+    genes_gr <- subsetByOverlaps(GenomicFeatures::genes(data), ranges)
+    if (!length(genes_gr)) return(NULL)
+    gene_ids <- as.character(genes_gr$gene_id)
+    # Show each gene as one representative transcript rather than collapsing
+    # every isoform into a union meta-model (which invents an exon / intron
+    # structure no real transcript has). "longest" picks the widest-spanning
+    # transcript per gene; "first" takes the first in TxDb order.
+    how <- params$anno.representative %||% "longest"
+    tx_by_gene <- GenomicFeatures::transcriptsBy(data, "gene")
+    gene_ids <- gene_ids[gene_ids %in% names(tx_by_gene)]
+    if (!length(gene_ids)) return(NULL)
+    rep_id <- vapply(gene_ids, function(g) {
+      tx <- tx_by_gene[[g]]
+      i <- if (identical(how, "first")) 1L else which.max(width(tx))
+      as.character(tx$tx_id)[i]
+    }, character(1))
+    # Representative transcript spans, relabelled to their gene.
+    tx_all <- GenomicFeatures::transcripts(data, columns = "tx_id")
+    feats <- tx_all[match(rep_id, as.character(tx_all$tx_id))]
+    fid <- gene_ids
     label <- .anno_labels(data, fid, params$anno.text.column,
       keytype = "GENEID", id_column = "gene_id", natural = fid)
-    exons <- GenomicFeatures::exonsBy(data, "gene")[fid]
-    # CDS is keyed by tx_id; collapse per gene via a gene <- tx map.
+    # Exons / CDS of the chosen transcript, regrouped under the gene id.
+    exons <- GenomicFeatures::exonsBy(data, "tx")[rep_id]
+    names(exons) <- fid
     cds_tx <- GenomicFeatures::cdsBy(data, "tx", use.names = FALSE)
-    tx_by_gene <- GenomicFeatures::transcriptsBy(data, "gene")[fid]
-    cds_per_feat <- lapply(tx_by_gene, function(tx) {
-      ids <- as.character(tx$tx_id)
-      have <- ids[ids %in% names(cds_tx)]
-      if (!length(have)) GRanges()
-      else unlist(GRangesList(cds_tx[have]), use.names = FALSE)
-    })
-    names(cds_per_feat) <- fid
+    cds_per_feat <- setNames(lapply(rep_id, function(id)
+      if (id %in% names(cds_tx)) cds_tx[[id]] else GRanges()), fid)
     noun <- "gene"
   }
   fdf <- as.data.frame(feats)

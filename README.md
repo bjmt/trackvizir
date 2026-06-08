@@ -92,11 +92,12 @@ match freely.
 
 ### Gene annotations
 
-`track_anno()` draws a gene model from a `TxDb`. By default it collapses each
-gene to a single representation, but with `anno.by = "tx"` it stacks every
-transcript on its own row, which is handy for genes with multiple isoforms:
+`track_anno()` draws a gene model from a `TxDb`. By default each gene is shown
+as a single representative transcript (the longest, configurable with
+`anno.representative`), but with `anno.by = "tx"` it stacks every transcript on
+its own row, which is handy for genes with multiple isoforms:
 
-![A gene-annotation track shown twice over a 20 kb window: collapsed by gene on top, and split into individual transcripts by tx on the bottom.](man/figures/readme-anno.png)
+![A gene-annotation track shown twice over a 20 kb window: one representative transcript per gene on top, and every individual transcript by tx on the bottom.](man/figures/readme-anno.png)
 
 ```r
 txdb <- txdbmaker::makeTxDbFromGFF("annotations.gff3")
