@@ -70,7 +70,10 @@ build_hic <- function(data, ranges, params) {
 
   win1 <- start(ranges)[1]
   win2 <- end(ranges)[1]
-  inwin <- u >= win1 & u <= win2
+  # Keep contacts whose diamond overlaps the window (centre within half a bin of
+  # an edge), so the edge half-diamonds render (clipped by the panel) instead of
+  # being dropped and leaving the triangle's corners bare.
+  inwin <- u >= win1 - half & u <= win2 + half
   if (!is.null(params$hic.max.dist)) inwin <- inwin & v <= params$hic.max.dist
   if (!any(inwin)) return(.empty_panel(ranges, params, c(0, 1)))
   u <- u[inwin]; v <- v[inwin]; half <- half[inwin]; vals <- vals[inwin]
@@ -230,10 +233,10 @@ build_hic <- function(data, ranges, params) {
   }
   uc <- (mids[a_idx] + mids[b_idx]) / 2
   vc <- (mids[b_idx] - mids[a_idx]) / 2
-  # Keep cells within the height cap whose centre lands in the window, matching
-  # which contacts are actually drawn (a cell between two edge bins can sit
-  # outside the window).
-  keep <- vc <= vmax & uc >= win1 & uc <= win2
+  # Keep cells within the height cap whose diamond overlaps the window (centre
+  # within half a bin of an edge), matching the contacts. This keeps the edge
+  # half-diamonds, which the panel then clips to the window.
+  keep <- vc <= vmax & uc >= win1 - res / 2 & uc <= win2 + res / 2
   a_idx <- a_idx[keep]; b_idx <- b_idx[keep]; uc <- uc[keep]; vc <- vc[keep]
   # Drop pairs that already carry a contact (so there is no overdraw).
   ref <- mids[1]

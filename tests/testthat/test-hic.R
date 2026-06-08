@@ -138,6 +138,21 @@ test_that("the empty-cell fill covers bins that only partly overlap the window",
   expect_lt(min(na$x), 80)
 })
 
+test_that("hic.colour.na renders edge half-diamonds centred outside the window", {
+  # A cell straddling the window edge (centre just outside, diamond overlapping)
+  # is kept and clipped to a half-square, so the triangle's corners are complete.
+  bins <- GRanges("chr1", IRanges(seq(1, 901, by = 100), width = 100))
+  GenomeInfoDb::seqlengths(bins) <- c(chr1 = 1000)
+  gi <- InteractionSet::GInteractions(bins[c(2L, 4L)], bins[c(5L, 7L)])
+  gi$count <- c(3, 2)
+  win <- GRanges("chr1", IRanges(80, 800))   # cuts the end bins mid-body
+  GenomeInfoDb::seqlengths(win) <- c(chr1 = 1000)
+  na <- hic_poly_data(build_one(track_hic(gi, hic.colour.na = "grey85"), win))
+  # A cell's centre is the mean of its four x vertices; at least one now sits
+  # left of win1 (the bin centred at 50.5, whose midpoint is outside the window).
+  expect_lt(min(tapply(na$x, na$group, mean)), 80)
+})
+
 test_that("hic.colour.na honours hic.max.dist (shorter triangle, fewer cells)", {
   gi <- make_contacts_gi()
   n_full <- length(unique(hic_poly_data(
