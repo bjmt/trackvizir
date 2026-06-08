@@ -154,6 +154,13 @@ build_hic <- function(data, ranges, params) {
     ylab(NULL) +
     theme_bw() +
     build_theme(params)
+  # Auto-rasterise a large fill so rendering stays fast and the file small.
+  # rasterize = NULL (the default) means "auto"; TRUE / FALSE force it on / off
+  # (build_track applies the forced-on case). Needs the png package.
+  n_poly <- n + if (!is.null(na_df)) nrow(na_df) / 4L else 0
+  if (is.null(params$rasterize) && n_poly > 6000L &&
+      requireNamespace("png", quietly = TRUE))
+    p <- apply_rasterize(p, params$rasterize.dpi %||% 150)
   if (!is.null(params$aspect.ratio))
     p <- p + theme(aspect.ratio = params$aspect.ratio)
   p
@@ -211,26 +218,19 @@ build_hic <- function(data, ranges, params) {
 # pairs that involve bins never seen in the data). `mids` is the window bin
 # lattice (see .hic_grid_mids); `u` / `v` are the drawn contacts' genomic centre
 # and half-distance; `vmax` caps the cell height. Returns a 4-vertices-per-cell
-# data frame, or NULL when there is nothing to draw or the lattice is too large.
+# data frame, or NULL when there is nothing to draw.
 .hic_empty_cells <- function(mids, res, u, v, win1, win2, vmax) {
   nb <- length(mids)
   if (nb < 2L) return(NULL)
   # Largest index gap within the height cap: v = gap * res / 2 <= vmax.
   step_max <- max(0L, as.integer(floor(vmax / res * 2 + 1e-9)))
-  if (as.double(nb) * (step_max + 1) > 5e4) {
-    message("[track_hic] no-coverage lattice too large; skipping the ",
-      "hic.colour.na fill")
-    return(NULL)
-  }
-  # Enumerate bin-pairs (a, a + d) within the band, vectorised over a per gap d.
-  a_idx <- integer(0)
-  b_idx <- integer(0)
-  for (d in 0:step_max) {
-    if (d >= nb) break
-    a <- seq_len(nb - d)
-    a_idx <- c(a_idx, a)
-    b_idx <- c(b_idx, a + d)
-  }
+  # All bin-pairs (a, a + d) for each gap d in 0:step_max, built vectorised (no
+  # growing loop) so even a large lattice assembles cheaply. There is no size
+  # cap: build_hic rasterises a large fill rather than skipping it.
+  ds <- 0:min(step_max, nb - 1L)
+  lens <- nb - ds
+  a_idx <- sequence(lens)
+  b_idx <- a_idx + rep(ds, lens)
   uc <- (mids[a_idx] + mids[b_idx]) / 2
   vc <- (mids[b_idx] - mids[a_idx]) / 2
   # Keep cells within the height cap whose diamond overlaps the window (centre

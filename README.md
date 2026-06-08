@@ -53,7 +53,7 @@ tg <- trackvizir(window, y.axis.hide = TRUE, y.ticks.labels.inside.hide = FALSE)
   track_area    (gr, "area",     ylims = c(-2, 2), nbins = 400, bin.smooth.k = 5) +
   track_line    (gr, "line",     ylims = c(-2, 2), nbins = 400) +
   track_bar     (gr, "bar",      ylims = c(-2, 2), nbins = 200) +
-  track_density (gr, "density",                    nbins = 400) +
+  track_heatmap (gr, "heatmap",                    nbins = 400) +
   track_scalebar() +
   track_coords  (rel.size = 0.5)
 
@@ -85,7 +85,7 @@ call `trackvizir_defaults()`.
 
 The figure at the top is the quickest summary: `track_bar()`, `track_area()`,
 `track_line()`, `track_smooth()`, `track_point()`, `track_lollipop()`,
-`track_histo()`, and `track_density()` all read a scored `GRanges` and draw it
+`track_histo()`, and `track_heatmap()` all read a scored `GRanges` and draw it
 in a different idiom. They share the same binning (`nbins`, with optional
 `bin.smooth.k` smoothing) and the same stranded colouring, so you can mix and
 match freely.
@@ -225,14 +225,14 @@ arcs <- read_loops("loops.bedpe", format = "bedpe", anchor = "centre",
 
 ## Large windows
 
-Over very wide windows, the dense tracks (`track_density()`, `track_logo()`,
+Over very wide windows, the dense tracks (`track_heatmap()`, `track_logo()`,
 `track_dynseq()`) can produce enormous PDFs and slow renders. Setting `rasterize
 = TRUE` (globally or per-track) draws just the heavy data layers as an in-memory
 PNG, while highlights and any `extra.ggplot` layers stay vector:
 
 ```r
 trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
-  track_density(gr) +
+  track_heatmap(gr) +
   track_coords()
 ```
 
@@ -249,7 +249,8 @@ trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
 | `track_point()`      | Points at bin midpoints                          |
 | `track_lollipop()`   | Stick + dot at each bin                          |
 | `track_histo()`      | Single-strand histogram-style bars               |
-| `track_density()`    | Single-row coloured tile strip                   |
+| `track_heatmap()`    | Single-row coloured tile strip                   |
+| `track_density()`    | Feature-density profile (counts per bin)         |
 | `track_hic()`        | Hi-C contact triangle from a `GInteractions`     |
 | `track_pileup()`     | Stacked read alignments (`GRanges`/`GAlignments`) |
 | `track_errorbar()`   | Vertical error bars (low/high columns)           |

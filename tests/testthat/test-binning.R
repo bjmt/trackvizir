@@ -39,6 +39,22 @@ test_that("binnedSum/Min/Max produce the right aggregate", {
   expect_equal(mn$score, c(1, 11))
 })
 
+test_that("bins_fun count tallies features per bin with no score column", {
+  bins <- trackvizir:::bin_ranges(make_ranges(), nbins = 10)
+  feats <- GRanges("chr1",
+    IRanges(start = c(50, 60, 70, 300, 800, 820), width = 20))
+  GenomeInfoDb::seqlengths(feats) <- c(chr1 = 1000)
+  expect_equal(ncol(GenomicRanges::mcols(feats)), 0L)  # no score column
+  res <- trackvizir:::bins_fun(bins, feats, NULL, "count", "test",
+    ignore.strand = TRUE)
+  expect_equal(res$count,
+    as.integer(GenomicRanges::countOverlaps(bins, feats)))
+  # ignore.strand = FALSE counts each strand separately (score is ignored)
+  res2 <- trackvizir:::bins_fun(bins, make_scored_gr(), NULL, "count", "test",
+    ignore.strand = FALSE)
+  expect_setequal(as.character(GenomicRanges::strand(res2)), c("+", "-"))
+})
+
 test_that("fix_seqlevels harmonises seqlevels and errors on no overlap", {
   a <- GRanges("chrA", IRanges(1, 10))
   b <- GRanges("chrA", IRanges(5, 15))

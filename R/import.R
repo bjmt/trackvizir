@@ -324,8 +324,9 @@ read_loops <- function(file, ranges = NULL,
   if (!length(lines))
     return(as.data.frame(matrix(character(0), ncol = ncols),
       stringsAsFactors = FALSE))
-  m <- do.call(rbind, strsplit(lines, "\t", fixed = TRUE))
-  as.data.frame(m[, seq_len(min(ncol(m), ncols)), drop = FALSE],
+  # Parse via read.delim so ragged or extra columns are handled gracefully and
+  # numeric columns are typed.
+  utils::read.delim(text = lines, header = FALSE, sep = "\t",
     stringsAsFactors = FALSE)
 }
 
@@ -374,11 +375,17 @@ read_loops <- function(file, ranges = NULL,
 read_scfrag <- function(file, ranges = NULL, barcodes = NULL,
   zero.based = TRUE, ...) {
   cols <- c("chrom", "start", "end", "barcode", "count")
-  indexed   <- !is.data.frame(file) && file.exists(paste0(file, ".tbi"))
+  indexed   <- !is.data.frame(file) &&
+    (file.exists(paste0(file, ".tbi")) || file.exists(paste0(file, ".csi")))
   have_rsam <- requireNamespace("Rsamtools", quietly = TRUE)
   use_tabix <- !is.null(ranges) && indexed && have_rsam
 
   if (use_tabix) {
+    if (!any(as.character(seqnames(ranges)) %in%
+        Rsamtools::seqnamesTabix(Rsamtools::TabixFile(file))))
+      warning("[read_scfrag] none of the requested seqnames are present in ",
+        "the fragments index; check chromosome naming (e.g. 'chr1' vs '1')",
+        call. = FALSE)
     df <- .read_scfrag_tabix(file, ranges, length(cols))
   } else {
     if (!is.null(ranges) && !is.data.frame(file)) {

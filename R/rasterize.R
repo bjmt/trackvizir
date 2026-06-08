@@ -2,7 +2,7 @@
 # rendered into an in-memory PNG via `grDevices::png()` and the result is
 # laid back onto the plot as a `grid::rasterGrob()`. Used by build_track()
 # when `rasterize = TRUE` is set on a track or globally. Drops file size
-# and draw time for tracks with many tiles / polygons (e.g. track_density,
+# and draw time for tracks with many tiles / polygons (e.g. track_heatmap,
 # track_logo over wide windows) at the cost of resolution.
 #
 # Ported from msaviz::rasterGeom() (GPL-3, same author).

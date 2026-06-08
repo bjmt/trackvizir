@@ -84,7 +84,10 @@ bins_fun <- function(bins, data, score.col = NULL, bin.strat = "avg",
   fixed <- fix_seqlevels(bins, data)
   bins <- fixed$ranges
   data <- fixed$data
-  if (is.null(score.col)) {
+  is_count <- identical(bin.strat, "count")
+  # "count" tallies features per bin and needs no score column; the others
+  # weight a coverage by the score column, which must exist.
+  if (!is_count && is.null(score.col)) {
     score.col <- colnames(mcols(data))
     if (!length(score.col))
       stop("[", where,
@@ -99,36 +102,25 @@ bins_fun <- function(bins, data, score.col = NULL, bin.strat = "avg",
       }
     }
   }
+  # Aggregate one (already strand-subset) feature set over the bins.
+  agg <- function(d) switch(bin.strat,
+    avg = binnedAverage(bins, coverage(d, weight = score.col), score.col),
+    sum = binnedSum(bins, coverage(d, weight = score.col), score.col),
+    max = binnedMax(bins, coverage(d, weight = score.col), score.col),
+    min = binnedMin(bins, coverage(d, weight = score.col), score.col),
+    count = { b <- bins; mcols(b)$count <- countOverlaps(bins, d); b },
+    stop("[", where, "] Unknown bin.strat")
+  )
   if (ignore.strand) {
-    binned <- switch(bin.strat,
-      avg = binnedAverage(bins, coverage(data, weight = score.col), score.col),
-      sum = binnedSum(bins, coverage(data, weight = score.col), score.col),
-      max = binnedMax(bins, coverage(data, weight = score.col), score.col),
-      min = binnedMin(bins, coverage(data, weight = score.col), score.col),
-      stop("[", where, "] Unknown bin.strat")
-    )
+    binned <- agg(data)
     strand(binned) <- "+"
     binned
   } else {
     data_p <- data[as.character(strand(data)) %in% c("+", "*")]
     data_m <- data[as.character(strand(data)) %in% c("-", "*")]
-    binned_p <- switch(bin.strat,
-      avg = binnedAverage(bins, coverage(data_p, weight = score.col),
-        score.col),
-      sum = binnedSum(bins, coverage(data_p, weight = score.col), score.col),
-      max = binnedMax(bins, coverage(data_p, weight = score.col), score.col),
-      min = binnedMin(bins, coverage(data_p, weight = score.col), score.col),
-      stop("[", where, "] Unknown bin.strat")
-    )
+    binned_p <- agg(data_p)
     strand(binned_p) <- "+"
-    binned_m <- switch(bin.strat,
-      avg = binnedAverage(bins, coverage(data_m, weight = score.col),
-        score.col),
-      sum = binnedSum(bins, coverage(data_m, weight = score.col), score.col),
-      max = binnedMax(bins, coverage(data_m, weight = score.col), score.col),
-      min = binnedMin(bins, coverage(data_m, weight = score.col), score.col),
-      stop("[", where, "] Unknown bin.strat")
-    )
+    binned_m <- agg(data_m)
     strand(binned_m) <- "-"
     sort(c(binned_p, binned_m))
   }

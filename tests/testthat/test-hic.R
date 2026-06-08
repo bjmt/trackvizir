@@ -172,3 +172,23 @@ test_that("hic.colour.na skips non-uniform bins with a message", {
     build_one(track_hic(gi, hic.colour.na = "grey85"), make_ranges()),
     "uniform bin widths")
 })
+
+test_that("hic.colour.na fills a large lattice (no cap) and auto-rasterises", {
+  skip_if_not_installed("png")
+  bins <- GRanges("chr1", IRanges(seq(1, 24901, by = 100), width = 100))
+  GenomeInfoDb::seqlengths(bins) <- c(chr1 = 25000)
+  gi <- InteractionSet::GInteractions(bins[c(1L, 50L, 120L)],
+    bins[c(40L, 90L, 200L)])
+  gi$count <- c(5, 3, 2)
+  win <- GRanges("chr1", IRanges(1, 25000))
+  GenomeInfoDb::seqlengths(win) <- c(chr1 = 25000)
+  # ~250 bins -> tens of thousands of cells; the old hard cap skipped this.
+  praw <- build_one(track_hic(gi, hic.colour.na = "grey90", rasterize = FALSE),
+    win)
+  expect_gt(length(unique(hic_poly_data(praw)$group)), 6000L)
+  # The default (rasterize = NULL) auto-rasterises a fill this large, swapping
+  # each layer's draw_panel for the raster proxy.
+  pdef <- build_one(track_hic(gi, hic.colour.na = "grey90"), win)
+  expect_false(identical(body(praw$layers[[1]]$geom$draw_panel),
+                         body(pdef$layers[[1]]$geom$draw_panel)))
+})

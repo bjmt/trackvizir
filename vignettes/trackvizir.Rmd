@@ -149,7 +149,7 @@ tg <- trackvizir(window,
   track_bar     (gr, "bar",      ylims = c(-2, 2), nbins = 200) +
   track_histo   (gr, "histo",    ylims = c(0, 2),  nbins = 100,
                                  transformation.fun = abs) +
-  track_density (gr, "density",                    nbins = 400) +
+  track_heatmap (gr, "heatmap",                    nbins = 400) +
   overlay(
     track_area(gr,  ylims = c(-2, 2), nbins = 400, bin.smooth.k = 5,
                colour.pos = "blue", colour.neg = "blue", alpha = 0.4,
@@ -538,7 +538,8 @@ plot_tracks(tg_pileup, track.name.rel.width = 0.18)
 | `track_point()`      | Points at bin midpoints                          |
 | `track_lollipop()`   | Stick + dot at each bin                          |
 | `track_histo()`      | Single-strand histogram-style bars               |
-| `track_density()`    | Single-row coloured tile strip                   |
+| `track_heatmap()`    | Single-row coloured tile strip                   |
+| `track_density()`    | Feature-density profile (counts per bin)         |
 | `track_hic()`        | Hi-C contact triangle from a `GInteractions`     |
 | `track_pileup()`     | Stacked read alignments, plus / minus split      |
 | `track_errorbar()`   | Vertical error bars (low/high columns)           |

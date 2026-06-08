@@ -1,62 +1,59 @@
-#' Density (heatmap-strip) track
+#' Feature-density track
 #'
-#' Plot scored ranges as a single row of coloured tiles. Each bin's score is
-#' mapped to a fill colour. With `colour.lut = NULL`, a diverging
-#' red/grey/blue gradient centred on zero is used; with a vector
-#' `colour.lut`, a discrete `scale_fill_viridis_c`-style mapping is used.
+#' Plot how many features fall along the genome: the window is split into bins
+#' and each bin's feature count is drawn as a profile. Unlike the other scored
+#' tracks, `data` needs no score column; the counts come from
+#' `bin.strat = "count"`, the default here (override it, e.g. with
+#' `bin.strat = "sum"` and a score column, for a score-weighted density). With
+#' no `bin.size` / `nbins`, the window is split into 100 bins.
+#'
+#' By default every feature is counted together (`ignore.strand = TRUE`, a
+#' single profile above the baseline); set `ignore.strand = FALSE` to count the
+#' strands separately and draw the minus strand below the baseline. The area is
+#' filled down to zero at empty bins (it does not bridge across gaps).
+#'
+#' (For a per-bin value drawn as a single coloured strip rather than a counted
+#' profile, see [track_heatmap()].)
 #'
 #' @inheritParams track_bar
-#' @param density.colour.low,density.colour.mid,density.colour.high
-#'   Three colours for the diverging gradient when `colour.lut` is `NULL`.
-#' @param density.limits Numeric length-2 vector or `NULL`. Limits for the
-#'   colour scale; defaults to the data range.
+#' @param density.style One of `"area"` (the default, a filled profile) or
+#'   `"line"`. How the per-bin feature counts are drawn.
 #' @return A `trackvizir.trackData` object.
 #' @examples
 #' data(tv_example)
 #' trackvizir(tv_example$window) +
-#'   track_density(tv_example$gr, "density")
+#'   track_density(tv_example$feat, "feature density")
 #' @export
 track_density <- function(data, track.name = NULL,
-  density.colour.low = "#3B4CC0", density.colour.mid = "white",
-  density.colour.high = "#B40426", density.limits = NULL, ...) {
+  density.style = c("area", "line"), ...) {
+  density.style <- match.arg(density.style)
   args <- c(as.list(environment()), list(...))
-  if (is.null(args$y.axis.hide)) args$y.axis.hide <- TRUE
+  # Feature density counts features per bin and needs no score column, and by
+  # default counts all features together (one profile). Each default is
+  # overridable: bin.strat = "sum" with a score column for a weighted density,
+  # ignore.strand = FALSE for a stranded split, or an explicit bin.size/nbins.
+  if (is.null(args$bin.strat)) args$bin.strat <- "count"
+  if (is.null(args$bin.size) && is.null(args$nbins)) args$nbins <- 100L
+  if (is.null(args$ignore.strand)) args$ignore.strand <- TRUE
   prep_track(args, data, "density")
 }
 
 build_density <- function(data, ranges, params) {
+  if (identical(params$density.style %||% "area", "line"))
+    return(build_line(data, ranges, params))
+  # Filled count profile. Unlike build_area, keep every bin (including zeros)
+  # and split by strand rather than by sign, so the area drops to the baseline
+  # at empty bins instead of bridging straight across them.
   final <- prep_track_data(data, ranges, params, "track_density")
-  final <- final[!is.na(final$y), ]
-  if (!nrow(final))
-    return(.empty_panel(ranges, params, c(0.5, 1.5)))
-  if (!"width" %in% names(final))
-    final$width <- (end(ranges)[1] - start(ranges)[1]) / max(nrow(final), 1)
-  lims <- params$density.limits %||% range(final$y, finite = TRUE)
-  use_lut <- !is.null(params$colour.lut)
-  p <- ggplot(final, aes(.data$x, y = 1, fill = .data$y)) +
-    geom_tile(aes(width = .data$width), height = 1, na.rm = TRUE,
-      alpha = params$alpha)
-  if (use_lut) {
-    p <- p + ggplot2::scale_fill_gradientn(colours = params$colour.lut,
-      limits = lims, oob = scales::oob_squish_any, guide = "none")
-  } else {
-    p <- p + scale_fill_gradient2(
-      low  = params$density.colour.low  %||% "#3B4CC0",
-      mid  = params$density.colour.mid  %||% "white",
-      high = params$density.colour.high %||% "#B40426",
-      midpoint = mean(lims), limits = lims,
-      oob = scales::oob_squish_any, guide = "none")
-  }
-  p <- p +
-    scale_x_continuous(
-      limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
-      expand = expansion(params$x.scale.expansion)) +
-    scale_y_continuous(expand = c(0, 0), limits = c(0.5, 1.5),
-      breaks = c(0.5, 1.5), labels = c(NA, NA)) +
-    ylab(NULL) +
-    theme_bw() +
-    build_theme(params)
-  if (!is.null(params$aspect.ratio))
-    p <- p + theme(aspect.ratio = params$aspect.ratio)
-  p
+  p <- ggplot(final, aes(.data$x, .data$y))
+  if (params$zero.line) p <- p + zero_line_layer(ranges, params)
+  add_area <- function(p, d, fill) if (!nrow(d)) p else
+    p + geom_area(data = d, fill = fill, alpha = params$alpha, na.rm = TRUE)
+  p <- add_area(p, final[final$strand != "-", , drop = FALSE], params$colour.pos)
+  p <- add_area(p, final[final$strand == "-", , drop = FALSE],
+    params$colour.neg %||% params$colour.pos)
+  p <- p + scale_x_continuous(
+    limits = c(start(ranges)[1], end(ranges)[1]), oob = scales::oob_keep,
+    expand = expansion(params$x.scale.expansion))
+  build_plot_shell(p, final, params, ranges)
 }

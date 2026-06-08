@@ -134,7 +134,7 @@ trackvizir(
   motif.colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
-  rasterize = FALSE,
+  rasterize = NULL,
   rasterize.dpi = 150,
   ...
 )
@@ -291,11 +291,13 @@ exclusive; if neither is set, raw scored ranges are used as-is.}
 \item{bin.smooth.k}{Integer or \code{NULL}. Window size for per-strand rolling
 mean smoothing after binning.}
 
-\item{bin.strat}{One of \code{"avg"}, \code{"sum"}, \code{"max"}, \code{"min"}. Aggregation
-strategy when computing bin values.}
+\item{bin.strat}{One of \code{"avg"}, \code{"sum"}, \code{"max"}, \code{"min"}, or \code{"count"}.
+Aggregation strategy when computing bin values; \code{"count"} tallies the
+number of features in each bin and needs no score column (this is what
+\code{\link[=track_density]{track_density()}} uses).}
 
 \item{colour.lut}{Optional vector of colours used by tracks that map
-numeric values onto a palette (e.g. \code{\link[=track_density]{track_density()}}).}
+numeric values onto a palette (e.g. \code{\link[=track_heatmap]{track_heatmap()}}).}
 
 \item{colour.neg, colour.pos}{Colours for negative- and positive-valued
 regions. Negative is typically used for \code{-} strand data when
@@ -497,10 +499,13 @@ to colours; used by \code{\link[=track_logo]{track_logo()}} and \code{\link[=tra
 \code{"auto"} switches between letters and bars based on
 \code{dynseq.bar.threshold.bp} (bp per 1/72-inch on the output device).}
 
-\item{rasterize}{Logical. If \code{TRUE}, the track's data layers are rendered
-into an in-memory PNG and laid back onto the panel as a raster image.
+\item{rasterize}{Logical or \code{NULL}. \code{TRUE} renders the track's data layers
+into an in-memory PNG laid back onto the panel as a raster image; \code{FALSE}
+keeps them vector; \code{NULL} (the default) is automatic: vector, except when a
+track would otherwise draw very many polygons (e.g. a large \code{\link[=track_hic]{track_hic()}}
+no-coverage fill), in which case it rasterises.
 Drops file size and draw time for tracks with many tiles / polygons
-(e.g. wide \code{\link[=track_density]{track_density()}} or \code{\link[=track_logo]{track_logo()}}) at the cost of
+(e.g. wide \code{\link[=track_heatmap]{track_heatmap()}} or \code{\link[=track_logo]{track_logo()}}) at the cost of
 resolution. Highlights and \code{extra.ggplot} layers stay vector. Requires
 the \code{png} package. Can be set globally on \code{\link[=trackvizir]{trackvizir()}} or
 per-track via \code{...}.}

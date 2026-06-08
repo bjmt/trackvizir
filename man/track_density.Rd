@@ -2,17 +2,9 @@
 % Please edit documentation in R/track_density.R
 \name{track_density}
 \alias{track_density}
-\title{Density (heatmap-strip) track}
+\title{Feature-density track}
 \usage{
-track_density(
-  data,
-  track.name = NULL,
-  density.colour.low = "#3B4CC0",
-  density.colour.mid = "white",
-  density.colour.high = "#B40426",
-  density.limits = NULL,
-  ...
-)
+track_density(data, track.name = NULL, density.style = c("area", "line"), ...)
 }
 \arguments{
 \item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} with a numeric \code{score} (or set
@@ -20,10 +12,8 @@ track_density(
 
 \item{track.name}{Optional label to print beside this track.}
 
-\item{density.colour.low, density.colour.mid, density.colour.high}{Three colours for the diverging gradient when \code{colour.lut} is \code{NULL}.}
-
-\item{density.limits}{Numeric length-2 vector or \code{NULL}. Limits for the
-colour scale; defaults to the data range.}
+\item{density.style}{One of \code{"area"} (the default, a filled profile) or
+\code{"line"}. How the per-bin feature counts are drawn.}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} (e.g. \code{ylims},
 \code{colour.pos}, \code{bin.size}, \code{bin.smooth.k}, \code{highlight.ranges}) to
@@ -33,13 +23,24 @@ override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for th
 A \code{trackvizir.trackData} object.
 }
 \description{
-Plot scored ranges as a single row of coloured tiles. Each bin's score is
-mapped to a fill colour. With \code{colour.lut = NULL}, a diverging
-red/grey/blue gradient centred on zero is used; with a vector
-\code{colour.lut}, a discrete \code{scale_fill_viridis_c}-style mapping is used.
+Plot how many features fall along the genome: the window is split into bins
+and each bin's feature count is drawn as a profile. Unlike the other scored
+tracks, \code{data} needs no score column; the counts come from
+\code{bin.strat = "count"}, the default here (override it, e.g. with
+\code{bin.strat = "sum"} and a score column, for a score-weighted density). With
+no \code{bin.size} / \code{nbins}, the window is split into 100 bins.
+}
+\details{
+By default every feature is counted together (\code{ignore.strand = TRUE}, a
+single profile above the baseline); set \code{ignore.strand = FALSE} to count the
+strands separately and draw the minus strand below the baseline. The area is
+filled down to zero at empty bins (it does not bridge across gaps).
+
+(For a per-bin value drawn as a single coloured strip rather than a counted
+profile, see \code{\link[=track_heatmap]{track_heatmap()}}.)
 }
 \examples{
 data(tv_example)
 trackvizir(tv_example$window) +
-  track_density(tv_example$gr, "density")
+  track_density(tv_example$feat, "feature density")
 }

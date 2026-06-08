@@ -35,12 +35,44 @@ test_that("track_histo builds", {
     "ggplot")
 })
 
-test_that("track_density builds with default gradient and with colour.lut", {
-  expect_s3_class(build_one(track_density(make_scored_gr()), make_ranges()),
+test_that("track_heatmap builds with default gradient and with colour.lut", {
+  expect_s3_class(build_one(track_heatmap(make_scored_gr()), make_ranges()),
     "ggplot")
   expect_s3_class(build_one(
-    track_density(make_scored_gr(), colour.lut = c("blue", "white", "red")),
+    track_heatmap(make_scored_gr(), colour.lut = c("blue", "white", "red")),
     make_ranges()), "ggplot")
+})
+
+test_that("track_density plots feature counts as area and as a line", {
+  # A scoreless GRanges: density counts features per bin (bin.strat = "count").
+  feats <- GRanges("chr1",
+    IRanges(start = c(50, 60, 70, 300, 800, 820), width = 20))
+  GenomeInfoDb::seqlengths(feats) <- c(chr1 = 1000)
+  expect_s3_class(build_one(track_density(feats, nbins = 10), make_ranges()),
+    "ggplot")
+  expect_s3_class(build_one(
+    track_density(feats, nbins = 10, density.style = "line"), make_ranges()),
+    "ggplot")
+})
+
+test_that("track_density counts unstranded features as one profile, keeping zeros", {
+  feats <- GRanges("chr1", IRanges(c(150, 160, 170, 750, 760), width = 20))  # "*"
+  GenomeInfoDb::seqlengths(feats) <- c(chr1 = 1000)
+  p <- build_one(track_density(feats, nbins = 10), make_ranges())
+  ys <- unlist(lapply(seq_along(p$layers),
+    function(i) ggplot2::layer_data(p, i)$y))
+  expect_gte(min(ys, na.rm = TRUE), 0)               # default: not mirrored
+  area <- ggplot2::layer_data(p, 2L)                 # positive area
+  expect_equal(length(unique(round(area$x))), 10L)   # all bins kept, no bridging
+})
+
+test_that("track_density splits strands below zero when ignore.strand = FALSE", {
+  p <- build_one(
+    track_density(make_scored_gr(), nbins = 10, ignore.strand = FALSE),
+    make_ranges())
+  ys <- unlist(lapply(seq_along(p$layers),
+    function(i) ggplot2::layer_data(p, i)$y))
+  expect_lt(min(ys, na.rm = TRUE), 0)
 })
 
 test_that("track_scalebar builds with auto width", {

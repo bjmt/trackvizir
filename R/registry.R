@@ -11,6 +11,7 @@ TRACK_BUILDERS <- list(
   density    = function(...) build_density(...),
   dynseq     = function(...) build_dynseq(...),
   errorbar   = function(...) build_errorbar(...),
+  heatmap    = function(...) build_heatmap(...),
   histo      = function(...) build_histo(...),
   hic        = function(...) build_hic(...),
   hline      = function(...) build_hline(...),
@@ -46,9 +47,10 @@ TRACK_BUILDERS <- list(
 # sync when adding a track-specific argument to a constructor.
 TRACK_SPECIFIC_PARAMS <- c(
   "anchor", "bar", "bar.threshold.bp", "boxplot.width", "colour",
-  "colour.scheme", "density.colour.high", "density.colour.low",
-  "density.colour.mid", "density.limits", "errorbar.width", "fill",
-  "fit.to.height", "flip.neg", "genome", "high.col", "hjust", "label.col",
+  "colour.scheme", "density.style", "errorbar.width", "fill",
+  "fit.to.height", "flip.neg", "genome", "heatmap.colour.high",
+  "heatmap.colour.low", "heatmap.colour.mid", "heatmap.limits", "high.col",
+  "hjust", "label.col",
   "line.size", "line.type", "linetype", "lollipop.point.size",
   "lollipop.stick.size", "low.col", "mid.col", "min.height", "motif",
   "point.shape", "point.size", "position", "quantiles", "scalebar.label",

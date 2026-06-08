@@ -59,3 +59,11 @@ test_that("track_scfrag returns an empty panel when nothing overlaps", {
   expect_s3_class(p, "ggplot")
   expect_length(p$layers, 0L)
 })
+
+test_that("track_scfrag warns when a barcode is listed in multiple groups", {
+  expect_warning(
+    build_one(track_scfrag(make_frags_gr(),
+      scfrag.groups = list(A = c("c1", "c2"), B = c("c2", "c3"))),
+      make_ranges()),
+    "more than one group")
+})

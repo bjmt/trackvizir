@@ -44,9 +44,9 @@ test_that("explicit ylims are still honoured when the window is empty", {
   expect_equal(panel_yrange(tp), c(-3, 3))
 })
 
-test_that("track_density with no data renders an empty panel instead of erroring", {
+test_that("track_heatmap with no data renders an empty panel instead of erroring", {
   d <- win_far()
-  expect_no_error(tp <- build_tracks(trackvizir(d$win) + track_density(d$far)))
+  expect_no_error(tp <- build_tracks(trackvizir(d$win) + track_heatmap(d$far)))
   expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
 })
 

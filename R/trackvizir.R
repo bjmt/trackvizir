@@ -52,10 +52,13 @@
 #' @param x.scale.expansion Numeric length-2. Passed to `scale_x_continuous`
 #'   via [ggplot2::expansion()].
 #' @param prune.seqlevels Logical. Drop unused seqlevels before plotting.
-#' @param rasterize Logical. If `TRUE`, the track's data layers are rendered
-#'   into an in-memory PNG and laid back onto the panel as a raster image.
+#' @param rasterize Logical or `NULL`. `TRUE` renders the track's data layers
+#'   into an in-memory PNG laid back onto the panel as a raster image; `FALSE`
+#'   keeps them vector; `NULL` (the default) is automatic: vector, except when a
+#'   track would otherwise draw very many polygons (e.g. a large [track_hic()]
+#'   no-coverage fill), in which case it rasterises.
 #'   Drops file size and draw time for tracks with many tiles / polygons
-#'   (e.g. wide [track_density()] or [track_logo()]) at the cost of
+#'   (e.g. wide [track_heatmap()] or [track_logo()]) at the cost of
 #'   resolution. Highlights and `extra.ggplot` layers stay vector. Requires
 #'   the `png` package. Can be set globally on [trackvizir()] or
 #'   per-track via `...`.
@@ -74,8 +77,10 @@
 #'   Text styling for the coordinate labels in [track_coords()].
 #' @param bin.size,nbins Integer. Bin width (bp) or number of bins. Mutually
 #'   exclusive; if neither is set, raw scored ranges are used as-is.
-#' @param bin.strat One of `"avg"`, `"sum"`, `"max"`, `"min"`. Aggregation
-#'   strategy when computing bin values.
+#' @param bin.strat One of `"avg"`, `"sum"`, `"max"`, `"min"`, or `"count"`.
+#'   Aggregation strategy when computing bin values; `"count"` tallies the
+#'   number of features in each bin and needs no score column (this is what
+#'   [track_density()] uses).
 #' @param bin.smooth.k Integer or `NULL`. Window size for per-strand rolling
 #'   mean smoothing after binning.
 #' @param score.col Character. Name of the metadata column in `data` to use as
@@ -91,7 +96,7 @@
 #'   regions. Negative is typically used for `-` strand data when
 #'   `ignore.strand = FALSE`.
 #' @param colour.lut Optional vector of colours used by tracks that map
-#'   numeric values onto a palette (e.g. [track_density()]).
+#'   numeric values onto a palette (e.g. [track_heatmap()]).
 #' @param anno.by One of `"gene"` (the default) or `"tx"` (equivalently
 #'   `"transcript"`). What [track_anno()] draws one row per: collapsed genes,
 #'   or individual transcripts. In `"tx"` mode each transcript gets its own
@@ -464,7 +469,7 @@ trackvizir <- function(ranges = NULL,
   motif.colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
-  rasterize = FALSE,
+  rasterize = NULL,
   rasterize.dpi = 150,
   ...
 ) {
@@ -507,7 +512,7 @@ PARAM_VALIDATORS <- function() list(
   bin.size        = .v_positive_int_or_null(),
   nbins           = .v_positive_int_or_null(),
   bin.smooth.k    = .v_positive_int_or_null(),
-  bin.strat       = .v_choices(c("avg", "sum", "max", "min")),
+  bin.strat       = .v_choices(c("avg", "sum", "max", "min", "count")),
   highlight.alpha = .v_numeric_range(0, 1),
   highlight.hide  = .v_logical_scalar(),
   ignore.strand   = .v_logical_scalar(),

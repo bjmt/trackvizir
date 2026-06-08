@@ -76,6 +76,10 @@ build_scfrag <- function(data, ranges, params) {
         "vectors", call. = FALSE)
     bc2grp <- unlist(lapply(names(groups), function(g)
       stats::setNames(rep(g, length(groups[[g]])), as.character(groups[[g]]))))
+    dup <- unique(names(bc2grp)[duplicated(names(bc2grp))])
+    if (length(dup))
+      warning("[track_scfrag] ", length(dup), " barcode(s) appear in more ",
+        "than one group; using the first listed", call. = FALSE)
     in_grp <- df$barcode %in% names(bc2grp)
     if (any(!in_grp))
       message("[track_scfrag] dropped ", sum(!in_grp), " fragment(s) from ",
@@ -181,8 +185,10 @@ build_scfrag <- function(data, ranges, params) {
       label = grp_levels[i], hjust = 0, vjust = 0.5,
       size = params$scfrag.label.size %||% 3, colour = cols[[grp_levels[i]]])))
   }
-  bnd <- cumsum(sizes)
-  bnd <- bnd[-length(bnd)]
+  # Boundaries between groups (deduped and trimmed of the edges; a group
+  # emptied by the row cap would otherwise repeat a boundary).
+  bnd <- unique(cumsum(sizes))
+  bnd <- bnd[bnd > 0 & bnd < N]
   if (length(bnd))
     layers <- c(layers, list(annotate("segment", x = x1, xend = x2,
       y = 1 - bnd / N, yend = 1 - bnd / N, colour = "grey70",

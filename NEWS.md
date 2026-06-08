@@ -4,7 +4,7 @@
 * Compose genomic tracks with the `+` operator and render them as one stacked,
   aligned figure built on ggplot2.
 * Track constructors cover signal (`track_area`, `track_line`, `track_bar`,
-  `track_point`, `track_histo`, `track_density`, and others), statistical
+  `track_point`, `track_histo`, `track_heatmap`, and others), statistical
   summaries (`track_boxplot`, `track_violin`, `track_quantile`), sequence and
   motif views (`track_seq`, `track_dynseq`, `track_logo`), annotations
   (`track_anno`), interactions (`track_hic`, `track_loop`), read pileups
@@ -27,3 +27,14 @@
   barcode.
 * `track_scfrag()` plots single-cell ATAC fragments as a per-cell pileup: one
   row per barcode, with customizable barcode order, grouping, and colour.
+* Renamed the heatmap-strip track `track_density()` to `track_heatmap()` (its
+  `density.colour.*` / `density.limits` options become `heatmap.*`).
+* Added `bin.strat = "count"`, which tallies the number of features in each bin
+  and needs no score column.
+* `track_density()` is now a feature-density track: it counts features per bin
+  (no score column needed) and draws the profile as a filled area (or a line,
+  via `density.style`). It counts all features together by default, and the
+  area drops to the baseline at empty bins rather than bridging them.
+* `rasterize` now defaults to `NULL` (automatic): a dense track such as a large
+  `track_hic()` no-coverage fill rasterises itself, `TRUE` always rasterises,
+  and `FALSE` forces vector output.

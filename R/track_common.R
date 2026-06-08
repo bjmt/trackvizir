@@ -519,7 +519,9 @@ bin_track_data <- function(data, ranges, params, where) {
   binScoresDF <- as.data.frame(binScores)
   data.frame(
     x      = (binScoresDF$start + binScoresDF$end) / 2,
-    y      = binScoresDF[[6]],
+    # The binned value is the single metadata column bins_fun added (named by
+    # score.col, or "count" for bin.strat = "count"); read it directly.
+    y      = mcols(binScores)[[1]],
     strand = as.character(binScoresDF$strand),
     width  = width(bins)
   )
