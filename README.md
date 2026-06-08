@@ -199,7 +199,7 @@ For real data, the import helpers read bigWig or bedGraph files straight into
 the GRanges objects the `track_*()` functions expect:
 
 ```r
-csrna <- read_bw("plus.bw", "minus.bw", ranges = window, minusIsNegative = TRUE)
+csrna <- read_bw("plus.bw", "minus.bw", ranges = window, minus.is.negative = TRUE)
 atac  <- read_bw("atac.bw", ranges = window)
 bedgr <- read_bg("scores.bedGraph", ranges = window)
 ```
@@ -267,7 +267,7 @@ trackvizir("chr1:1-10000000", rasterize = TRUE, rasterize.dpi = 300) +
 | `track_vline()`      | Vertical line at each `start()` (overlay-ready)  |
 | `track_hline()`      | Horizontal line at each `y` (overlay-ready)      |
 | `track_box()`        | Filled rectangle per range (overlay-ready)       |
-| `track_coords()`     | Coordinate bracket (`style = "bracket"` or `"ticks"`) |
+| `track_coords()`     | Coordinate bracket (`coords.style = "bracket"` or `"ticks"`) |
 | `track_scalebar()`   | Labelled scale bar (e.g. "5 kb")                 |
 | `overlay()`          | Render multiple tracks in a single row           |
 | `vspace()`           | Vertical spacer between tracks                   |

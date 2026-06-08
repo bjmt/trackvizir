@@ -7,11 +7,11 @@
 track_box(
   data,
   track.name = NULL,
-  fill = "khaki",
-  colour = NA,
-  alpha = 0.3,
-  ymin = -Inf,
-  ymax = Inf,
+  box.fill = "khaki",
+  box.colour = NA,
+  box.alpha = 0.3,
+  box.ymin = -Inf,
+  box.ymax = Inf,
   rel.size = 0.2,
   ...
 )
@@ -22,13 +22,13 @@ track_box(
 
 \item{track.name}{Optional label.}
 
-\item{fill}{Box fill colour. Defaults to \code{"khaki"}.}
+\item{box.fill}{Box fill colour. Defaults to \code{"khaki"}.}
 
-\item{colour}{Border colour. Defaults to \code{NA} (no border).}
+\item{box.colour}{Border colour. Defaults to \code{NA} (no border).}
 
-\item{alpha}{Fill opacity. Defaults to \code{0.3}.}
+\item{box.alpha}{Fill opacity. Defaults to \code{0.3}.}
 
-\item{ymin, ymax}{Vertical bounds of the box. Defaults \code{-Inf} / \code{Inf}
+\item{box.ymin, box.ymax}{Vertical bounds of the box. Defaults \code{-Inf} / \code{Inf}
 (full panel height). When this track is used inside \code{\link[=overlay]{overlay()}},
 the host panel's y axis spans the overlay's \verb{[0, 1]} range, so
 passing e.g. \verb{ymin = 0.5, ymax = 1} clips the box to the top half
@@ -51,7 +51,7 @@ but as a standalone track type that can be combined with
 }
 \details{
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{boxes <- GRanges("chr1", IRanges(c(2000, 5000), c(2500, 5500)))
-overlay(track_bar(gr), track_box(boxes, fill = "lightblue"))
+overlay(track_bar(gr), track_box(boxes, box.fill = "lightblue"))
 }\if{html}{\out{</div>}}
 
 The track is a thin decorator with no y axis. Background is

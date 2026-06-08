@@ -18,7 +18,7 @@ test_that("track_logo builds across the full window when position is NULL", {
 test_that("track_logo places each column at exactly 1 bp from position$start", {
   m <- .make_pwm()
   pos <- GRanges("chr1", IRanges(200, 1000))
-  tg <- trackvizir(make_ranges()) + track_logo(m, position = pos)
+  tg <- trackvizir(make_ranges()) + track_logo(m, logo.position = pos)
   tp <- build_tracks(tg)
   pdat <- ggplot2::layer_data(tp$Plots[[1]][[1]], 1)
   xs <- pdat$x[!is.na(pdat$x)]
@@ -27,8 +27,8 @@ test_that("track_logo places each column at exactly 1 bp from position$start", {
   expect_gte(min(xs), 199); expect_lte(max(xs), 208)
 })
 
-test_that("track_logo defaults to sort.positions = TRUE", {
-  expect_true(formals(track_logo)$sort.positions)
+test_that("track_logo defaults to logo.sort.positions = TRUE", {
+  expect_true(formals(track_logo)$logo.sort.positions)
 })
 
 test_that("track_logo picks up DNA defaults", {
@@ -37,11 +37,11 @@ test_that("track_logo picks up DNA defaults", {
   expect_null(default_letter_colours(c("X","Y","Z")))
 })
 
-test_that("track_logo with flip.neg = TRUE produces y < 0 polygons", {
+test_that("track_logo with logo.flip.neg = TRUE produces y < 0 polygons", {
   m <- .make_pwm()
   m[1, 1] <- -0.4
   tg <- trackvizir(make_ranges()) +
-    track_logo(m, "neg", flip.neg = TRUE, min.height = 0)
+    track_logo(m, "neg", logo.flip.neg = TRUE, logo.min.height = 0)
   tp <- build_tracks(tg)
   pdat <- ggplot2::layer_data(tp$Plots[[1]][[1]], 1)
   expect_true(any(pdat$y < 0, na.rm = TRUE))

@@ -29,7 +29,7 @@
 #'   `equal.panel.widths`.
 #' - **Track name**: `track.name`, `track.name.*`.
 #' - **Sequence & motif** ([track_seq()], [track_logo()], [track_dynseq()]):
-#'   `motif.colour.scheme`, `dynseq.*`.
+#'   `colour.scheme`, `dynseq.*`.
 #'
 #' @param ranges One or more genomic windows to plot. Accepts
 #'   - a [GenomicRanges::GRanges] of length N (one element per panel),
@@ -320,9 +320,9 @@
 #'   *inside* the panel (via `annotate("text", ...)`) instead of in a
 #'   side column. Useful for stacking many tracks tightly without a
 #'   wide names column. Can be set globally or per track.
-#' @param motif.colour.scheme Optional named character vector mapping letters
-#'   to colours; used by [track_logo()] and [track_dynseq()] when no per-track
-#'   `colour.scheme` is supplied.
+#' @param colour.scheme Optional named character vector mapping sequence letters
+#'   to colours, used by [track_seq()], [track_logo()], and [track_dynseq()]. A
+#'   per-track `colour.scheme` argument overrides this global default.
 #' @param dynseq.bar,dynseq.bar.threshold.bp Defaults for [track_dynseq()]:
 #'   `"auto"` switches between letters and bars based on
 #'   `dynseq.bar.threshold.bp` (bp per 1/72-inch on the output device).
@@ -466,7 +466,7 @@ trackvizir <- function(ranges = NULL,
   side.bins = 30,
   side.mean = TRUE,
   side.alpha = NULL,
-  motif.colour.scheme = NULL,
+  colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
   rasterize = NULL,

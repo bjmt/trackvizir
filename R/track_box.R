@@ -7,7 +7,7 @@
 #'
 #' ```r
 #' boxes <- GRanges("chr1", IRanges(c(2000, 5000), c(2500, 5500)))
-#' overlay(track_bar(gr), track_box(boxes, fill = "lightblue"))
+#' overlay(track_bar(gr), track_box(boxes, box.fill = "lightblue"))
 #' ```
 #'
 #' The track is a thin decorator with no y axis. Background is
@@ -16,10 +16,10 @@
 #' @param data A [GenomicRanges::GRanges] of region bounds. Both
 #'   `start()` and `end()` are used.
 #' @param track.name Optional label.
-#' @param fill Box fill colour. Defaults to `"khaki"`.
-#' @param colour Border colour. Defaults to `NA` (no border).
-#' @param alpha Fill opacity. Defaults to `0.3`.
-#' @param ymin,ymax Vertical bounds of the box. Defaults `-Inf` / `Inf`
+#' @param box.fill Box fill colour. Defaults to `"khaki"`.
+#' @param box.colour Border colour. Defaults to `NA` (no border).
+#' @param box.alpha Fill opacity. Defaults to `0.3`.
+#' @param box.ymin,box.ymax Vertical bounds of the box. Defaults `-Inf` / `Inf`
 #'   (full panel height). When this track is used inside [overlay()],
 #'   the host panel's y axis spans the overlay's `[0, 1]` range, so
 #'   passing e.g. `ymin = 0.5, ymax = 1` clips the box to the top half
@@ -36,8 +36,8 @@
 #'   track_box(tv_example$highlight)
 #' @export
 track_box <- function(data, track.name = NULL,
-  fill = "khaki", colour = NA, alpha = 0.3,
-  ymin = -Inf, ymax = Inf,
+  box.fill = "khaki", box.colour = NA, box.alpha = 0.3,
+  box.ymin = -Inf, box.ymax = Inf,
   rel.size = 0.2, ...) {
   prep_track(c(as.list(environment()), list(...)), data, "box")
 }
@@ -47,8 +47,8 @@ build_box <- function(data, ranges, params) {
     stop("[track_box] `data` must be a GRanges", call. = FALSE)
   sub <- subsetByOverlaps(data, ranges)
   x1 <- start(ranges)[1]; x2 <- end(ranges)[1]
-  y_lo <- params$ymin %||% -Inf
-  y_hi <- params$ymax %||% Inf
+  y_lo <- params$box.ymin %||% -Inf
+  y_hi <- params$box.ymax %||% Inf
   p <- ggplot()
   if (length(sub)) {
     # Clamp each box to the window so a box that straddles an edge stops at
@@ -60,9 +60,9 @@ build_box <- function(data, ranges, params) {
       p <- p + annotate("rect",
         xmin = xmin[keep], xmax = xmax[keep],
         ymin = y_lo, ymax = y_hi,
-        fill = params$fill %||% "khaki",
-        colour = params$colour %||% NA,
-        alpha = params$alpha %||% 0.3)
+        fill = params$box.fill %||% "khaki",
+        colour = params$box.colour %||% NA,
+        alpha = params$box.alpha %||% 0.3)
   }
   params$y.axis.line.hide <- TRUE
   params$y.ticks.lines.hide <- TRUE

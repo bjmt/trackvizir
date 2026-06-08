@@ -8,7 +8,7 @@
 #' @param data Ignored.
 #' @param track.name Optional label.
 #' @param rel.size Numeric height of the track relative to others.
-#' @param style One of `"bracket"` (default) or `"ticks"`. `"bracket"`
+#' @param coords.style One of `"bracket"` (default) or `"ticks"`. `"bracket"`
 #'   draws a span line with start / midpoint / end coordinate labels.
 #'   `"ticks"` draws two end ticks plus the seqname (e.g. `chr1`)
 #'   centred between them (a leaner option for small panels, or for
@@ -31,10 +31,10 @@
 #'   track_coords()
 #' @export
 track_coords <- function(data = NULL, track.name = NULL, rel.size = 0.5,
-  style = c("bracket", "ticks"),
+  coords.style = c("bracket", "ticks"),
   zero.line.size = 1, zero.line.colour = "black", compact = TRUE,
   track.name.vjust = 1, track.name.rel.y = 0.5, ...) {
-  style <- match.arg(style)
+  coords.style <- match.arg(coords.style)
   prep_track(c(as.list(environment()), list(...)), data, "coords")
 }
 
@@ -42,7 +42,7 @@ build_coords <- function(data, ranges, params) {
   params$y.axis.line.hide <- TRUE
   params$y.ticks.lines.hide <- TRUE
   params$y.ticks.labels.outside.hide <- TRUE
-  style <- params$style %||% "bracket"
+  style <- params$coords.style %||% "bracket"
   # Numbers sit at y=0 with vjust=1 (top of text at y=0). The bracket
   # spans y=[0.5, 1]; the "ticks" style uses a single horizontal line at
   # y=1 with two short downward ticks. A single y reference for the

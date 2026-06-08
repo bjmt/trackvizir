@@ -9,7 +9,7 @@ save_tracks(
   filename,
   track.name.rel.width = "auto",
   track.name.position = c("left", "right"),
-  highlight.ontop = TRUE,
+  highlight.on.top = TRUE,
   side.rel.width = 0.15,
   base_height = 3,
   base_width = 9,
@@ -23,7 +23,7 @@ save_tracks(
 
 \item{filename}{Output path (extension determines format).}
 
-\item{track.name.rel.width, track.name.position, highlight.ontop, side.rel.width}{See \code{\link[=plot_tracks]{plot_tracks()}}.}
+\item{track.name.rel.width, track.name.position, highlight.on.top, side.rel.width}{See \code{\link[=plot_tracks]{plot_tracks()}}.}
 
 \item{base_height, base_width, base_asp, units}{Output sizing. Specify two of
 \code{base_height}, \code{base_width}, \code{base_asp} (aspect = width/height).}

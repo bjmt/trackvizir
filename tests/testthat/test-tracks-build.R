@@ -136,13 +136,13 @@ test_that("track_coords builds", {
   expect_s3_class(build_one(track_coords(), make_ranges()), "ggplot")
 })
 
-test_that("track_coords style='ticks' builds", {
-  expect_s3_class(build_one(track_coords(style = "ticks"), make_ranges()),
+test_that("track_coords coords.style='ticks' builds", {
+  expect_s3_class(build_one(track_coords(coords.style = "ticks"), make_ranges()),
     "ggplot")
 })
 
 test_that("track_coords rejects unknown style", {
-  expect_error(track_coords(style = "wat"))
+  expect_error(track_coords(coords.style = "wat"))
 })
 
 test_that("vspace contributes no plot but is counted", {

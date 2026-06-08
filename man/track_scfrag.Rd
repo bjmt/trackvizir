@@ -8,7 +8,7 @@ track_scfrag(
   data,
   track.name = NULL,
   scfrag.groups = NULL,
-  scfrag.group.colours = NULL,
+  scfrag.group.colour = NULL,
   scfrag.row.gap = NULL,
   scfrag.max.barcodes = NULL,
   scfrag.fragment.min.width = NULL,
@@ -29,7 +29,7 @@ and labels each group; barcodes absent from every group are dropped. \code{NULL}
 (the default) puts each barcode on its own row, ordered by descending
 fragment count.}
 
-\item{scfrag.group.colours}{Optional named character vector mapping group
+\item{scfrag.group.colour}{Optional named character vector mapping group
 names to fill colours. \code{NULL} (the default) uses an evenly spaced hue
 palette, or \code{colour.pos} when there are no groups.}
 

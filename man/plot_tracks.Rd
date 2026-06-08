@@ -8,7 +8,7 @@ plot_tracks(
   x,
   track.name.rel.width = "auto",
   track.name.position = c("left", "right"),
-  highlight.ontop = TRUE,
+  highlight.on.top = TRUE,
   side.rel.width = 0.15
 )
 }
@@ -21,7 +21,7 @@ track-name label. Width of the track-name column relative to the plots.}
 \item{track.name.position}{\code{"left"} or \code{"right"}: which side to put the
 track names on.}
 
-\item{highlight.ontop}{Currently always \code{TRUE}. Highlights are rendered as
+\item{highlight.on.top}{Currently always \code{TRUE}. Highlights are rendered as
 per-track rectangle layers spanning each panel's full height; with the
 default \code{highlight.alpha < 1} the data is visible through them.}
 

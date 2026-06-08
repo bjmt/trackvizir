@@ -7,14 +7,14 @@
 #'
 #' The matrix is rendered verbatim, so you can pass an ICM, PPM, CWM, or any
 #' other numeric matrix; trackvizir does not transform the values for you.
-#' Use `flip.neg = TRUE` to invert negative-height letters (the
+#' Use `logo.flip.neg = TRUE` to invert negative-height letters (the
 #' `view_motifs()` "flipped" convention) when plotting signed matrices.
 #'
 #' @param motif A numeric matrix with row names (the alphabet, e.g. `A`,
 #'   `C`, `G`, `T` for DNA). Row names may include multi-character entries
 #'   (e.g. `"AA"`).
 #' @param track.name Optional label.
-#' @param position Optional [GenomicRanges::GRanges] of length 1, or a
+#' @param logo.position Optional [GenomicRanges::GRanges] of length 1, or a
 #'   `"chr:start-end"` string. The logo's first column is placed at
 #'   `start(position)`; subsequent columns advance by 1 bp. The end
 #'   coordinate of `position` is ignored. If `NULL` (default), the logo
@@ -22,18 +22,19 @@
 #' @param colour.scheme Named character vector mapping each individual letter
 #'   to a fill colour. If `NULL`, defaults to the universalmotif DNA / RNA
 #'   palette when the alphabet matches; otherwise a flat fill is used.
-#' @param fill A single colour used when `colour.scheme` is `NULL` and the
+#' @param logo.fill A single colour used when `colour.scheme` is `NULL` and the
 #'   alphabet has no built-in palette. Defaults to `"black"`.
-#' @param min.height Letters below this fraction of column height are skipped.
-#' @param x.spacer,y.spacer Horizontal / vertical padding between adjacent
-#'   letters; fractions of column width / total height.
-#' @param sort.positions Sort letters within each column by height. Defaults
-#'   to `TRUE` (the standard logo presentation, with the tallest letter
-#'   stacked on top).
-#' @param sort.positions.decreasing Direction of `sort.positions`.
-#' @param fit.to.height Optional uniform per-column height. If `NULL`, each
-#'   column's height is its own `sum()`.
-#' @param flip.neg If `TRUE`, negative-height letters are rendered rotated
+#' @param logo.min.height Letters below this fraction of column height are
+#'   skipped.
+#' @param logo.x.spacer,logo.y.spacer Horizontal / vertical padding between
+#'   adjacent letters; fractions of column width / total height.
+#' @param logo.sort.positions Sort letters within each column by height.
+#'   Defaults to `TRUE` (the standard logo presentation, with the tallest
+#'   letter stacked on top).
+#' @param logo.sort.positions.decreasing Direction of `logo.sort.positions`.
+#' @param logo.fit.to.height Optional uniform per-column height. If `NULL`,
+#'   each column's height is its own `sum()`.
+#' @param logo.flip.neg If `TRUE`, negative-height letters are rendered rotated
 #'   180 degrees (the `view_motifs()` "flipped" convention). If `FALSE`,
 #'   they simply extend downward.
 #' @param ... Any global parameter from [trackvizir()] to override for this
@@ -52,11 +53,11 @@
 #'     track_logo(m, "PWM")
 #' }
 #' @export
-track_logo <- function(motif, track.name = NULL, position = NULL,
-  colour.scheme = NULL, fill = "black",
-  min.height = 0.01, x.spacer = 0.04, y.spacer = 0.01,
-  sort.positions = TRUE, sort.positions.decreasing = TRUE,
-  fit.to.height = NULL, flip.neg = FALSE, ...) {
+track_logo <- function(motif, track.name = NULL, logo.position = NULL,
+  colour.scheme = NULL, logo.fill = "black",
+  logo.min.height = 0.01, logo.x.spacer = 0.04, logo.y.spacer = 0.01,
+  logo.sort.positions = TRUE, logo.sort.positions.decreasing = TRUE,
+  logo.fit.to.height = NULL, logo.flip.neg = FALSE, ...) {
   if (!is.matrix(motif) && !is.data.frame(motif))
     stop("[track_logo] `motif` must be a numeric matrix with row names",
       call. = FALSE)
@@ -71,7 +72,7 @@ track_logo <- function(motif, track.name = NULL, position = NULL,
 
 build_logo <- function(data, ranges, params) {
   motif <- data
-  pos <- params$position %||% ranges
+  pos <- params$logo.position %||% ranges
   if (is.character(pos) && length(pos) == 1L)
     pos <- .parse_ranges_string(pos, "track_logo")
   if (!is(pos, "GRanges") || length(pos) != 1)
@@ -81,13 +82,13 @@ build_logo <- function(data, ranges, params) {
   x_start <- start(pos)[1]
 
   pdat <- make_matrix_polygon_data(motif,
-    min.height = params$min.height %||% 0.01,
-    x.spacer   = params$x.spacer   %||% 0.04,
-    y.spacer   = params$y.spacer   %||% 0.01,
-    sort.positions = params$sort.positions %||% TRUE,
-    sort.positions.decreasing = params$sort.positions.decreasing %||% TRUE,
-    fit.to.height = params$fit.to.height,
-    flip.neg = params$flip.neg %||% FALSE)
+    min.height = params$logo.min.height %||% 0.01,
+    x.spacer   = params$logo.x.spacer   %||% 0.04,
+    y.spacer   = params$logo.y.spacer   %||% 0.01,
+    sort.positions = params$logo.sort.positions %||% TRUE,
+    sort.positions.decreasing = params$logo.sort.positions.decreasing %||% TRUE,
+    fit.to.height = params$logo.fit.to.height,
+    flip.neg = params$logo.flip.neg %||% FALSE)
   pdat <- pdat[!is.na(pdat$x), , drop = FALSE]
 
   if (!nrow(pdat))
@@ -100,7 +101,7 @@ build_logo <- function(data, ranges, params) {
   pdat$x <- pdat$x + x_start - 0.5
 
   alph <- sort(unique(unlist(strsplit(rownames(motif), "", fixed = TRUE))))
-  cs <- params$colour.scheme %||% params$motif.colour.scheme
+  cs <- params$colour.scheme
   if (is.null(cs)) cs <- default_letter_colours(alph)
 
   yrange <- range(c(0, pdat$y), na.rm = TRUE)
@@ -120,7 +121,7 @@ build_logo <- function(data, ranges, params) {
     p <- p + scale_fill_manual(values = cs, guide = "none")
   } else {
     p <- p + scale_fill_manual(
-      values = setNames(rep(params$fill %||% "black", length(alph)), alph),
+      values = setNames(rep(params$logo.fill %||% "black", length(alph)), alph),
       guide = "none")
   }
   if (!is.null(params$aspect.ratio))

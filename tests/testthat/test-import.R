@@ -16,7 +16,7 @@ test_that("read_bw / read_bg round-trip when rtracklayer is available", {
   expect_s4_class(out_pos, "GRanges")
   expect_true(all(as.character(GenomicRanges::strand(out_pos)) == "+"))
 
-  out_both <- read_bw(f_plus, f_minus, minusIsNegative = TRUE)
+  out_both <- read_bw(f_plus, f_minus, minus.is.negative = TRUE)
   neg_scores <- out_both$score[as.character(GenomicRanges::strand(out_both)) == "-"]
   expect_true(all(neg_scores <= 0))
 })

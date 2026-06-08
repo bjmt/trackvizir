@@ -346,11 +346,11 @@ tg_inline <- trackvizir(window, y.axis.hide = TRUE,
     track_hline(c(0.25, 0.75),
                 linetype = "dashed", colour = "grey30"),
     # box clipped to the top half of the host panel
-    track_box(boxes, fill = "lightblue", alpha = 0.25,
-              ymin = 0.5, ymax = 1),
+    track_box(boxes, box.fill = "lightblue", box.alpha = 0.25,
+              box.ymin = 0.5, box.ymax = 1),
     track.name = "bar + sites + boxes") +
   track_text(sites, "labels") +
-  track_coords(style = "ticks", rel.size = 0.5)
+  track_coords(coords.style = "ticks", rel.size = 0.5)
 plot_tracks(tg_inline)
 ```
 
@@ -465,7 +465,7 @@ tg_loops <- trackvizir(window, y.axis.hide = TRUE) +
   track_loop(loops, "top",
     loop.anchor = "top", loop.colour = "grey20",
     loop.linetype = "dashed", loop.height = 0.7) +
-  track_coords(style = "ticks", rel.size = 0.5)
+  track_coords(coords.style = "ticks", rel.size = 0.5)
 plot_tracks(tg_loops, track.name.rel.width = 0.18)
 ```
 
@@ -497,7 +497,7 @@ contacts$count <- rpois(length(contacts),
   lambda = pmax(1, 40 - 3 * (gi_grid$j - gi_grid$i)))
 
 tg_hic <- trackvizir(window) +
-  track_coords(style = "ticks", rel.size = 0.5) +
+  track_coords(coords.style = "ticks", rel.size = 0.5) +
   track_hic(contacts, "Hi-C", score.col = "count",
     hic.trans = "log10", rel.size = 2)
 plot_tracks(tg_hic, track.name.rel.width = 0.18)
@@ -521,7 +521,7 @@ reads <- GRanges("chr1", IRanges(starts, width = sample(150:400, 200, TRUE)),
 GenomeInfoDb::seqlengths(reads) <- c(chr1 = 10000)
 
 tg_pileup <- trackvizir(window) +
-  track_coords(style = "ticks", rel.size = 0.4) +
+  track_coords(coords.style = "ticks", rel.size = 0.4) +
   track_pileup(reads, "reads", pileup.max.rows = 20,
     pileup.outline.colour = "white", pileup.downsample.seed = 1, rel.size = 3)
 plot_tracks(tg_pileup, track.name.rel.width = 0.18)
@@ -570,7 +570,7 @@ assemble those by hand:
 
 ```{r read, eval = FALSE}
 csrna <- read_bw("plus.bw", "minus.bw",
-  ranges = window, minusIsNegative = TRUE)
+  ranges = window, minus.is.negative = TRUE)
 atac  <- read_bw("atac.bw", ranges = window)
 bedgr <- read_bg("scores.bedGraph", ranges = window)
 ```

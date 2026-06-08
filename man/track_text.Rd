@@ -8,13 +8,13 @@ track_text(
   data,
   track.name = NULL,
   label.col = "label",
-  anchor = c("start", "midpoint"),
+  text.anchor = c("start", "midpoint"),
   text.size = 3,
   text.colour = "black",
   text.family = "sans",
   text.fontface = "plain",
-  vjust = 0.5,
-  hjust = 0.5,
+  text.vjust = 0.5,
+  text.hjust = 0.5,
   rel.size = 0.3,
   ...
 )
@@ -29,7 +29,7 @@ label text must live in a character metadata column named by
 \item{label.col}{Character. Name of the metadata column holding the
 text labels. Defaults to \code{"label"}.}
 
-\item{anchor}{One of \code{"start"} (default) or \code{"midpoint"}. Where each
+\item{text.anchor}{One of \code{"start"} (default) or \code{"midpoint"}. Where each
 label is anchored along its range.}
 
 \item{text.size}{Numeric. Font size for the labels. Defaults to \code{3}.}
@@ -39,7 +39,7 @@ label is anchored along its range.}
 
 \item{text.family, text.fontface}{Font family + face for the labels.}
 
-\item{vjust, hjust}{Text alignment passed to \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}.}
+\item{text.vjust, text.hjust}{Text alignment passed to \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}}.}
 
 \item{rel.size}{Numeric. Height of this track relative to others.}
 
@@ -52,7 +52,7 @@ A \code{trackvizir.trackData} object.
 \description{
 Render character labels at positions along the plot window. Each row
 of \code{data} contributes one label anchored at \code{start(data[i])} (or the
-midpoint, via \code{anchor}). Useful for marking up named features (TSSs,
+midpoint, via \code{text.anchor}). Useful for marking up named features (TSSs,
 SNPs, primer sites, motif hits) directly on a track row.
 }
 \details{

@@ -6,7 +6,7 @@
 #'
 #' @inheritParams track_bar
 #' @param line.size Numeric. Line width.
-#' @param line.type Line type passed to [ggplot2::geom_line()] (e.g. `"solid"`,
+#' @param linetype Line type passed to [ggplot2::geom_line()] (e.g. `"solid"`,
 #'   `"dashed"`).
 #' @return A `trackvizir.trackData` object.
 #' @examples
@@ -15,7 +15,7 @@
 #'   track_line(tv_example$gr, "signal")
 #' @export
 track_line <- function(data, track.name = NULL, line.size = 0.5,
-  line.type = "solid", ...) {
+  linetype = "solid", ...) {
   prep_track(c(as.list(environment()), list(...)), data, "line")
 }
 
@@ -30,7 +30,7 @@ build_line <- function(data, ranges, params) {
   p <- p +
     geom_line(aes(colour = .data$strand == "-"),
       linewidth = params$line.size %||% 0.5,
-      linetype = params$line.type %||% "solid",
+      linetype = params$linetype %||% "solid",
       alpha = params$alpha, na.rm = TRUE) +
     scale_colour_manual(values = pcols, guide = "none") +
     scale_x_continuous(

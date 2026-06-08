@@ -15,7 +15,7 @@ test_that("track_dynseq builds in bar mode over a wide window", {
   g  <- .make_dna()
   sc <- .make_scored_per_bp()
   tg <- trackvizir(make_ranges()) +
-    track_dynseq(sc, "dynseq", genome = g, bar = TRUE)
+    track_dynseq(sc, "dynseq", genome = g, dynseq.bar =TRUE)
   tp <- build_tracks(tg)
   expect_s3_class(tp$Plots[[1]][[1]], "ggplot")
   expect_true(any(vapply(tp$Plots[[1]][[1]]$layers,
@@ -28,7 +28,7 @@ test_that("track_dynseq builds in letter mode over a narrow window", {
   small <- GRanges("chr1", IRanges(1, 40))
   GenomeInfoDb::seqlengths(small) <- c(chr1 = 100)
   tg <- trackvizir(small) +
-    track_dynseq(sc, "dynseq", genome = g, bar = FALSE)
+    track_dynseq(sc, "dynseq", genome = g, dynseq.bar =FALSE)
   tp <- build_tracks(tg)
   expect_true(any(vapply(tp$Plots[[1]][[1]]$layers,
     function(l) inherits(l$geom, "GeomPolygon"), logical(1))))
@@ -58,6 +58,6 @@ test_that("named character genome works without Biostrings", {
   win <- GRanges("chr1", IRanges(1, 100))
   GenomeInfoDb::seqlengths(win) <- c(chr1 = 100)
   tg <- trackvizir(win) +
-    track_dynseq(sc, genome = g, bar = TRUE)
+    track_dynseq(sc, genome = g, dynseq.bar =TRUE)
   expect_s3_class(build_tracks(tg)$Plots[[1]][[1]], "ggplot")
 })

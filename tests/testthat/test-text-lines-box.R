@@ -23,11 +23,11 @@ test_that("track_text errors on missing label column", {
     "label column 'label' not found")
 })
 
-test_that("track_text anchor=midpoint shifts label x", {
+test_that("track_text text.anchor=midpoint shifts label x", {
   gr <- GRanges("chr1", IRanges(c(100), c(200)), label = "wide")
   GenomeInfoDb::seqlengths(gr) <- c(chr1 = 1000)
-  p_start <- build_one(track_text(gr, anchor = "start"),  make_ranges())
-  p_mid   <- build_one(track_text(gr, anchor = "midpoint"), make_ranges())
+  p_start <- build_one(track_text(gr, text.anchor = "start"),  make_ranges())
+  p_mid   <- build_one(track_text(gr, text.anchor = "midpoint"), make_ranges())
   ds <- ggplot2::layer_data(p_start, 1)
   dm <- ggplot2::layer_data(p_mid,   1)
   expect_equal(ds$x, 100)
@@ -102,7 +102,7 @@ test_that("track_box draws a rect per range", {
 test_that("track_box ymin/ymax control vertical extent", {
   boxes <- GRanges("chr1", IRanges(200, 300))
   GenomeInfoDb::seqlengths(boxes) <- c(chr1 = 1000)
-  p <- build_one(track_box(boxes, ymin = 0.25, ymax = 0.75), make_ranges())
+  p <- build_one(track_box(boxes, box.ymin = 0.25, box.ymax = 0.75), make_ranges())
   rect_idx <- which(vapply(p$layers,
     function(L) inherits(L$geom, "GeomRect"), logical(1)))
   d <- ggplot2::layer_data(p, rect_idx[1])

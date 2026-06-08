@@ -8,8 +8,8 @@ track_dynseq(
   data,
   track.name = NULL,
   genome = NULL,
-  bar = "auto",
-  bar.threshold.bp = 4,
+  dynseq.bar = NULL,
+  dynseq.bar.threshold.bp = NULL,
   colour.scheme = NULL,
   ...
 )
@@ -27,12 +27,13 @@ track_dynseq(
 \item a named character vector keyed by chromosome.
 }}
 
-\item{bar}{\code{"auto"}, \code{TRUE}, or \code{FALSE}. With \code{"auto"} (default), letters
-render when the window has fewer than \code{bar.threshold.bp} bp per inch /
-72 (roughly a legible letter size); otherwise bars are used. \code{TRUE} /
-\code{FALSE} force the corresponding mode.}
+\item{dynseq.bar}{\code{"auto"}, \code{TRUE}, or \code{FALSE}. With \code{"auto"} (the default,
+inherited from \code{\link[=trackvizir]{trackvizir()}}), letters render when the window has fewer
+than \code{dynseq.bar.threshold.bp} bp per inch / 72 (roughly a legible letter
+size); otherwise bars are used. \code{TRUE} / \code{FALSE} force the corresponding
+mode.}
 
-\item{bar.threshold.bp}{Auto-switch threshold; see \code{bar}.}
+\item{dynseq.bar.threshold.bp}{Auto-switch threshold; see \code{dynseq.bar}.}
 
 \item{colour.scheme}{Named character vector mapping each letter to a
 colour. Defaults to the universalmotif DNA palette.}
@@ -57,6 +58,6 @@ if (requireNamespace("GenomicRanges", quietly = TRUE)) {
           IRanges::IRanges(seq_len(1000), seq_len(1000)),
           score = sin(seq_len(1000) / 100))
   trackvizir(GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 60))) +
-    track_dynseq(gr, "dynseq", genome = g, bar = FALSE)
+    track_dynseq(gr, "dynseq", genome = g, dynseq.bar = FALSE)
 }
 }

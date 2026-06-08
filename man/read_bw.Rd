@@ -4,7 +4,7 @@
 \alias{read_bw}
 \title{Read a bigWig file into a stranded GRanges}
 \usage{
-read_bw(plus, minus = NULL, ranges = NULL, minusIsNegative = FALSE)
+read_bw(plus, minus = NULL, ranges = NULL, minus.is.negative = FALSE)
 }
 \arguments{
 \item{plus}{Path to the \code{+}-strand bigWig.}
@@ -13,7 +13,7 @@ read_bw(plus, minus = NULL, ranges = NULL, minusIsNegative = FALSE)
 
 \item{ranges}{Optional \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} restricting the import.}
 
-\item{minusIsNegative}{If \code{TRUE}, multiply minus-strand scores by \code{-1}.}
+\item{minus.is.negative}{If \code{TRUE}, multiply minus-strand scores by \code{-1}.}
 }
 \value{
 A sorted \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges}.

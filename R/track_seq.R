@@ -56,7 +56,7 @@ build_seq <- function(data, ranges, params) {
   # first and last letters inside the panel x scale (no edge clipping).
   pdat$x <- pdat$x + bp_x[1] - 0.5
 
-  cs <- params$colour.scheme %||% params$motif.colour.scheme %||%
+  cs <- params$colour.scheme %||%
     default_letter_colours(alph) %||%
     setNames(rep("black", length(alph)), alph)
 

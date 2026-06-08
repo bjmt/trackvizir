@@ -131,7 +131,7 @@ trackvizir(
   side.bins = 30,
   side.mean = TRUE,
   side.alpha = NULL,
-  motif.colour.scheme = NULL,
+  colour.scheme = NULL,
   dynseq.bar = "auto",
   dynseq.bar.threshold.bp = 4,
   rasterize = NULL,
@@ -491,9 +491,9 @@ type, so a summary can sit beside an annotation track too.}
 histogram; \code{side.mean} overlays a mean point on violins/boxplots; and
 \code{side.alpha} the fill opacity (default the global \code{alpha}).}
 
-\item{motif.colour.scheme}{Optional named character vector mapping letters
-to colours; used by \code{\link[=track_logo]{track_logo()}} and \code{\link[=track_dynseq]{track_dynseq()}} when no per-track
-\code{colour.scheme} is supplied.}
+\item{colour.scheme}{Optional named character vector mapping sequence letters
+to colours, used by \code{\link[=track_seq]{track_seq()}}, \code{\link[=track_logo]{track_logo()}}, and \code{\link[=track_dynseq]{track_dynseq()}}. A
+per-track \code{colour.scheme} argument overrides this global default.}
 
 \item{dynseq.bar, dynseq.bar.threshold.bp}{Defaults for \code{\link[=track_dynseq]{track_dynseq()}}:
 \code{"auto"} switches between letters and bars based on
@@ -549,7 +549,7 @@ that track's own constructor (and documented there). The families are:
 \code{equal.panel.widths}.
 \item \strong{Track name}: \code{track.name}, \verb{track.name.*}.
 \item \strong{Sequence & motif} (\code{\link[=track_seq]{track_seq()}}, \code{\link[=track_logo]{track_logo()}}, \code{\link[=track_dynseq]{track_dynseq()}}):
-\code{motif.colour.scheme}, \verb{dynseq.*}.
+\code{colour.scheme}, \verb{dynseq.*}.
 }
 }
 \examples{

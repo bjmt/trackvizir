@@ -78,7 +78,7 @@ test_that("legitimate track-specific parameters do not warn", {
     point.shape = 1))
   expect_no_warning(trackvizir(win) + track_scalebar(scalebar.width = 100))
   expect_no_warning(trackvizir(win) +
-    track_box(GRanges("chr1", IRanges(10, 20)), fill = "red", ymin = 0.5))
+    track_box(GRanges("chr1", IRanges(10, 20)), box.fill = "red", box.ymin = 0.5))
   expect_no_warning(trackvizir(win) + track_hline(c(1, 2), linetype = "dotted"))
 })
 

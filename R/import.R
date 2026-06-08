@@ -7,7 +7,7 @@
 #' @param plus Path to the `+`-strand bigWig.
 #' @param minus Optional path to the `-`-strand bigWig.
 #' @param ranges Optional [GenomicRanges::GRanges] restricting the import.
-#' @param minusIsNegative If `TRUE`, multiply minus-strand scores by `-1`.
+#' @param minus.is.negative If `TRUE`, multiply minus-strand scores by `-1`.
 #'
 #' @return A sorted [GenomicRanges::GRanges].
 #' @examples
@@ -22,7 +22,7 @@
 #' }
 #' @export
 read_bw <- function(plus, minus = NULL, ranges = NULL,
-  minusIsNegative = FALSE) {
+  minus.is.negative = FALSE) {
   imp <- function(f) {
     if (is.null(ranges)) rtracklayer::import.bw(f)
     else rtracklayer::import.bw(f, which = ranges)
@@ -32,7 +32,7 @@ read_bw <- function(plus, minus = NULL, ranges = NULL,
   if (!is.null(minus)) {
     minus <- imp(minus)
     strand(minus) <- "-"
-    if (minusIsNegative) minus$score <- minus$score * -1
+    if (minus.is.negative) minus$score <- minus$score * -1
     track <- c(track, minus)
   }
   sort(track)
@@ -51,7 +51,7 @@ read_bw <- function(plus, minus = NULL, ranges = NULL,
 #' read_bg(bg)
 #' @export
 read_bg <- function(plus, minus = NULL, ranges = NULL,
-  minusIsNegative = FALSE) {
+  minus.is.negative = FALSE) {
   imp <- function(f) {
     if (is.null(ranges)) rtracklayer::import.bedGraph(f)
     else rtracklayer::import.bedGraph(f, which = ranges)
@@ -60,7 +60,7 @@ read_bg <- function(plus, minus = NULL, ranges = NULL,
   strand(track) <- "+"
   if (!is.null(minus)) {
     minus <- imp(minus)
-    if (minusIsNegative) minus$score <- minus$score * -1
+    if (minus.is.negative) minus$score <- minus$score * -1
     strand(minus) <- "-"
     track <- c(track, minus)
   }

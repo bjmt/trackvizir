@@ -2,7 +2,7 @@
 #'
 #' Render character labels at positions along the plot window. Each row
 #' of `data` contributes one label anchored at `start(data[i])` (or the
-#' midpoint, via `anchor`). Useful for marking up named features (TSSs,
+#' midpoint, via `text.anchor`). Useful for marking up named features (TSSs,
 #' SNPs, primer sites, motif hits) directly on a track row.
 #'
 #' By default the track is a thin one-row strip with the labels
@@ -15,13 +15,13 @@
 #' @param track.name Optional label printed beside this row.
 #' @param label.col Character. Name of the metadata column holding the
 #'   text labels. Defaults to `"label"`.
-#' @param anchor One of `"start"` (default) or `"midpoint"`. Where each
+#' @param text.anchor One of `"start"` (default) or `"midpoint"`. Where each
 #'   label is anchored along its range.
 #' @param text.size Numeric. Font size for the labels. Defaults to `3`.
 #' @param text.colour Optional colour for the labels. Defaults to
 #'   `"black"`.
 #' @param text.family,text.fontface Font family + face for the labels.
-#' @param vjust,hjust Text alignment passed to [ggplot2::geom_text()].
+#' @param text.vjust,text.hjust Text alignment passed to [ggplot2::geom_text()].
 #' @param rel.size Numeric. Height of this track relative to others.
 #' @param ... Any global parameter from [trackvizir()] to override for
 #'   this track only.
@@ -34,11 +34,11 @@
 #'   track_text(labels)
 #' @export
 track_text <- function(data, track.name = NULL, label.col = "label",
-  anchor = c("start", "midpoint"),
+  text.anchor = c("start", "midpoint"),
   text.size = 3, text.colour = "black",
   text.family = "sans", text.fontface = "plain",
-  vjust = 0.5, hjust = 0.5, rel.size = 0.3, ...) {
-  anchor <- match.arg(anchor)
+  text.vjust = 0.5, text.hjust = 0.5, rel.size = 0.3, ...) {
+  text.anchor <- match.arg(text.anchor)
   prep_track(c(as.list(environment()), list(...)), data, "text")
 }
 
@@ -52,7 +52,7 @@ build_text <- function(data, ranges, params) {
   sub <- subsetByOverlaps(data, ranges)
   x1 <- start(ranges)[1]; x2 <- end(ranges)[1]
   if (length(sub)) {
-    anchor <- params$anchor %||% "start"
+    anchor <- params$text.anchor %||% "start"
     xs <- if (identical(anchor, "midpoint"))
       (start(sub) + end(sub)) / 2 else start(sub)
     lbls <- as.character(mcols(sub)[[label.col]])
@@ -69,8 +69,8 @@ build_text <- function(data, ranges, params) {
       colour = params$text.colour %||% "black",
       family = params$text.family %||% "sans",
       fontface = params$text.fontface %||% "plain",
-      vjust = params$vjust %||% 0.5,
-      hjust = params$hjust %||% 0.5,
+      vjust = params$text.vjust %||% 0.5,
+      hjust = params$text.hjust %||% 0.5,
       alpha = params$alpha,
       na.rm = TRUE)
   }

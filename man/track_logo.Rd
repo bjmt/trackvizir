@@ -7,16 +7,16 @@
 track_logo(
   motif,
   track.name = NULL,
-  position = NULL,
+  logo.position = NULL,
   colour.scheme = NULL,
-  fill = "black",
-  min.height = 0.01,
-  x.spacer = 0.04,
-  y.spacer = 0.01,
-  sort.positions = TRUE,
-  sort.positions.decreasing = TRUE,
-  fit.to.height = NULL,
-  flip.neg = FALSE,
+  logo.fill = "black",
+  logo.min.height = 0.01,
+  logo.x.spacer = 0.04,
+  logo.y.spacer = 0.01,
+  logo.sort.positions = TRUE,
+  logo.sort.positions.decreasing = TRUE,
+  logo.fit.to.height = NULL,
+  logo.flip.neg = FALSE,
   ...
 )
 }
@@ -27,7 +27,7 @@ track_logo(
 
 \item{track.name}{Optional label.}
 
-\item{position}{Optional \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of length 1, or a
+\item{logo.position}{Optional \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} of length 1, or a
 \code{"chr:start-end"} string. The logo's first column is placed at
 \code{start(position)}; subsequent columns advance by 1 bp. The end
 coordinate of \code{position} is ignored. If \code{NULL} (default), the logo
@@ -37,24 +37,25 @@ starts at the beginning of the plot window.}
 to a fill colour. If \code{NULL}, defaults to the universalmotif DNA / RNA
 palette when the alphabet matches; otherwise a flat fill is used.}
 
-\item{fill}{A single colour used when \code{colour.scheme} is \code{NULL} and the
+\item{logo.fill}{A single colour used when \code{colour.scheme} is \code{NULL} and the
 alphabet has no built-in palette. Defaults to \code{"black"}.}
 
-\item{min.height}{Letters below this fraction of column height are skipped.}
+\item{logo.min.height}{Letters below this fraction of column height are
+skipped.}
 
-\item{x.spacer, y.spacer}{Horizontal / vertical padding between adjacent
-letters; fractions of column width / total height.}
+\item{logo.x.spacer, logo.y.spacer}{Horizontal / vertical padding between
+adjacent letters; fractions of column width / total height.}
 
-\item{sort.positions}{Sort letters within each column by height. Defaults
-to \code{TRUE} (the standard logo presentation, with the tallest letter
-stacked on top).}
+\item{logo.sort.positions}{Sort letters within each column by height.
+Defaults to \code{TRUE} (the standard logo presentation, with the tallest
+letter stacked on top).}
 
-\item{sort.positions.decreasing}{Direction of \code{sort.positions}.}
+\item{logo.sort.positions.decreasing}{Direction of \code{logo.sort.positions}.}
 
-\item{fit.to.height}{Optional uniform per-column height. If \code{NULL}, each
-column's height is its own \code{sum()}.}
+\item{logo.fit.to.height}{Optional uniform per-column height. If \code{NULL},
+each column's height is its own \code{sum()}.}
 
-\item{flip.neg}{If \code{TRUE}, negative-height letters are rendered rotated
+\item{logo.flip.neg}{If \code{TRUE}, negative-height letters are rendered rotated
 180 degrees (the \code{view_motifs()} "flipped" convention). If \code{FALSE},
 they simply extend downward.}
 
@@ -73,7 +74,7 @@ line up with actual base positions on the genome.
 \details{
 The matrix is rendered verbatim, so you can pass an ICM, PPM, CWM, or any
 other numeric matrix; trackvizir does not transform the values for you.
-Use \code{flip.neg = TRUE} to invert negative-height letters (the
+Use \code{logo.flip.neg = TRUE} to invert negative-height letters (the
 \code{view_motifs()} "flipped" convention) when plotting signed matrices.
 }
 \examples{

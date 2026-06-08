@@ -36,11 +36,11 @@ test_that("scfrag.max.barcodes caps the rows", {
   expect_equal(length(ycentres(scfrag_rect_data(p))), 2L)
 })
 
-test_that("scfrag.group.colours overrides the palette", {
+test_that("scfrag.group.colour overrides the palette", {
   p <- build_one(
     track_scfrag(make_frags_gr(),
       scfrag.groups = list(A = "c1", B = c("c2", "c3")),
-      scfrag.group.colours = c(A = "#112233", B = "#445566")),
+      scfrag.group.colour = c(A = "#112233", B = "#445566")),
     make_ranges())
   expect_setequal(unique(scfrag_rect_data(p)$fill), c("#112233", "#445566"))
 })

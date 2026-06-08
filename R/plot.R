@@ -47,7 +47,7 @@ get_textGrob_width <- function(x) {
 #'   track-name label. Width of the track-name column relative to the plots.
 #' @param track.name.position `"left"` or `"right"`: which side to put the
 #'   track names on.
-#' @param highlight.ontop Currently always `TRUE`. Highlights are rendered as
+#' @param highlight.on.top Currently always `TRUE`. Highlights are rendered as
 #'   per-track rectangle layers spanning each panel's full height; with the
 #'   default `highlight.alpha < 1` the data is visible through them.
 #' @param side.rel.width Width of the per-track summary column (when
@@ -65,7 +65,7 @@ get_textGrob_width <- function(x) {
 #'
 #' @export
 plot_tracks <- function(x, track.name.rel.width = "auto",
-  track.name.position = c("left", "right"), highlight.ontop = TRUE,
+  track.name.position = c("left", "right"), highlight.on.top = TRUE,
   side.rel.width = 0.15
 ) {
   track.name.position <- match.arg(track.name.position)
@@ -217,7 +217,7 @@ dev_size_in1 <- function() {
 #'
 #' @param x Object to save.
 #' @param filename Output path (extension determines format).
-#' @param track.name.rel.width,track.name.position,highlight.ontop,side.rel.width
+#' @param track.name.rel.width,track.name.position,highlight.on.top,side.rel.width
 #'   See [plot_tracks()].
 #' @param base_height,base_width,base_asp,units Output sizing. Specify two of
 #'   `base_height`, `base_width`, `base_asp` (aspect = width/height).
@@ -235,7 +235,7 @@ dev_size_in1 <- function() {
 #'
 #' @export
 save_tracks <- function(x, filename, track.name.rel.width = "auto",
-  track.name.position = c("left", "right"), highlight.ontop = TRUE,
+  track.name.position = c("left", "right"), highlight.on.top = TRUE,
   side.rel.width = 0.15,
   base_height = 3, base_width = 9, base_asp = NULL, units = "in", ...
 ) {
@@ -271,7 +271,7 @@ save_tracks <- function(x, filename, track.name.rel.width = "auto",
       message("Using track.name.rel.width = ", track.name.rel.width)
     }
     x <- plot_tracks(x, track.name.rel.width, track.name.position,
-      highlight.ontop, side.rel.width)
+      highlight.on.top, side.rel.width)
   } else if (!is(x, "ggplot") && !inherits(x, "patchwork")) {
     stop("Expected a trackvizir.trackGroup, trackvizir.trackGroupPlot, ",
       "ggplot, or patchwork object",

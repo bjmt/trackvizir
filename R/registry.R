@@ -46,19 +46,20 @@ TRACK_BUILDERS <- list(
 # global defaults) is treated as a typo and dropped with a warning. Keep it in
 # sync when adding a track-specific argument to a constructor.
 TRACK_SPECIFIC_PARAMS <- c(
-  "anchor", "bar", "bar.threshold.bp", "boxplot.width", "colour",
-  "colour.scheme", "density.style", "errorbar.width", "fill",
-  "fit.to.height", "flip.neg", "genome", "heatmap.colour.high",
-  "heatmap.colour.low", "heatmap.colour.mid", "heatmap.group",
-  "heatmap.limits", "high.col", "hjust", "label.col",
-  "line.size", "line.type", "linetype", "lollipop.point.size",
-  "lollipop.stick.size", "low.col", "mid.col", "min.height", "motif",
-  "point.shape", "point.size", "position", "quantiles", "scalebar.label",
+  "box.alpha", "box.colour", "box.fill", "box.ymax", "box.ymin",
+  "boxplot.width", "colour", "coords.style", "density.style",
+  "errorbar.width", "genome", "heatmap.colour.high", "heatmap.colour.low",
+  "heatmap.colour.mid", "heatmap.group", "heatmap.limits", "high.col",
+  "label.col", "line.size", "linetype", "logo.fill", "logo.fit.to.height",
+  "logo.flip.neg", "logo.min.height", "logo.position", "logo.sort.positions",
+  "logo.sort.positions.decreasing", "logo.x.spacer", "logo.y.spacer",
+  "lollipop.point.size", "lollipop.stick.size", "low.col", "mid.col",
+  "motif", "point.shape", "point.size", "quantiles", "scalebar.label",
   "scalebar.line.size", "scalebar.position", "scalebar.width",
-  "scfrag.groups", "scfrag.group.colours", "smooth.method",
-  "smooth.se", "smooth.span", "sort.positions", "sort.positions.decreasing",
-  "style", "text.colour", "text.family", "text.fontface", "text.size",
-  "violin.width", "vjust", "x.spacer", "y", "y.spacer", "ymax", "ymin")
+  "scfrag.group.colour", "scfrag.groups", "smooth.method", "smooth.se",
+  "smooth.span", "text.anchor", "text.colour", "text.family",
+  "text.fontface", "text.hjust", "text.size", "text.vjust", "violin.width",
+  "y")
 
 # Track types that skip the standard GRanges data check in prep_track().
 # - coords, scalebar: take no data

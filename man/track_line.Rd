@@ -4,7 +4,7 @@
 \alias{track_line}
 \title{Line track}
 \usage{
-track_line(data, track.name = NULL, line.size = 0.5, line.type = "solid", ...)
+track_line(data, track.name = NULL, line.size = 0.5, linetype = "solid", ...)
 }
 \arguments{
 \item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} with a numeric \code{score} (or set
@@ -14,7 +14,7 @@ track_line(data, track.name = NULL, line.size = 0.5, line.type = "solid", ...)
 
 \item{line.size}{Numeric. Line width.}
 
-\item{line.type}{Line type passed to \code{\link[ggplot2:geom_path]{ggplot2::geom_line()}} (e.g. \code{"solid"},
+\item{linetype}{Line type passed to \code{\link[ggplot2:geom_path]{ggplot2::geom_line()}} (e.g. \code{"solid"},
 \code{"dashed"}).}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} (e.g. \code{ylims},

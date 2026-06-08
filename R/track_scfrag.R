@@ -22,7 +22,7 @@
 #'   and labels each group; barcodes absent from every group are dropped. `NULL`
 #'   (the default) puts each barcode on its own row, ordered by descending
 #'   fragment count.
-#' @param scfrag.group.colours Optional named character vector mapping group
+#' @param scfrag.group.colour Optional named character vector mapping group
 #'   names to fill colours. `NULL` (the default) uses an evenly spaced hue
 #'   palette, or `colour.pos` when there are no groups.
 #' @return A `trackvizir.trackData` object.
@@ -36,7 +36,7 @@
 #'     scfrag.groups = list(GroupA = c("c1", "c2"), GroupB = "c3"))
 #' @export
 track_scfrag <- function(data, track.name = NULL,
-  scfrag.groups = NULL, scfrag.group.colours = NULL,
+  scfrag.groups = NULL, scfrag.group.colour = NULL,
   scfrag.row.gap = NULL, scfrag.max.barcodes = NULL,
   scfrag.fragment.min.width = NULL, scfrag.label.hide = NULL,
   scfrag.label.size = NULL, ...) {
@@ -158,11 +158,11 @@ build_scfrag <- function(data, ranges, params) {
 # Fill colour per group: an explicit named vector wins; otherwise a hue palette
 # for grouped data, or colour.pos for the single ungrouped row set.
 .scfrag_colours <- function(grp_levels, params) {
-  user <- params$scfrag.group.colours
+  user <- params$scfrag.group.colour
   if (!is.null(user)) {
     miss <- setdiff(grp_levels, names(user))
     if (length(miss))
-      stop("[track_scfrag] `scfrag.group.colours` has no colour for: ",
+      stop("[track_scfrag] `scfrag.group.colour` has no colour for: ",
         paste(miss, collapse = ", "), call. = FALSE)
     return(user[grp_levels])
   }

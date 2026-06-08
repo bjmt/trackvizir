@@ -13,11 +13,12 @@
 #'   - a `BSgenome` object (from the BSgenome package),
 #'   - a named `DNAStringSet` (or other `XStringSet`) keyed by chromosome,
 #'   - a named character vector keyed by chromosome.
-#' @param bar `"auto"`, `TRUE`, or `FALSE`. With `"auto"` (default), letters
-#'   render when the window has fewer than `bar.threshold.bp` bp per inch /
-#'   72 (roughly a legible letter size); otherwise bars are used. `TRUE` /
-#'   `FALSE` force the corresponding mode.
-#' @param bar.threshold.bp Auto-switch threshold; see `bar`.
+#' @param dynseq.bar `"auto"`, `TRUE`, or `FALSE`. With `"auto"` (the default,
+#'   inherited from [trackvizir()]), letters render when the window has fewer
+#'   than `dynseq.bar.threshold.bp` bp per inch / 72 (roughly a legible letter
+#'   size); otherwise bars are used. `TRUE` / `FALSE` force the corresponding
+#'   mode.
+#' @param dynseq.bar.threshold.bp Auto-switch threshold; see `dynseq.bar`.
 #' @param colour.scheme Named character vector mapping each letter to a
 #'   colour. Defaults to the universalmotif DNA palette.
 #' @param ... Any global parameter from [trackvizir()] to override for this
@@ -32,11 +33,12 @@
 #'           IRanges::IRanges(seq_len(1000), seq_len(1000)),
 #'           score = sin(seq_len(1000) / 100))
 #'   trackvizir(GenomicRanges::GRanges("chr1", IRanges::IRanges(1, 60))) +
-#'     track_dynseq(gr, "dynseq", genome = g, bar = FALSE)
+#'     track_dynseq(gr, "dynseq", genome = g, dynseq.bar = FALSE)
 #' }
 #' @export
 track_dynseq <- function(data, track.name = NULL, genome = NULL,
-  bar = "auto", bar.threshold.bp = 4, colour.scheme = NULL, ...) {
+  dynseq.bar = NULL, dynseq.bar.threshold.bp = NULL, colour.scheme = NULL,
+  ...) {
   if (is.null(genome))
     stop("[track_dynseq] `genome` must be supplied (BSgenome, DNAStringSet, ",
       "or named character vector)", call. = FALSE)
@@ -102,10 +104,11 @@ build_dynseq <- function(data, ranges, params) {
   scores <- scores[seq_len(n)]
   bp_x   <- (start(ranges)[1]:end(ranges)[1])[seq_len(n)]
 
-  cs <- params$colour.scheme %||% params$motif.colour.scheme %||%
+  cs <- params$colour.scheme %||%
     default_letter_colours(letters_vec) %||% DNA_COLOURS
-  use_bars <- .resolve_bar_mode(params$bar %||% "auto",
-    params$bar.threshold.bp %||% 4, end(ranges)[1] - start(ranges)[1] + 1)
+  use_bars <- .resolve_bar_mode(params$dynseq.bar %||% "auto",
+    params$dynseq.bar.threshold.bp %||% 4,
+    end(ranges)[1] - start(ranges)[1] + 1)
 
   final <- data.frame(x = bp_x, y = scores,
     letter = letters_vec, strand = "+", stringsAsFactors = FALSE)

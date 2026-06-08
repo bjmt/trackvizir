@@ -8,7 +8,7 @@ track_coords(
   data = NULL,
   track.name = NULL,
   rel.size = 0.5,
-  style = c("bracket", "ticks"),
+  coords.style = c("bracket", "ticks"),
   zero.line.size = 1,
   zero.line.colour = "black",
   compact = TRUE,
@@ -24,7 +24,7 @@ track_coords(
 
 \item{rel.size}{Numeric height of the track relative to others.}
 
-\item{style}{One of \code{"bracket"} (default) or \code{"ticks"}. \code{"bracket"}
+\item{coords.style}{One of \code{"bracket"} (default) or \code{"ticks"}. \code{"bracket"}
 draws a span line with start / midpoint / end coordinate labels.
 \code{"ticks"} draws two end ticks plus the seqname (e.g. \code{chr1})
 centred between them (a leaner option for small panels, or for
