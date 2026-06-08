@@ -43,6 +43,53 @@ test_that("track_heatmap builds with default gradient and with colour.lut", {
     make_ranges()), "ggplot")
 })
 
+test_that("track_heatmap draws one row per group from a GRangesList", {
+  grl <- GenomicRanges::GRangesList(s1 = make_scored_gr(1), s2 = make_scored_gr(2))
+  p <- build_one(track_heatmap(grl, nbins = 10), make_ranges())
+  expect_s3_class(p, "ggplot")
+  expect_equal(length(unique(p$data$yc)), 2L)
+  expect_setequal(p$scales$get_scales("y")$labels, c("s1", "s2"))
+})
+
+test_that("track_heatmap makes rows from a grouping column on one shared scale", {
+  gr <- make_scored_gr()
+  gr$grp <- rep(c("A", "B", "C"), length.out = length(gr))
+  p <- build_one(track_heatmap(gr, heatmap.group = "grp", nbins = 10),
+    make_ranges())
+  expect_equal(length(unique(p$data$yc)), 3L)
+  expect_equal(p$scales$get_scales("fill")$limits,
+    range(p$data$y, finite = TRUE))   # one scale across all rows
+  expect_error(build_tracks(trackvizir(make_ranges()) +
+    track_heatmap(gr, heatmap.group = "nope")), "not found")
+})
+
+test_that("track_heatmap multi-row applies transformation, default bins, robustness", {
+  s1 <- make_scored_gr(1); s2 <- make_scored_gr(2)
+  grl <- GenomicRanges::GRangesList(s1 = s1, s2 = s2)
+  # transformation.fun now reaches the multi path
+  praw <- build_one(track_heatmap(grl, nbins = 10), make_ranges())
+  ptr <- build_one(track_heatmap(grl, nbins = 10,
+    transformation.fun = function(x) x + 1000), make_ranges())
+  expect_gt(max(ptr$data$y), max(praw$data$y) + 900)
+  # no nbins -> default binning -> columns align even with different raw ranges
+  a <- GRanges("chr1", IRanges(c(100, 300), width = 50), score = c(1, 2))
+  b <- GRanges("chr1", IRanges(c(150, 400), width = 50), score = c(3, 4))
+  GenomeInfoDb::seqlengths(a) <- c(chr1 = 1000)
+  GenomeInfoDb::seqlengths(b) <- c(chr1 = 1000)
+  p <- build_one(track_heatmap(GenomicRanges::GRangesList(a = a, b = b)),
+    make_ranges())
+  xs <- tapply(p$data$x, p$data$sample, function(z) sort(unique(z)))
+  expect_identical(xs[["a"]], xs[["b"]])
+  # a group with no features on the window's chromosome is dropped, not fatal
+  off <- GRanges("chr2", IRanges(1, 100), score = 1)
+  GenomeInfoDb::seqlengths(off) <- c(chr2 = 1000)
+  expect_warning(
+    p2 <- build_one(track_heatmap(GenomicRanges::GRangesList(s1 = s1, off = off),
+      nbins = 10), make_ranges()),
+    "no features on the window")
+  expect_equal(length(unique(p2$data$yc)), 1L)
+})
+
 test_that("track_density plots feature counts as area and as a line", {
   # A scoreless GRanges: density counts features per bin (bin.strat = "count").
   feats <- GRanges("chr1",

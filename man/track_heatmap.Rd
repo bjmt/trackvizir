@@ -2,7 +2,7 @@
 % Please edit documentation in R/track_heatmap.R
 \name{track_heatmap}
 \alias{track_heatmap}
-\title{Heatmap-strip track}
+\title{Heatmap track}
 \usage{
 track_heatmap(
   data,
@@ -11,19 +11,25 @@ track_heatmap(
   heatmap.colour.mid = "white",
   heatmap.colour.high = "#B40426",
   heatmap.limits = NULL,
+  heatmap.group = NULL,
   ...
 )
 }
 \arguments{
-\item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} with a numeric \code{score} (or set
-\code{score.col} to name a different metadata column).}
+\item{data}{A \link[GenomicRanges:GRanges-class]{GenomicRanges::GRanges} (one row), a named
+\link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} or list of GRanges (one row per element), or a
+GRanges used together with \code{heatmap.group}.}
 
 \item{track.name}{Optional label to print beside this track.}
 
 \item{heatmap.colour.low, heatmap.colour.mid, heatmap.colour.high}{Three colours for the diverging gradient when \code{colour.lut} is \code{NULL}.}
 
 \item{heatmap.limits}{Numeric length-2 vector or \code{NULL}. Limits for the
-colour scale; defaults to the data range.}
+(shared) colour scale; defaults to the data range across all rows.}
+
+\item{heatmap.group}{Optional name of a metadata column on a single \code{GRanges}
+\code{data}, used to split it into one heatmap row per level. Ignored when
+\code{data} is a \code{GRangesList} or list.}
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} (e.g. \code{ylims},
 \code{colour.pos}, \code{bin.size}, \code{bin.smooth.k}, \code{highlight.ranges}) to
@@ -33,14 +39,36 @@ override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for th
 A \code{trackvizir.trackData} object.
 }
 \description{
-Plot scored ranges as a single row of coloured tiles, each bin shaded by its
-value. With \code{colour.lut = NULL}, a diverging red/grey/blue gradient centred
-on zero is used; with a vector \code{colour.lut}, a continuous
-\code{scale_fill_gradientn} mapping is used. (For the count of features per bin,
-see \code{\link[=track_density]{track_density()}}.)
+Plot binned values as coloured tiles, each bin shaded by its value. Pass
+several groups to draw one row per group (a samples-by-bins heatmap): either a
+named \link[GenomicRanges:GRangesList-class]{GenomicRanges::GRangesList} (one scored GRanges per group, as for
+\code{\link[=track_boxplot]{track_boxplot()}}), or a single GRanges together with \code{heatmap.group} naming a
+metadata column to split rows by. A single GRanges with no \code{heatmap.group}
+draws one row (the original behaviour). The fill scale is shared across rows,
+so a colour means the same value in every group.
+}
+\details{
+Values are binned: set \code{nbins} / \code{bin.size} to control the resolution.
+Multi-row heatmaps default to \code{nbins = 100} so the columns line up across
+rows, and they collapse strands to one value per cell (a row cannot also be
+split by strand). A single-row heatmap also collapses strands by default; set
+\code{ignore.strand = FALSE} (with binning) to keep them apart. \code{bin.smooth.k} and
+\code{transformation.fun} are applied per group.
+
+With \code{colour.lut = NULL} a diverging red/grey/blue gradient centred on the
+midpoint of the data range is used; for one-sided (sequential) signal pass a
+sequential \code{colour.lut} instead (e.g. \code{grDevices::hcl.colors(64, "YlOrRd")}).
+With many groups the y labels can crowd, so set
+\code{y.ticks.labels.outside.hide = TRUE} to drop them. (For the count of features
+per bin, see \code{\link[=track_density]{track_density()}}.)
 }
 \examples{
 data(tv_example)
+# one row
 trackvizir(tv_example$window) +
   track_heatmap(tv_example$gr, "heatmap")
+# one row per sample
+samples <- GenomicRanges::GRangesList(s1 = tv_example$gr, s2 = tv_example$gr2)
+trackvizir(tv_example$window) +
+  track_heatmap(samples, nbins = 200)
 }

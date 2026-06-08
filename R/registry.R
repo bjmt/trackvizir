@@ -49,8 +49,8 @@ TRACK_SPECIFIC_PARAMS <- c(
   "anchor", "bar", "bar.threshold.bp", "boxplot.width", "colour",
   "colour.scheme", "density.style", "errorbar.width", "fill",
   "fit.to.height", "flip.neg", "genome", "heatmap.colour.high",
-  "heatmap.colour.low", "heatmap.colour.mid", "heatmap.limits", "high.col",
-  "hjust", "label.col",
+  "heatmap.colour.low", "heatmap.colour.mid", "heatmap.group",
+  "heatmap.limits", "high.col", "hjust", "label.col",
   "line.size", "line.type", "linetype", "lollipop.point.size",
   "lollipop.stick.size", "low.col", "mid.col", "min.height", "motif",
   "point.shape", "point.size", "position", "quantiles", "scalebar.label",
@@ -69,7 +69,8 @@ TRACK_SPECIFIC_PARAMS <- c(
 TRACK_TYPES_SKIP_DATA_CHECK <- c("coords", "anno", "scalebar", "vspace",
   "logo", "seq", "overlay", "zoom", "sideaxis", "hic", "pileup",
   # Distribution tracks take a GRangesList, not a GRanges - validated
-  # inside their constructors.
-  "boxplot", "violin", "quantile",
+  # inside their constructors. heatmap also accepts a GRangesList or a grouping
+  # column (validated in build_heatmap).
+  "boxplot", "violin", "quantile", "heatmap",
   # hline takes no data: it's driven entirely by a numeric `y` arg.
   "hline")

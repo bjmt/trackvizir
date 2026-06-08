@@ -29,6 +29,9 @@
   row per barcode, with customizable barcode order, grouping, and colour.
 * Renamed the heatmap-strip track `track_density()` to `track_heatmap()` (its
   `density.colour.*` / `density.limits` options become `heatmap.*`).
+* `track_heatmap()` can now draw one row per group (a samples-by-bins heatmap)
+  from a named `GRangesList` or a `heatmap.group` metadata column, on a colour
+  scale shared across rows; a single `GRanges` still draws one row.
 * Added `bin.strat = "count"`, which tallies the number of features in each bin
   and needs no score column.
 * `track_density()` is now a feature-density track: it counts features per bin
