@@ -29,6 +29,8 @@
 #'     [read_hic()] turns into the input [track_hic()] expects.}
 #' }
 #'
+#' @usage data(tv_example)
+#'
 #' @source Generated synthetically; see `data-raw/make_example_data.R`.
 #'
 #' @examples

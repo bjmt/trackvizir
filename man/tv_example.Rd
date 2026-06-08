@@ -32,7 +32,7 @@ so on).}
 Generated synthetically; see \code{data-raw/make_example_data.R}.
 }
 \usage{
-tv_example
+data(tv_example)
 }
 \description{
 A small bundle of synthetic objects on a single 10 kb window of \code{chr1}, used
