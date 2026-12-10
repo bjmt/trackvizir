@@ -126,6 +126,11 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
   panels <- lapply(panels, .wrap_plot)
   n <- length(panels)
   if (n <= 1L) return(if (n == 1L) panels[[1]] else patchwork::plot_spacer())
+  # Set margins on the individual panels before composing them. This avoids
+  # patchwork's `&` dispatch, which is incompatible with S7 themes in some
+  # otherwise usable ggplot2 / patchwork combinations.
+  if (isTRUE(params$compact))
+    panels <- lapply(panels, function(p) p + theme(plot.margin = margin()))
   widths <- .compute_panel_widths(ranges, params, n)
   gap <- if (is.null(params$panel.gap)) 0.05 else params$panel.gap
   row <- if (gap > 0) {
@@ -138,6 +143,8 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
       w_parts[2L * i - 1L] <- widths[i]
       if (i < n) {
         parts[[2L * i]] <- patchwork::plot_spacer()
+        if (isTRUE(params$compact))
+          parts[[2L * i]] <- parts[[2L * i]] + theme(plot.margin = margin())
         w_parts[2L * i] <- gap_w
       }
     }
@@ -145,11 +152,6 @@ plot_tracks <- function(x, track.name.rel.width = "auto",
   } else {
     patchwork::wrap_plots(panels, nrow = 1, widths = widths)
   }
-  # When compact = TRUE, force every sub-plot of this row to a zero
-  # plot.margin so adjacent rows stack flush vertically; the wrap_plots
-  # wrapper otherwise inherits ggplot2's default 5.5pt margin on each
-  # contained panel even if the panels' own theme already set margin = 0.
-  if (isTRUE(params$compact)) row <- row & theme(plot.margin = margin())
   row
 }
 

@@ -1,6 +1,31 @@
 # trackvizir 0.99.0
 
+* Configuration validation and defaults lookup now share an option registry
+  containing global defaults, existing validators, families, and track scope.
+  Dedicated options supplied to unrelated tracks warn and are dropped; global
+  defaults remain available across track types.
+* Tracks accept `reset.params` through `...` to restore applicable global
+  options to package defaults, including `NULL`. Ordinary `NULL` arguments
+  still inherit. Resets take precedence over inherited and local values.
+* `trackvizir_defaults()` accepts `family` and `track` filters. Track-level
+  y-limit overrides and resets are resolved before per-panel validation.
+* Highlights now match the chromosome of each panel, retaining their assigned
+  colours when highlights on other chromosomes are omitted.
+* Unbinned `track_area()` honours `score.col` and the first-metadata-column
+  default, and retains opposite-strand intervals with matching endpoints.
+* Compact multi-window layouts apply margins before composition, avoiding
+  the patchwork `&` / S7 theme dispatch error seen with ggplot2 4.0.2 and
+  patchwork 1.3.0.
+* Constant-valued signal tracks use a single y-axis break and label, avoiding
+  a breaks/labels mismatch during rendering.
 * First Bioconductor submission.
+* A `trackvizir.trackGroup` (or built `trackvizir.trackGroupPlot`) now draws
+  itself when printed, so returning a group at the top level without assigning
+  it renders the figure, the same way a ggplot does (and the same way
+  `ComplexHeatmap` draws a heatmap on print). Assigning the group to a variable
+  builds nothing until you print it, render it with `plot_tracks()`, or
+  pre-build it with `build_tracks()`. The former textual overview moved to a
+  `summary()` method.
 * Compose genomic tracks with the `+` operator and render them as one stacked,
   aligned figure built on ggplot2.
 * Track constructors cover signal (`track_area`, `track_line`, `track_bar`,

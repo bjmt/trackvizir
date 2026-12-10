@@ -14,7 +14,13 @@ track_histo(data, track.name = NULL, ...)
 
 \item{...}{Any global parameter from \code{\link[=trackvizir]{trackvizir()}} (e.g. \code{ylims},
 \code{colour.pos}, \code{bin.size}, \code{bin.smooth.k}, \code{highlight.ranges}) to
-override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for the full list.}
+override for this track only. See \code{\link[=trackvizir]{trackvizir()}} for the full list.
+\code{reset.params} accepts a character vector of applicable global option
+names to restore to their package defaults (including \code{NULL}). Resets win
+over inherited and local values. For example,
+\code{reset.params = "transformation.fun"} disables an inherited transformation.
+Ordinary \code{NULL} arguments continue to inherit. Dedicated options for other
+track types warn and are dropped.}
 }
 \value{
 A \code{trackvizir.trackData} object.

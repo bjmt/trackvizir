@@ -31,6 +31,14 @@
 #' - **Sequence & motif** ([track_seq()], [track_logo()], [track_dynseq()]):
 #'   `colour.scheme`, `dynseq.*`.
 #'
+#' Use `trackvizir_defaults(family = "binning")` or
+#' `trackvizir_defaults(track = "area")` to browse subsets of the global
+#' defaults. A track may pass `reset.params = c("transformation.fun", "nbins")`
+#' through `...` to restore those options to their package defaults, even when
+#' a default is `NULL`. Resets take precedence over inherited and local values;
+#' ordinary `NULL` arguments retain their existing inheritance behaviour.
+#' Only applicable global options can be reset; data and ranges cannot.
+#'
 #' @param ranges One or more genomic windows to plot. Accepts
 #'   - a [GenomicRanges::GRanges] of length N (one element per panel),
 #'   - a character vector of N UCSC-style `"chr:start-end"` strings
@@ -335,8 +343,11 @@
 #' @param ... Additional parameters. Unknown names produce a warning and are
 #'   ignored (which is handy for catching typos at construction time).
 #'
-#' @return A `trackvizir.trackGroup` object. Add tracks to it with `+`, then
-#'   build with [build_tracks()] or render with [plot_tracks()] /
+#' @return A `trackvizir.trackGroup` object. Add tracks to it with `+`.
+#'   Returning the group at the top level (without assigning it) builds and
+#'   draws the figure, the same way a [ggplot2::ggplot()] object displays
+#'   itself; assigning it to a variable draws nothing until you print it, build
+#'   it with [build_tracks()], or render it with [plot_tracks()] /
 #'   [save_tracks()].
 #'
 #' @examples
@@ -494,264 +505,4 @@ trackvizir <- function(ranges = NULL,
   tracks <- structure(list(), class = "trackvizir.trackDataList")
   structure(list(Ranges = ranges, Params = params, Tracks = tracks),
     class = "trackvizir.trackGroup")
-}
-
-# Computed lazily on first access (R can't eval defaults that call functions
-# like `unit()` at package-load time without those being already imported).
-.DEFAULT_ARGS_CACHE <- new.env(parent = emptyenv())
-DEFAULT_ARGS <- function() {
-  if (is.null(.DEFAULT_ARGS_CACHE$value)) {
-    fs <- formals(trackvizir)
-    fs[["..."]] <- NULL
-    .DEFAULT_ARGS_CACHE$value <- lapply(fs, function(x) {
-      tryCatch(eval(x), error = function(e) NULL)
-    })
-  }
-  .DEFAULT_ARGS_CACHE$value
-}
-
-# Per-param type validators. Returns a list of (param -> predicate) where
-# predicate(value) returns NULL if OK, or an error message string.
-PARAM_VALIDATORS <- function() list(
-  alpha           = .v_numeric_range(0, 1),
-  anno.by         = .v_choices(c("gene", "tx", "transcript")),
-  anno.representative = .v_choices(c("longest", "first")),
-  anno.buffer     = .v_numeric_scalar(),
-  bin.size        = .v_positive_int_or_null(),
-  nbins           = .v_positive_int_or_null(),
-  bin.smooth.k    = .v_positive_int_or_null(),
-  bin.strat       = .v_choices(c("avg", "sum", "max", "min", "count")),
-  highlight.alpha = .v_numeric_range(0, 1),
-  highlight.hide  = .v_logical_scalar(),
-  ignore.strand   = .v_logical_scalar(),
-  panel.gap       = .v_nonneg_numeric(),
-  equal.panel.widths = .v_logical_scalar(),
-  panel.rel.widths   = .v_positive_numeric_or_null(),
-  prune.seqlevels = .v_logical_scalar(),
-  rel.size        = .v_finite_numeric(),  # vspace allows negative for overlap
-  ylims           = .v_ylims(),
-  y.ticks.labels  = .v_length2_charNA(),
-  zero.line       = .v_logical_scalar(),
-  zoom.line.size  = .v_positive_numeric(),
-  zoom.line.type  = .v_string_or_null(),
-  zoom.fill.alpha = .v_numeric_range(0, 1),
-  side.plot       = .v_choices(c("none", "violin", "boxplot", "histogram")),
-  side.flip       = .v_logical_scalar(),
-  side.scale      = .v_choices(c("shared", "track", "own")),
-  side.data       = .v_side_data(),
-  side.bins       = .v_positive_int_or_null(),
-  side.mean       = .v_logical_scalar(),
-  side.alpha      = .v_numeric_range_or_null(0, 1),
-  compact         = .v_logical_scalar(),
-  y.axis.hide     = .v_logical_scalar(),
-  y.ticks.labels.outside.inward = .v_logical_scalar(),
-  y.ticks.lines.inside = .v_logical_scalar(),
-  rasterize       = .v_logical_scalar(),
-  rasterize.dpi   = .v_positive_numeric(),
-  track.name.inside  = .v_logical_scalar(),
-  track.name.rel.y   = .v_numeric_scalar(),
-  anno.stack.rel.height = .v_numeric_range(0, 1),
-  anno.max.rows      = .v_positive_int_or_null(),
-  anno.text.hide     = .v_logical_scalar(),
-  anno.text.position =
-    .v_choices(c("strand", "above", "below", "left", "right")),
-  anno.text.vjust    = .v_numeric_scalar_or_null(),
-  anno.text.hjust    = .v_numeric_scalar_or_null(),
-  anno.text.offset   = .v_numeric_scalar(),
-  anno.text.column   = .v_string_or_null(),
-  anno.arrow.hide    = .v_logical_scalar(),
-  anno.arrow.spacing = .v_positive_scalar_or_null(),
-  anno.arrow.size    = .v_positive_numeric(),
-  pileup.row.gap          = .v_numeric_range(0, 1),
-  pileup.gap.size         = .v_positive_numeric(),
-  pileup.outline.size     = .v_positive_numeric(),
-  pileup.stack.rel.height = .v_numeric_range(0, 1),
-  pileup.max.rows         = .v_positive_int_or_null(),
-  pileup.downsample.seed  = .v_positive_int_or_null(),
-  scfrag.row.gap          = .v_numeric_range(0, 1),
-  scfrag.max.barcodes     = .v_positive_int_or_null(),
-  scfrag.fragment.min.width = .v_positive_scalar_or_null(),
-  scfrag.label.hide       = .v_logical_scalar(),
-  scfrag.label.size       = .v_positive_numeric(),
-  hic.limits         = .v_length2_numeric_or_null(),
-  hic.trans          = .v_choices(c("log10", "log2", "log")),
-  hic.trans.pseudo   = .v_nonneg_numeric(),
-  hic.max.dist       = .v_positive_scalar_or_null(),
-  hic.colour.na      = .v_string_or_null(),
-  loop.anchor        = .v_choices(c("bottom", "top")),
-  loop.size          = .v_positive_numeric(),
-  loop.alpha         = .v_numeric_range(0, 1),
-  loop.height        = .v_numeric_range(0, 1),
-  loop.n             = .v_positive_int_min(2L),
-  loop.colour.col    = .v_string_or_null(),
-  loop.size.col      = .v_string_or_null(),
-  loop.alpha.col     = .v_string_or_null(),
-  transformation.fun = .v_function_or_null()
-)
-
-.v_numeric_range <- function(lo, hi) function(x) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < lo || x > hi)
-    paste0("must be a single numeric in [", lo, ", ", hi, "]")
-}
-.v_numeric_scalar <- function() function(x) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x))
-    "must be a single non-NA numeric"
-}
-.v_positive_numeric <- function() function(x) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0)
-    "must be a single positive numeric"
-}
-.v_nonneg_numeric <- function() function(x) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < 0)
-    "must be a single non-negative numeric"
-}
-.v_positive_numeric_or_null <- function() function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || !length(x) || anyNA(x) || any(x <= 0))
-    "must be NULL or a positive numeric vector"
-}
-.v_positive_scalar_or_null <- function() function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0)
-    "must be NULL or a single positive numeric"
-}
-.v_numeric_scalar_or_null <- function() function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || length(x) != 1 || is.na(x))
-    "must be NULL or a single non-NA numeric"
-}
-.v_numeric_range_or_null <- function(lo, hi) function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < lo || x > hi)
-    paste0("must be NULL or a single numeric in [", lo, ", ", hi, "]")
-}
-.v_side_data <- function() function(x) {
-  if (is.null(x) || is(x, "GRanges")) return(NULL)
-  if (is.numeric(x) && length(x) >= 1) return(NULL)
-  "must be NULL, a numeric vector, or a GRanges"
-}
-.v_finite_numeric <- function() function(x) {
-  if (!is.numeric(x) || length(x) != 1 || !is.finite(x))
-    "must be a single finite numeric"
-}
-.v_positive_int_or_null <- function() function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0 ||
-      x != as.integer(x))
-    "must be a single positive integer or NULL"
-}
-.v_positive_int_min <- function(min_val) function(x) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x != as.integer(x) ||
-      x < min_val)
-    paste0("must be a single integer >= ", min_val)
-}
-.v_string_or_null <- function() function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.character(x) || length(x) != 1 || is.na(x) || !nzchar(x))
-    "must be NULL or a single non-empty string"
-}
-.v_choices <- function(opts) function(x) {
-  if (!is.character(x) || length(x) != 1 || !x %in% opts)
-    paste0("must be one of: ", paste(opts, collapse = ", "))
-}
-.v_logical_scalar <- function() function(x) {
-  if (!is.logical(x) || length(x) != 1 || is.na(x))
-    "must be a single TRUE or FALSE"
-}
-# ylims: either a length-2 numeric/NA vector (uniform across panels) OR a
-# list of such pairs (one per panel). Multi-range plots can use the list
-# form to set distinct y limits per panel.
-.v_ylims <- function() function(x) {
-  if (is.list(x)) {
-    bad <- vapply(x, function(p)
-      length(p) != 2 || !(is.numeric(p) || all(is.na(p))),
-      logical(1))
-    if (any(bad))
-      return("list ylims must contain length-2 numeric vectors (NA allowed)")
-    return(NULL)
-  }
-  if (length(x) != 2 || !(is.numeric(x) || all(is.na(x))))
-    "must be a length-2 numeric vector (NA allowed) or list of such pairs"
-}
-.v_length2_charNA <- function() function(x) {
-  if (length(x) != 2)
-    return("must be a length-2 vector of strings (NA allowed)")
-  if (!all(vapply(x, function(e) is.na(e) || is.character(e), logical(1))))
-    "must be a length-2 vector of strings (NA allowed)"
-}
-.v_length2_numeric_or_null <- function() function(x) {
-  if (is.null(x)) return(NULL)
-  if (!is.numeric(x) || length(x) != 2 || anyNA(x))
-    "must be NULL or a length-2 numeric vector"
-}
-.v_function_or_null <- function() function(x) {
-  if (!is.null(x) && !is.function(x))
-    "must be a function or NULL"
-}
-
-check_params <- function(x, where = "trackvizir") {
-  defaults <- DEFAULT_ARGS()
-  # Global trackvizir() calls only know the global defaults; track_*() calls
-  # additionally accept their track-specific parameters (point.size, genome,
-  # and so on). Anything outside the known set is a typo: warn and drop it, so
-  # a mistyped name is caught at construction time rather than silently ignored.
-  known <- names(defaults)
-  if (!identical(where, "trackvizir"))
-    known <- c(known, TRACK_SPECIFIC_PARAMS)
-  badParams <- names(x)[!names(x) %in% known]
-  for (p in badParams) {
-    warning("[", where, "] Ignoring the following unknown parameter: ", p,
-      immediate. = TRUE, call. = FALSE)
-  }
-  x <- x[!names(x) %in% badParams]
-  validators <- PARAM_VALIDATORS()
-  for (p in intersect(names(x), names(validators))) {
-    msg <- validators[[p]](x[[p]])
-    if (!is.null(msg))
-      stop("[", where, "] Invalid `", p, "`: ", msg, call. = FALSE)
-  }
-  x
-}
-
-collect_args <- function(x) {
-  x <- x[!vapply(x, is.null, logical(1))]
-  x[!names(x) %in% c("data", "ranges")]
-}
-
-get_params <- function(local.params, global.params) {
-  defaults <- DEFAULT_ARGS()
-  params <- defaults
-  allNames <- unique(c(names(defaults), names(local.params),
-    names(global.params)))
-  for (i in allNames) {
-    params[[i]] <- get_arg(i, defaults[[i]], local.params, global.params)
-  }
-  structure(params, class = "trackvizir.argList")
-}
-
-get_arg <- function(arg, default.param, local.params, global.params) {
-  if (!is.null(local.params[[arg]]))
-    local.params[[arg]]
-  else if (!is.null(global.params[[arg]]))
-    global.params[[arg]]
-  else
-    default.param
-}
-
-#' Print the default values for every trackvizir parameter
-#'
-#' @return Invisibly returns the named list of defaults.
-#' @examples
-#' defaults <- trackvizir_defaults()
-#' head(names(defaults))
-#' @export
-trackvizir_defaults <- function() {
-  defaults <- DEFAULT_ARGS()
-  lines <- vapply(seq_along(defaults), function(i) {
-    val <- if (is.null(defaults[[i]])) "NULL"
-      else paste0(format(defaults[[i]]), collapse = ", ")
-    paste0(names(defaults)[i], ": ", val)
-  }, character(1))
-  writeLines(lines)
-  invisible(defaults)
 }

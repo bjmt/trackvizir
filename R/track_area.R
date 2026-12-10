@@ -17,17 +17,19 @@ track_area <- function(data, track.name = NULL, ...) {
 build_area <- function(data, ranges, params) {
   x1 <- start(ranges)[1]; x2 <- end(ranges)[1]
   if (is.null(params$nbins) && is.null(params$bin.size)) {
-    binScores <- subsetByOverlaps(data, ranges)
-    binScoresDF <- as.data.frame(binScores)
+    # Share score-column selection and validation with the other signal
+    # tracks, then expand each raw interval to its inclusive endpoints.
+    raw <- bin_track_data(data, ranges, params, "track_area")
     final <- data.frame(
-      x      = c(rbind(binScoresDF$start, binScoresDF$end)),
-      y      = rep(binScoresDF$score, each = 2),
-      strand = rep(as.character(binScoresDF$strand), each = 2)
+      x      = c(rbind(raw$x - (raw$width - 1) / 2,
+                      raw$x + (raw$width - 1) / 2)),
+      y      = rep(raw$y, each = 2),
+      strand = rep(raw$strand, each = 2)
     )
     # Clamp x to the window so a feature straddling an edge fills only up to
     # the boundary instead of bleeding into the x-scale expansion margin.
     final$x <- pmax(pmin(final$x, x2), x1)
-    final <- final[!duplicated(final$x), ]
+    final <- final[!duplicated(final[c("x", "strand")]), ]
   } else {
     final <- bin_track_data(data, ranges, params, "track_area")
     final$width <- NULL

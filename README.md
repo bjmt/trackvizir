@@ -79,6 +79,43 @@ track just by passing it again there, so `track_bar(gr, ylims = c(0, 1))` only
 changes that one panel. To see the full list of options, run `?trackvizir` or
 call `trackvizir_defaults()`.
 
+To narrow that reference, filter by option family or track:
+
+```r
+trackvizir_defaults(family = "binning")
+trackvizir_defaults(track = "anno", family = "anno")
+```
+
+These show global defaults; individual constructors can supply their own
+defaults. Dedicated options supplied to the wrong track now warn and are
+dropped (for example, `anno.text.size` on `track_bar()`). Global defaults can
+still include settings for every track type in a figure. Shared options remain
+broadly accepted while their applicability is audited.
+
+A track normally inherits a global setting when its argument is `NULL`. Use
+`reset.params` to explicitly restore a global option's package default:
+
+```r
+tg <- trackvizir(window, transformation.fun = log1p) +
+  track_line(gr, "transformed") +
+  track_line(gr, "original", reset.params = "transformation.fun")
+```
+
+Here the second track restores `transformation.fun = NULL`. A reset wins over
+both inherited and local values, including constructor defaults. It accepts
+applicable global option names only; it cannot reset data, ranges, or options
+that exist only on an individual constructor. Existing `NULL` arguments retain
+their inheritance behaviour.
+
+Like a ggplot, a track group draws itself when you return it at the top level
+without assigning it, so `trackvizir(window) + track_bar(gr)` typed at the
+console renders straight away. Once you assign it to a variable nothing is
+built until you print it, render it with `plot_tracks()`, or pre-build it with
+`build_tracks()` (handy when you want to draw or save the same group several
+times without rebinning). This mirrors how `ComplexHeatmap` draws a heatmap on
+print but leaves a captured object inert. For a quick textual overview of a
+group's structure without drawing it, call `summary()`.
+
 ## A gallery of tracks
 
 ### Signal tracks

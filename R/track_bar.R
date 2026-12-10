@@ -10,6 +10,12 @@
 #' @param ... Any global parameter from [trackvizir()] (e.g. `ylims`,
 #'   `colour.pos`, `bin.size`, `bin.smooth.k`, `highlight.ranges`) to
 #'   override for this track only. See [trackvizir()] for the full list.
+#'   `reset.params` accepts a character vector of applicable global option
+#'   names to restore to their package defaults (including `NULL`). Resets win
+#'   over inherited and local values. For example,
+#'   `reset.params = "transformation.fun"` disables an inherited transformation.
+#'   Ordinary `NULL` arguments continue to inherit. Dedicated options for other
+#'   track types warn and are dropped.
 #' @return A `trackvizir.trackData` object.
 #' @examples
 #' data(tv_example)

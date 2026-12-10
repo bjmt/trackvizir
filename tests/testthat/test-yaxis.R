@@ -57,3 +57,15 @@ test_that("y.ticks.lines.inside validates as a logical scalar", {
   expect_error(trackvizir(r, y.ticks.lines.inside = "yes"),
     "must be a single TRUE or FALSE")
 })
+
+test_that("constant signal tracks draw with matching y breaks and labels", {
+  gr <- GRanges("chr1", IRanges(c(100, 300), width = 50),
+    strand = "+", score = 2)
+  for (hide in c(TRUE, FALSE)) {
+    p <- build_one(track_line(gr, y.ticks.labels.outside.hide = hide),
+      make_ranges())
+    expect_no_error(ggplot2::ggplotGrob(p))
+    expect_equal(p$scales$get_scales("y")$breaks, 2)
+    expect_length(p$scales$get_scales("y")$labels, 1L)
+  }
+})

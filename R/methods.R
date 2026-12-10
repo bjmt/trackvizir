@@ -60,8 +60,56 @@
   x[[y]]
 }
 
+#' Draw a track group (or built plot) when it is printed
+#'
+#' Printing a `trackvizir.trackGroup` builds it and draws the figure, and
+#' printing a `trackvizir.trackGroupPlot` draws the already-built figure. Because
+#' R auto-prints any value returned at the top level, returning a track group
+#' without assigning it to a variable renders it, the same way a
+#' [ggplot2::ggplot()] object displays itself. Assigning the object to a variable
+#' builds nothing until you print it, render it with [plot_tracks()], or
+#' pre-build it with [build_tracks()]. This mirrors how `ComplexHeatmap` draws a
+#' heatmap on print but stays inert once it is captured in a variable. For a
+#' textual overview of the object's structure without drawing anything, use
+#' [summary()].
+#'
+#' @param x A `trackvizir.trackGroup` or `trackvizir.trackGroupPlot`.
+#' @param ... Further arguments passed on to [plot_tracks()] (for example
+#'   `track.name.position` or `track.name.rel.width`).
+#' @return `x`, invisibly.
+#' @examples
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window) +
+#'   track_area(tv_example$gr) +
+#'   track_coords()
+#' tg          # returned, not assigned: builds and draws the figure
+#' summary(tg) # textual overview, draws nothing
 #' @export
 print.trackvizir.trackGroup <- function(x, ...) {
+  # A group with no tracks yet has nothing to draw, so fall back to the
+  # textual overview rather than erroring out of plot_tracks().
+  if (!length(x$Tracks)) return(summary(x))
+  print(plot_tracks(x, ...))
+  invisible(x)
+}
+
+#' Summarise the structure of a track group or built plot
+#'
+#' Print a textual overview of a `trackvizir.trackGroup` or
+#' `trackvizir.trackGroupPlot` without building or drawing the figure. This is
+#' what [print()] used to do; printing now renders the plot instead (see
+#' [print.trackvizir.trackGroup()]).
+#'
+#' @param object A `trackvizir.trackGroup` or `trackvizir.trackGroupPlot`.
+#' @param ... Ignored.
+#' @return `object`, invisibly.
+#' @examples
+#' data(tv_example)
+#' tg <- trackvizir(tv_example$window) + track_area(tv_example$gr)
+#' summary(tg)
+#' @export
+summary.trackvizir.trackGroup <- function(object, ...) {
+  x <- object
   cat("[A trackvizir.trackGroup object]\n")
   cat("$Ranges\n")
   if (is.null(x$Ranges)) {
@@ -89,7 +137,9 @@ print.trackvizir.trackGroup <- function(x, ...) {
   }
   cat("$Tracks\n")
   print(x$Tracks, printHeader = FALSE)
-  cat("\nTo build a trackvizir.trackGroupPlot object, ",
+  cat("\nReturn this object without assigning it (or print it) to draw the ",
+    "figure.\n", sep = "")
+  cat("To build a trackvizir.trackGroupPlot object, ",
     "run build_tracks(thisobject).\n", sep = "")
   cat("To plot the tracks, run plot_tracks(thisobject).\n")
   cat("To save the tracks as an image, run save_tracks(thisobject).\n")
@@ -151,8 +201,18 @@ print.trackvizir.trackDataList <- function(x, printHeader = TRUE, ...) {
   invisible(x)
 }
 
+#' @rdname print.trackvizir.trackGroup
 #' @export
 print.trackvizir.trackGroupPlot <- function(x, ...) {
+  if (!length(x$Plots)) return(summary(x))
+  print(plot_tracks(x, ...))
+  invisible(x)
+}
+
+#' @rdname summary.trackvizir.trackGroup
+#' @export
+summary.trackvizir.trackGroupPlot <- function(object, ...) {
+  x <- object
   cat("[A trackvizir.trackGroupPlot object]\n")
   cat("$Plots\n")
   if (is.null(x$Plots)) {
@@ -214,7 +274,9 @@ print.trackvizir.trackGroupPlot <- function(x, ...) {
     nside <- sum(!vapply(x$Side, is.null, logical(1)))
     cat("<", nside, " cell(s)>\n", sep = "")
   }
-  cat("\nTo plot the tracks, run plot_tracks(thisobject).\n")
+  cat("\nReturn this object without assigning it (or print it) to draw the ",
+    "figure.\n", sep = "")
+  cat("To plot the tracks, run plot_tracks(thisobject).\n")
   cat("To save the tracks as an image, run save_tracks(thisobject).\n")
   invisible(x)
 }

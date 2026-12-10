@@ -17,7 +17,7 @@ BugReports: https://github.com/bjmt/trackvizir/issues
 biocViews: Visualization, Sequencing, Coverage, ChIPSeq, RNASeq, ATACSeq,
     SingleCell, GenomeAnnotation, DataRepresentation, DataImport
 Depends:
-    R (>= 4.5.0)
+    R (>= 4.0.0)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

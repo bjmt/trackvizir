@@ -109,18 +109,17 @@ build_plot <- function(x) {
     track_for_panel$Ranges <- NULL
     # Per-panel ylims: when the effective ylims (global or per-track) is
     # a list, slice element j for panel j. Length must match n.
-    per_panel_global <- .per_panel_ylims(x$Params, n)
-    per_panel_local  <- .per_panel_ylims(track$Params, n)
+    # Resolve inheritance (including explicit resets) before interpreting a
+    # list as per-panel limits. A local override can replace a global list.
+    per_panel_ylims <- .per_panel_ylims(get_params(track$Params, x$Params), n)
     for (j in seq_len(n)) {
       one <- if (length(track_ranges))
         track_ranges[j] else track_ranges  # NULL passthrough
       # Construct per-panel params override for ylims when applicable.
       panel_global_params <- x$Params
       panel_track <- track_for_panel
-      if (!is.null(per_panel_global))
-        panel_global_params$ylims <- per_panel_global[[j]]
-      if (!is.null(per_panel_local))
-        panel_track$Params$ylims <- per_panel_local[[j]]
+      if (!is.null(per_panel_ylims))
+        panel_track$Params$ylims <- per_panel_ylims[[j]]
       res <- build_track(panel_track, panel_global_params, one,
         track_num = i, column_index = j)
       # `panels[[j]] <- NULL` would *delete* the slot (R list semantics).
@@ -320,7 +319,8 @@ add_highlight_layer <- function(p, ranges, params) {
   cols <- rep_len(params$highlight.colour, length(hl))
   xmin <- pmax(start(hl), start(ranges)[1])
   xmax <- pmin(end(hl), end(ranges)[1])
-  keep <- xmin <= xmax
+  keep <- as.character(seqnames(hl)) == as.character(seqnames(ranges)[1]) &
+    xmin <= xmax
   if (!any(keep)) return(p)
   p + annotate("rect",
     xmin = xmin[keep], xmax = xmax[keep],
@@ -347,12 +347,17 @@ build_plot_shell <- function(p, final, params, ranges) {
   ybreaks <- c(ymin_obs, ymax_obs)
   if (!is.na(params$ylims[1])) ybreaks[1] <- params$ylims[1]
   if (!is.na(params$ylims[2])) ybreaks[2] <- params$ylims[2]
+  # Constant-valued tracks have identical endpoints. ggplot collapses their
+  # duplicate breaks, so supply one matching label rather than two.
+  distinct_breaks <- !duplicated(ybreaks)
   p <- p +
     scale_y_continuous(
-      expand = c(0, 0), breaks = ybreaks, oob = scales::oob_squish_any,
+      expand = c(0, 0), breaks = ybreaks[distinct_breaks],
+      oob = scales::oob_squish_any,
       limits = ybreaks,
-      labels = if (params$y.ticks.labels.outside.hide) c(NA, NA)
-        else y.ticks.labels) +
+      labels = if (params$y.ticks.labels.outside.hide)
+        rep(NA_character_, sum(distinct_breaks))
+        else y.ticks.labels[distinct_breaks]) +
     ylab(NULL) +
     theme_bw() +
     build_theme(params)

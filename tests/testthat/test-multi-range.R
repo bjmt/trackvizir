@@ -118,3 +118,16 @@ test_that("panel.gap = 0 produces flush panels", {
     tp$Track.ranges[[1]], tg$Params)
   expect_true(inherits(row, c("patchwork", "ggplot")))
 })
+
+test_that("multi-window figures draw with compact and spaced layouts", {
+  pdf(file = tempfile(fileext = ".pdf"))
+  on.exit(dev.off(), add = TRUE)
+  for (compact in c(TRUE, FALSE)) {
+    for (gap in c(0, 0.05)) {
+      tg <- trackvizir(make_two_ranges(), compact = compact, panel.gap = gap) +
+        track_bar(make_scored_gr(), "signal") + track_coords()
+      p <- plot_tracks(tg, track.name.rel.width = 0.1)
+      expect_no_error(print(p))
+    }
+  }
+})

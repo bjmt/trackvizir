@@ -37,30 +37,6 @@ TRACK_BUILDERS <- list(
   sideaxis   = function(...) build_sideaxis(...)
 )
 
-# Parameters that are specific to individual track_*() constructors rather
-# than global trackvizir() options. Unlike the ~150 global defaults, these are
-# not validated, but they are still "known", so passing one to a track does not
-# trigger the unknown-parameter warning. The list is the union of every
-# constructor's track-specific formals plus every params$ name read by a
-# builder that is not a global default. Anything outside this set (and the
-# global defaults) is treated as a typo and dropped with a warning. Keep it in
-# sync when adding a track-specific argument to a constructor.
-TRACK_SPECIFIC_PARAMS <- c(
-  "box.alpha", "box.colour", "box.fill", "box.ymax", "box.ymin",
-  "boxplot.width", "colour", "coords.style", "density.style",
-  "errorbar.width", "genome", "heatmap.colour.high", "heatmap.colour.low",
-  "heatmap.colour.mid", "heatmap.group", "heatmap.limits", "high.col",
-  "label.col", "line.size", "linetype", "logo.fill", "logo.fit.to.height",
-  "logo.flip.neg", "logo.min.height", "logo.position", "logo.sort.positions",
-  "logo.sort.positions.decreasing", "logo.x.spacer", "logo.y.spacer",
-  "lollipop.point.size", "lollipop.stick.size", "low.col", "mid.col",
-  "motif", "point.shape", "point.size", "quantiles", "scalebar.label",
-  "scalebar.line.size", "scalebar.position", "scalebar.width",
-  "scfrag.group.colour", "scfrag.groups", "smooth.method", "smooth.se",
-  "smooth.span", "text.anchor", "text.colour", "text.family",
-  "text.fontface", "text.hjust", "text.size", "text.vjust", "violin.width",
-  "y")
-
 # Track types that skip the standard GRanges data check in prep_track().
 # - coords, scalebar: take no data
 # - anno: takes a TxDb, not a GRanges

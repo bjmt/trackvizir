@@ -524,8 +524,11 @@ per-track via \code{...}.}
 ignored (which is handy for catching typos at construction time).}
 }
 \value{
-A \code{trackvizir.trackGroup} object. Add tracks to it with \code{+}, then
-build with \code{\link[=build_tracks]{build_tracks()}} or render with \code{\link[=plot_tracks]{plot_tracks()}} /
+A \code{trackvizir.trackGroup} object. Add tracks to it with \code{+}.
+Returning the group at the top level (without assigning it) builds and
+draws the figure, the same way a \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} object displays
+itself; assigning it to a variable draws nothing until you print it, build
+it with \code{\link[=build_tracks]{build_tracks()}}, or render it with \code{\link[=plot_tracks]{plot_tracks()}} /
 \code{\link[=save_tracks]{save_tracks()}}.
 }
 \description{
@@ -559,6 +562,14 @@ that track's own constructor (and documented there). The families are:
 \item \strong{Sequence & motif} (\code{\link[=track_seq]{track_seq()}}, \code{\link[=track_logo]{track_logo()}}, \code{\link[=track_dynseq]{track_dynseq()}}):
 \code{colour.scheme}, \verb{dynseq.*}.
 }
+
+Use \code{trackvizir_defaults(family = "binning")} or
+\code{trackvizir_defaults(track = "area")} to browse subsets of the global
+defaults. A track may pass \code{reset.params = c("transformation.fun", "nbins")}
+through \code{...} to restore those options to their package defaults, even when
+a default is \code{NULL}. Resets take precedence over inherited and local values;
+ordinary \code{NULL} arguments retain their existing inheritance behaviour.
+Only applicable global options can be reset; data and ranges cannot.
 }
 \examples{
 if (requireNamespace("GenomicRanges", quietly = TRUE)) {
